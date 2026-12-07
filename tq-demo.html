@@ -586,11 +586,12 @@ function chiTietDA(x) {
   const f = [['Mã dự án', x.ma], ['Nguồn vốn', x.nguonVon], ['Chủ trương đầu tư', x.chuTruong], ['QĐ phê duyệt dự án', x.qdDuAn],
     ['Dự kiến hoàn thành', x.duKienHT], ['Công việc tuần kế tiếp', x.tuanToi], ['Đề xuất', x.deXuat], ['Ghi chú', x.ghiChu], ['Đơn vị thực hiện', x.donVi]];
   const ct = f.filter(a => a[1]).map(a => `<dt>${a[0]}</dt><dd>${esc(a[1])}</dd>`).join('');
-  let h = oTDKK(x.tienDo, x.khoKhan) + (ct ? `<details class="more"><summary>Thông tin khác của dự án</summary><dl class="detail">${ct}</dl></details>` : '');
+  let h = oTDKK(x.tienDo, x.khoKhan), them = ct ? `<dl class="detail">${ct}</dl>` : '';
   if (x.goi && x.goi.length) {
-    h += `<div class="wrap"><table class="tbl"><tr><th>STT</th><th>Gói thầu</th><th class="r">Giá gói (đ)</th><th class="r">Giá trúng (đ)</th><th class="hide-sm">Nhà thầu</th></tr>` +
+    them += `<div class="wrap"><table class="tbl"><tr><th>STT</th><th>Gói thầu</th><th class="r">Giá gói (đ)</th><th class="r">Giá trúng (đ)</th><th class="hide-sm">Nhà thầu</th></tr>` +
       x.goi.map((g, i) => `<tr><td>${i + 1}</td><td>${esc(g.ten)}<div class="muted">${esc([g.ma, g.hinhThuc, g.ngay].filter(Boolean).join(' · '))}</div></td><td class="r">${f0(g.gia)}</td><td class="r">${g.trung ? f0(g.trung) : ''}</td><td class="hide-sm">${esc(g.nhaThau)}</td></tr>`).join('') + '</table></div>';
   }
+  if (them) h += `<details class="more"><summary>Thông tin khác của dự án${x.goi && x.goi.length ? ' và ' + x.goi.length + ' gói thầu' : ''}</summary>${them}</details>`;
   return h;
 }
 

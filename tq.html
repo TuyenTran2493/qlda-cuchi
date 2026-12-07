@@ -42,6 +42,15 @@ button:disabled{opacity:.5;cursor:default}
 .bar{height:6px;background:#eef1f5;border-radius:3px;overflow:hidden;margin-top:4px;min-width:60px}
 .bar i{display:block;height:100%;background:var(--ok)}
 .pill{display:inline-block;padding:2px 8px;border-radius:12px;font-size:12px;background:#eef1f5;white-space:nowrap}
+.tdkk{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0}
+@media (max-width:700px){.tdkk{grid-template-columns:1fr}}
+.tdkk>div{border-radius:10px;padding:10px 12px;background:#f3f6fb;border-left:4px solid #1d4e89}
+.tdkk .kk{background:#fff7e6;border-color:#eda100}.tdkk .kk.none{background:#f1f8f3;border-color:var(--ok)}
+.tdkk h4{margin:0 0 4px;font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);font-weight:700}
+.tdkk p{margin:0;white-space:pre-line;font-size:13.5px;line-height:1.45;color:var(--ink)}
+.tdkk p.em{color:var(--mute);font-style:italic}
+details.more{margin-top:6px}details.more>summary{cursor:pointer;font-size:12.5px;color:var(--pri);font-weight:600}
+.kkdot{color:#b47700;font-weight:600}
 .detail{background:#fbfcfe;padding:10px 12px;font-size:14px;white-space:pre-wrap;margin:0}
 .detail dt{font-weight:600;color:var(--mute);font-size:12px;margin-top:8px}
 .detail dd{margin:2px 0 0}
@@ -554,26 +563,32 @@ function bangDA(k, ds) {
   });
   return h + '</table></div>';
 }
+// Hai thông tin sếp cần khi bấm vào dự án: Tiến độ hiện tại và Khó khăn (nếu có)
+function oTDKK(td, kk) {
+  return `<div class="tdkk"><div><h4>Tiến độ hiện tại</h4>${td ? `<p>${esc(td)}</p>` : '<p class="em">Chưa cập nhật</p>'}</div>` +
+    `<div class="kk ${kk ? '' : 'none'}"><h4>Khó khăn, vướng mắc</h4>${kk ? `<p>${esc(kk)}</p>` : '<p class="em">Không có</p>'}</div></div>`;
+}
 function chiTietDA(x) {
   const f = [['Mã dự án', x.ma], ['Nguồn vốn', x.nguonVon], ['Chủ trương đầu tư', x.chuTruong], ['QĐ phê duyệt dự án', x.qdDuAn],
-    ['Tiến độ hiện tại', x.tienDo], ['Dự kiến hoàn thành', x.duKienHT], ['Công việc tuần kế tiếp', x.tuanToi],
-    ['Khó khăn, vướng mắc', x.khoKhan], ['Đề xuất', x.deXuat], ['Ghi chú', x.ghiChu], ['Đơn vị thực hiện', x.donVi]];
-  let h = '<dl class="detail">' + f.filter(a => a[1]).map(a => `<dt>${a[0]}</dt><dd>${esc(a[1])}</dd>`).join('') + '</dl>';
+    ['Dự kiến hoàn thành', x.duKienHT], ['Công việc tuần kế tiếp', x.tuanToi], ['Đề xuất', x.deXuat], ['Ghi chú', x.ghiChu], ['Đơn vị thực hiện', x.donVi]];
+  const ct = f.filter(a => a[1]).map(a => `<dt>${a[0]}</dt><dd>${esc(a[1])}</dd>`).join('');
+  let h = oTDKK(x.tienDo, x.khoKhan), them = ct ? `<dl class="detail">${ct}</dl>` : '';
   if (x.goi && x.goi.length) {
-    h += `<div class="wrap"><table class="tbl"><tr><th>STT</th><th>Gói thầu</th><th class="r">Giá gói (đ)</th><th class="r">Giá trúng (đ)</th><th class="hide-sm">Nhà thầu</th></tr>` +
+    them += `<div class="wrap"><table class="tbl"><tr><th>STT</th><th>Gói thầu</th><th class="r">Giá gói (đ)</th><th class="r">Giá trúng (đ)</th><th class="hide-sm">Nhà thầu</th></tr>` +
       x.goi.map((g, i) => `<tr><td>${i + 1}</td><td>${esc(g.ten)}<div class="muted">${esc([g.ma, g.hinhThuc, g.ngay].filter(Boolean).join(' · '))}</div></td><td class="r">${f0(g.gia)}</td><td class="r">${g.trung ? f0(g.trung) : ''}</td><td class="hide-sm">${esc(g.nhaThau)}</td></tr>`).join('') + '</table></div>';
   }
+  if (them) h += `<details class="more"><summary>Thông tin khác của dự án${x.goi && x.goi.length ? ' và ' + x.goi.length + ' gói thầu' : ''}</summary>${them}</details>`;
   return h;
 }
 
 
 // ---------- DỰ ÁN NTM ----------
 // Lấy từ tab "Trung hạn 26-30": các dự án có nguồn vốn thuộc Chương trình xây dựng nông thôn mới (CTTH XNTM).
-let FN = { kt: '', kto: '', dv: '', q: '', loai: '', thieu: '' };
+let FN = { kt: '', kto: '', dv: '', q: '', loai: '', thieu: '', kk: '' };
 function nhomNTM() { return D && D.trungHan ? D.trungHan.nhom.filter(g => /XNTM|NTM|nông thôn mới/i.test(g.ten)) : []; }
 function dsNTM() { return nhomNTM().reduce((a, g) => a.concat(g.duAn), []); }
 function tmNTM(x) { return x.tmdtQD || x.tmdtCT || 0; }
-function loaiNTM(x) { const q = ((x.quyMo || '') + ' ' + (x.ten || '')).toUpperCase();
+function loaiNTM(x) { if (/^(BTXM|BTNN)$/i.test(x.loaiMat || '')) return x.loaiMat.toUpperCase(); const q = ((x.quyMo || '') + ' ' + (x.ten || '')).toUpperCase();
   return /BTXM|BÊ TÔNG XI MĂNG/.test(q) ? 'BTXM' : /BTNN|BÊ TÔNG NHỰA/.test(q) ? 'BTNN' : 'Khác'; }
 const LOAI = [['BTXM', 'Đường bê tông xi măng'], ['BTNN', 'Đường bê tông nhựa nóng'], ['Khác', 'Công trình khác']];
 function demTheo(ds, k) {
@@ -584,11 +599,11 @@ function demTheo(ds, k) {
 function locNTM(ds) {
   const q = FN.q.trim().toLowerCase();
   const khop = (v, f) => !f || (f === '(chưa ghi)' ? !(v || '').trim() : (v || '').trim() === f);
-  return ds.filter(x => (!FN.loai || loaiNTM(x) === FN.loai) && (!FN.thieu || !x.kyThuat || !x.keToan) && khop(x.kyThuat, FN.kt) && khop(x.keToan, FN.kto) && khop(x.donVi, FN.dv) &&
+  return ds.filter(x => (!FN.loai || loaiNTM(x) === FN.loai) && (!FN.thieu || !x.kyThuat || !x.keToan) && (!FN.kk || !!x.khoKhan) && khop(x.kyThuat, FN.kt) && khop(x.keToan, FN.kto) && khop(x.donVi, FN.dv) &&
     (!q || (x.ten + ' ' + (x.quyMo || '')).toLowerCase().includes(q)));
 }
 function setFN(k, v) { FN[k] = FN[k] === v ? '' : v; if (TAB === 'ntm' && document.getElementById('ntmloai')) capNhatNTM(); else ve(); }
-function boLocNTM() { FN = { kt: '', kto: '', dv: '', q: '', loai: '', thieu: '' }; capNhatNTM(); }
+function boLocNTM() { FN = { kt: '', kto: '', dv: '', q: '', loai: '', thieu: '', kk: '' }; capNhatNTM(); }
 function barNTM(N, k, fk) {
   const L = demTheo(N, k), mx = Math.max(...L.map(a => a[1]));
   return `<div class="hb hb2">` + L.map(([v, n]) => { const on = FN[fk] === v, cx = v === '(chưa ghi)';
@@ -602,7 +617,7 @@ function capNhatNTM() {
     demTheo(N, k).map(([v, n]) => `<option value="${esc(v)}" ${FN[fk(k)] === v ? 'selected' : ''}>${esc(v)} (${n})</option>`).join('') + '</select></div>';
   document.getElementById('ntmloai').innerHTML = `<button class="${FN.loai ? '' : 'on'}" onclick="FN.loai='';capNhatNTM()">Tất cả ${N.length}</button>` +
     LOAI.map(([k]) => `<button class="${FN.loai === k ? 'on' : ''}" onclick="setFN('loai','${k}')"><i style="background:${MAU[k]}"></i>${k} ${N.filter(x => loaiNTM(x) === k).length}</button>`).join('');
-  document.getElementById('ntmthieu').classList.toggle('on', !!FN.thieu);
+  document.getElementById('ntmthieu').classList.toggle('on', !!FN.thieu); document.getElementById('ntmkk').classList.toggle('on', !!FN.kk);
   const bk = document.getElementById('ntmbkt'); if (bk) { bk.innerHTML = barNTM(N, 'kyThuat', 'kt'); document.getElementById('ntmbkto').innerHTML = barNTM(N, 'keToan', 'kto'); }
   if (!document.getElementById('ntmq')) document.getElementById('ntmfl').innerHTML = `<span id="ntmsel" style="display:contents"></span>
       <div><label>Tìm tên dự án</label><input id="ntmq" placeholder="VD: đường số 23" oninput="FN.q=this.value;veDSNTM();capNhatBoLoc();toMauBanDo()"></div><div id="ntmbo"></div>`;
@@ -613,7 +628,7 @@ function capNhatNTM() {
   toMauBanDo();
 }
 function capNhatBoLoc() {
-  const coLoc = FN.kt || FN.kto || FN.dv || FN.q || FN.loai || FN.thieu;
+  const coLoc = FN.kt || FN.kto || FN.dv || FN.q || FN.loai || FN.thieu || FN.kk;
   document.getElementById('ntmbo').innerHTML = coLoc ? '<button class="ghost" style="padding:8px 12px" onclick="boLocNTM()">Bỏ lọc</button>' : '';
 }
 function veNTM() {
@@ -622,10 +637,11 @@ function veNTM() {
   const nguon = nhomNTM().map(g => g.ten).join(', ');
   const can = N.map(x => x.ma).filter(Boolean)[0] || '';
   const tm = N.reduce((a, x) => a + tmNTM(x), 0);
-  const thieu = N.filter(x => !x.kyThuat || !x.keToan).length;
+  const thieu = N.filter(x => !x.kyThuat || !x.keToan).length, coKK = N.filter(x => x.khoKhan).length;
   const h = `<div class="card"><div class="ct">NTM 2026-2030</div><div class="cs">${esc(nguon)}${can ? ' · ' + esc(can) : ''}</div>
     <div class="strip"><div class="st"><b>${N.length}</b><span>dự án</span></div><div class="st"><b>${tr(tm)}</b><span>tổng mức đầu tư</span></div>
       ${thieu ? `<div class="st warn click" id="ntmthieu" onclick="setFN('thieu','1')" title="Bấm để lọc"><b>${thieu}</b><span>chưa ghi đủ người phụ trách</span></div>` : '<span id="ntmthieu"></span>'}
+      ${coKK ? `<div class="st warn click" id="ntmkk" onclick="setFN('kk','1')" title="Bấm để lọc"><b>${coKK}</b><span>dự án có khó khăn, vướng mắc</span></div>` : '<span id="ntmkk"></span>'}
       <div class="seg" id="ntmloai"></div></div>
     <div class="fl4" id="ntmfl"></div></div>
   <div class="ntmwrap"><div class="ntmL"><div class="card listc"><div class="hd2" id="ntmdem"></div><div class="listbox" id="ntmds"></div></div></div>
@@ -650,8 +666,8 @@ function veDSNTM() {
     const khongBD = MAPIDX && !MAPIDX[x.ten] ? ' · <span style="color:var(--warn)">chưa có trên bản đồ</span>' : '';
     return `<div class="it ${sel ? 'sel' : ''}" data-ten="${esc(x.ten)}" onclick="chonNTM('${q}', true)">
       <div class="n1"><span class="no">${i + 1}</span><span class="tn">${esc(x.ten)}</span><span class="tag ${lo}">${lo}</span><span class="tm">${f0(tmNTM(x))} tr</span></div>
-      <div class="n2">KS ${ten(x.donVi)} · KT ${ten(x.kyThuat)} · KTo ${ten(x.keToan)} · ${esc(x.tg || x.tgCT)}${khongBD}</div>
-      ${sel && x.quyMo ? `<div class="n3">${esc(x.quyMo)}</div>` : ''}</div>`;
+      <div class="n2">KS ${ten(x.donVi)} · KT ${ten(x.kyThuat)} · KTo ${ten(x.keToan)} · ${esc(x.tg || x.tgCT)}${x.khoKhan ? ' · <span class="kkdot">⚠ có khó khăn</span>' : ''}${khongBD}</div>
+      ${sel ? `<div class="n3">${oTDKK(x.tienDo, x.khoKhan)}${x.quyMo ? `<div class="muted" style="font-size:12px">Quy mô: ${esc(x.quyMo)}</div>` : ''}</div>` : ''}</div>`;
   }).join('');
 }
 
@@ -715,7 +731,7 @@ function veBanDo() {
       k.lines.forEach(c => L.polyline(c).addTo(g));
       k.polys.forEach(c => L.polygon(c).addTo(g));
       k.pts.forEach(c => L.circleMarker(c, { radius: 6 }).addTo(g));
-      const info = x ? `<b>${esc(x.ten)}</b><br>${loaiNTM(x)} · TMĐT ${f0(tmNTM(x))} triệu<br>KS: ${esc(x.donVi || 'chưa ghi')} · KT: ${esc(x.kyThuat || 'chưa ghi')} · KTo: ${esc(x.keToan || 'chưa ghi')}`
+      const info = x ? `<b>${esc(x.ten)}</b><br>${loaiNTM(x)} · TMĐT ${f0(tmNTM(x))} triệu<br>KS: ${esc(x.donVi || 'chưa ghi')} · KT: ${esc(x.kyThuat || 'chưa ghi')} · KTo: ${esc(x.keToan || 'chưa ghi')}<br><span style="color:#667085">Tiến độ:</span> ${esc(x.tienDo || 'Chưa cập nhật')}<br><span style="color:#667085">Khó khăn:</span> ${x.khoKhan ? '<b style="color:#b47700">' + esc(x.khoKhan) + '</b>' : 'Không có'}`
         : `<b>${esc(k.ten.replace(/^\s*\d+\s*-\s*/, ''))}</b><br><span style="color:#667085">Chưa khớp với danh mục NTM trong file</span>`;
       g.bindPopup(info);
       g.on('click', () => { if (x) chonNTM(x.ten, false); });
@@ -734,7 +750,7 @@ function veBanDo() {
 }
 function toMauBanDo() {
   if (!MAP || !LAYERS.length) return;
-  const coLoc = FN.kt || FN.kto || FN.dv || FN.q || FN.loai || FN.thieu;
+  const coLoc = FN.kt || FN.kto || FN.dv || FN.q || FN.loai || FN.thieu || FN.kk;
   const hien = new Set(locNTM(dsNTM()).map(x => x.ten));
   LAYERS.forEach(o => {
     const chon = o.x && o.x.ten === SEL, trong = o.x ? hien.has(o.x.ten) : !coLoc;
@@ -815,7 +831,7 @@ function dsTH() {
       stt++;
       const id = 'th_' + gi + '_' + i;
       body += `<tr class="click" onclick="ROW['${id}']=!ROW['${id}'];capNhatDSTH()"><td>${stt}</td><td>${esc(x.ten)}</td><td class="hide-sm">${esc(x.linhVuc)}</td><td class="r">${f0(x.tmdtQD || x.tmdtCT)}</td><td class="r">${f0(x.th)}</td></tr>`;
-      if (ROW[id]) body += `<tr><td colspan="5"><dl class="detail">${[['Mã dự án', x.ma], ['Quy mô', x.quyMo], ['Chủ trương đầu tư', x.chuTruong], ['QĐ đầu tư', x.qdDT], ['Thời gian KC–HT', x.tg || x.tgCT], [T.nhanNam + ' đã giao', x.khvNam ? f0(x.khvNam) : ''], ['Đã giải ngân', x.gn ? f0(x.gn) : ''], ['Ghi chú', x.ghiChu], ['Đơn vị thực hiện', x.donVi]].filter(a => a[1]).map(a => `<dt>${esc(a[0])}</dt><dd>${esc(a[1])}</dd>`).join('')}</dl></td></tr>`;
+      if (ROW[id]) body += `<tr><td colspan="5">${oTDKK(x.tienDo, x.khoKhan)}<dl class="detail">${[['Mã dự án', x.ma], ['Quy mô', x.quyMo], ['Chủ trương đầu tư', x.chuTruong], ['QĐ đầu tư', x.qdDT], ['Thời gian KC–HT', x.tg || x.tgCT], [T.nhanNam + ' đã giao', x.khvNam ? f0(x.khvNam) : ''], ['Đã giải ngân', x.gn ? f0(x.gn) : ''], ['Ghi chú', x.ghiChu], ['Đơn vị thực hiện', x.donVi]].filter(a => a[1]).map(a => `<dt>${esc(a[0])}</dt><dd>${esc(a[1])}</dd>`).join('')}</dl></td></tr>`;
     });
     if (q) OPEN['th_' + gi] = true;
     h += grp('th_' + gi, esc(g.ten), `${q ? ds.length + '/' : ''}${g.duAn.length} dự án${th ? ' · ' + f0(th) : ''}`, body + '</table></div>');
