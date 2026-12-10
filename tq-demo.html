@@ -593,30 +593,33 @@ function oTDKK(td, kk) {
 // Giải ngân theo gói thầu (số liệu từ file kế toán): một dòng tóm tắt, bấm vào mới xổ ra từng gói
 function gnBang(x) {
   const c = x.gnct; if (!c) return '';
-  const gg = (x.goi || []).filter(p => p.gn);
+  const all = x.goi || [], gg = all.filter(p => p.gn);
   const trungTong = gg.reduce((a, p) => a + (p.trung || 0), 0), gnGoi = gg.reduce((a, p) => a + p.gn.tong, 0);
   const pc1 = v => v.toFixed(1).replace('.', ',') + '%';
-  const rows = gg.map((p, i) => {
-    const t = p.gn.tong, pc = p.trung ? t / p.trung * 100 : 0;
-    return `<tr><td>${i + 1}</td><td>${esc(p.ten)}<div class="muted">${esc(p.nhaThau || '')}</div></td><td class="r">${f0(p.trung)}</td><td class="r">` +
-      (t ? `${f0(t)}<div class="bar"><i style="width:${Math.min(100, pc)}%"></i></div><span class="muted">${pc1(pc)}${p.gn.cuoi ? ' · ' + esc(p.gn.cuoi) : ''}</span>` : '<span class="gnchua">Chưa giải ngân</span>') + '</td></tr>';
+  const rows = all.map((p, i) => {
+    let gn = '';
+    if (p.gn) {
+      const t = p.gn.tong, pc = p.trung ? t / p.trung * 100 : 0;
+      gn = t ? `${f0(t)}<div class="bar"><i style="width:${Math.min(100, pc)}%"></i></div><span class="muted">${pc1(pc)}${p.gn.cuoi ? ' · ' + esc(p.gn.cuoi) : ''}</span>` : '<span class="gnchua">Chưa giải ngân</span>';
+    }
+    return `<tr><td>${i + 1}</td><td>${esc(p.ten)}<div class="muted">${esc([p.ma, p.hinhThuc, p.ngay].filter(Boolean).join(' · '))}</div></td><td class="r">${f0(p.gia)}</td><td class="r">${p.trung ? f0(p.trung) : ''}</td><td class="hide-sm">${esc(p.nhaThau)}</td><td class="r">${gn}</td></tr>`;
   }).join('');
-  const khac = (c.khac || []).map(z => `<tr class="gnkhac"><td></td><td>${esc(z.ten)} <span class="muted">(chưa gắn gói)</span></td><td></td><td class="r">${f0(z.tong)}</td></tr>`).join('');
+  const khac = (c.khac || []).map(z => `<tr class="gnkhac"><td></td><td>${esc(z.ten)} <span class="muted">(chưa gắn gói)</span></td><td></td><td></td><td class="hide-sm"></td><td class="r">${f0(z.tong)}</td></tr>`).join('');
   return `<details class="gnrow"><summary>Giải ngân các gói thầu <b>${f0(c.tong)} đ</b>` +
-    `<span class="muted">${gg.length} gói đã có nhà thầu${trungTong ? ' · gói đã giải ngân ' + pc1(gnGoi / trungTong * 100) + ' giá trúng thầu' : ''}${c.cuoi ? ' · chứng từ mới nhất ' + esc(c.cuoi) : ''}</span></summary>` +
-    `<div class="wrap"><table class="tbl"><tr><th>STT</th><th>Gói thầu / nhà thầu</th><th class="r">Giá trúng (đ)</th><th class="r">Đã giải ngân (đ)</th></tr>${rows}${khac}` +
-    `<tr class="gntong"><td></td><td>Tổng giải ngân dự án (tạm ứng + thanh toán)</td><td class="r">${f0(trungTong)}</td><td class="r">${f0(c.tong)}</td></tr></table></div></details>`;
+    `<span class="muted">${all.length} gói thầu${trungTong ? ' · gói đã giải ngân ' + pc1(gnGoi / trungTong * 100) + ' giá trúng thầu' : ''}${c.cuoi ? ' · chứng từ mới nhất ' + esc(c.cuoi) : ''}</span></summary>` +
+    `<div class="wrap"><table class="tbl"><tr><th>STT</th><th>Gói thầu</th><th class="r">Giá gói (đ)</th><th class="r">Giá trúng (đ)</th><th class="hide-sm">Nhà thầu</th><th class="r">Đã giải ngân (đ)</th></tr>${rows}${khac}` +
+    `<tr class="gntong"><td></td><td>Tổng giải ngân dự án (tạm ứng + thanh toán)</td><td></td><td class="r">${f0(trungTong)}</td><td class="hide-sm"></td><td class="r">${f0(c.tong)}</td></tr></table></div></details>`;
 }
 function chiTietDA(x) {
   const f = [['Mã dự án', x.ma], ['Nguồn vốn', x.nguonVon], ['Chủ trương đầu tư', x.chuTruong], ['QĐ phê duyệt dự án', x.qdDuAn],
     ['Dự kiến hoàn thành', x.duKienHT], ['Công việc tuần kế tiếp', x.tuanToi], ['Đề xuất', x.deXuat], ['Ghi chú', x.ghiChu], ['Đơn vị thực hiện', x.donVi]];
   const ct = f.filter(a => a[1]).map(a => `<dt>${a[0]}</dt><dd>${esc(a[1])}</dd>`).join('');
   let h = oTDKK(x.tienDo, x.khoKhan) + gnBang(x), them = ct ? `<dl class="detail">${ct}</dl>` : '';
-  if (x.goi && x.goi.length) {
+  if (x.goi && x.goi.length && !x.gnct) {
     them += `<div class="wrap"><table class="tbl"><tr><th>STT</th><th>Gói thầu</th><th class="r">Giá gói (đ)</th><th class="r">Giá trúng (đ)</th><th class="hide-sm">Nhà thầu</th></tr>` +
       x.goi.map((g, i) => `<tr><td>${i + 1}</td><td>${esc(g.ten)}<div class="muted">${esc([g.ma, g.hinhThuc, g.ngay].filter(Boolean).join(' · '))}</div></td><td class="r">${f0(g.gia)}</td><td class="r">${g.trung ? f0(g.trung) : ''}</td><td class="hide-sm">${esc(g.nhaThau)}</td></tr>`).join('') + '</table></div>';
   }
-  if (them) h += `<details class="more"><summary>Thông tin khác của dự án${x.goi && x.goi.length ? ' và ' + x.goi.length + ' gói thầu' : ''}</summary>${them}</details>`;
+  if (them) h += `<details class="more"><summary>Thông tin khác của dự án${x.goi && x.goi.length && !x.gnct ? ' và ' + x.goi.length + ' gói thầu' : ''}</summary>${them}</details>`;
   return h;
 }
 
