@@ -59,10 +59,10 @@ button:disabled{opacity:.5;cursor:default}
 .gnchua{color:#b47700;font-style:italic}.gnkhac td{color:var(--mute)}
 .cb{display:inline-block;font-size:11px;line-height:1.5;padding:1px 8px;border-radius:10px;margin:1px 3px 1px 0;white-space:nowrap}
 .cb.ok{background:#e3f3ea;color:#1a7f4b}.cb.no{background:#fdf0d8;color:#a8610a}.cb.na{background:#eef1f5;color:#6b7788}
-.hdc{font-size:12px;line-height:1.5}.hdc b{color:#0f2a4a}
-.tbl tr.nv td{background:#0f2a4a!important;color:#fff!important;font-weight:600;font-size:13px;letter-spacing:.2px}
-.tbl tr.nv td .muted{color:#d8c08a!important;font-weight:400}
-.tbl tr.nv.rong td{background:#e9edf3!important;color:#6b7788!important}
+.hdc{font-size:12px;line-height:1.5;min-width:190px}.hdk .pbh{height:7px;background:#e8ecf1;border-radius:4px;overflow:hidden;margin:8px 0 2px}.hdk .pbh i{display:block;height:100%;background:#1a7f4b}.hdc b{color:#0f2a4a}
+.tbl tr.nvh td{background:#0f2a4a!important;color:#fff!important;font-weight:600;font-size:13px;letter-spacing:.2px}
+.tbl tr.nvh td .muted{color:#d8c08a!important;font-weight:400}
+.tbl tr.nvh.rong td{background:#e9edf3!important;color:#6b7788!important}
 .hdg{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-top:12px}
 .hdk{border:1px solid #e3e8ef;border-radius:10px;padding:12px 14px;background:#fff;border-top:3px solid #b8893a}
 .hdk .t{font-size:12.5px;color:#667085;font-weight:600}.hdk .v{font-size:28px;font-weight:700;color:#0f2a4a;margin:2px 0}.hdk .v small{font-size:15px;color:#667085;font-weight:600}
@@ -478,9 +478,9 @@ function veTQ() {
     const ds = (a, tt) => a.length ? `<details class="more"><summary>Xem ${a.length} hợp đồng ${tt}</summary><div class="wrap"><table class="tbl"><tr><th>Dự án</th><th>Gói thầu</th><th class="hide-sm">Mã TBMT</th></tr>` + a.map(z => `<tr><td>${esc(z.duAn)}</td><td>${esc(z.goi)}</td><td class="hide-sm">${esc(z.ma)}</td></tr>`).join('') + '</table></div></details>' : '';
     h += `<div class="card c12"><div class="ct">Quản lý hợp đồng năm ${D.nam}</div><div class="cs">${q.soGoiKQ} gói thầu đã có kết quả lựa chọn nhà thầu, nên cần công khai ${q.soGoiKQ} thông tin chủ yếu của hợp đồng</div>
       <div class="hdg">
-        <div class="hdk"><div class="t">Công khai thông tin chủ yếu hợp đồng</div><div class="v">${q.ctDa}<small> / ${q.soGoiKQ}</small></div><div class="pb"><i style="width:${Math.min(100, pa)}%"></i></div>
+        <div class="hdk"><div class="t">Công khai thông tin chủ yếu hợp đồng</div><div class="v">${q.ctDa}<small> / ${q.soGoiKQ}</small></div><div class="pbh"><i style="width:${Math.min(100, pa)}%"></i></div>
           <div class="s">${p1(pa)} số gói có kết quả${q.soGoiKQ - q.ctDa ? ' · còn <b style="color:var(--warn)">' + (q.soGoiKQ - q.ctDa) + '</b> hợp đồng chưa công khai' : ' · đã công khai đủ'}</div></div>
-        <div class="hdk"><div class="t">Công khai kết quả thực hiện hợp đồng</div><div class="v">${q.kqDa}<small> / ${q.kqCan}</small></div><div class="pb"><i style="width:${Math.min(100, pb)}%"></i></div>
+        <div class="hdk"><div class="t">Công khai kết quả thực hiện hợp đồng</div><div class="v">${q.kqDa}<small> / ${q.kqCan}</small></div><div class="pbh"><i style="width:${Math.min(100, pb)}%"></i></div>
           <div class="s">Tính trên ${q.kqCan} hợp đồng đã hoàn thành${q.kqCan - q.kqDa ? ' · còn <b style="color:var(--warn)">' + (q.kqCan - q.kqDa) + '</b> chưa công khai' : ' · đã công khai đủ'}</div></div>
         <div class="hdk"><div class="t">Tình hình thực hiện hợp đồng</div><div class="v">${q.kqCan}<small> đã hoàn thành</small></div>
           <div class="s">${dang > 0 ? dang + ' hợp đồng đang thực hiện' : ''}${q.soGoiKQ - q.ctDa ? ' · ' + (q.soGoiKQ - q.ctDa) + ' gói chưa có thông tin hợp đồng' : ''}</div></div>
@@ -625,7 +625,7 @@ function bangDA(k, ds) {
       const l = ds.filter(x => nguonKey(x) === nk);
       if (!l.length && nk === 9) return;
       const kh = l.reduce((a, x) => a + (x.khv || 0), 0), gn = l.reduce((a, x) => a + (x.gn || 0), 0);
-      h += `<tr class="nv ${l.length ? '' : 'rong'}"><td colspan="5">${esc(NGUON_TEN[nk])} <span class="muted">· ${l.length ? l.length + ' dự án' + (kh ? ' · KHV ' + tr(kh) + ' · đã giải ngân ' + tr(gn) + ' (' + pct(gn, kh) + '%)' : '') : 'chưa có dự án'}</span></td></tr>`;
+      h += `<tr class="nvh ${l.length ? '' : 'rong'}"><td colspan="5">${esc(NGUON_TEN[nk])} <span class="muted">· ${l.length ? l.length + ' dự án' + (kh ? ' · KHV ' + tr(kh) + ' · đã giải ngân ' + tr(gn) + ' (' + pct(gn, kh) + '%)' : '') : 'chưa có dự án'}</span></td></tr>`;
       dong(l);
     });
   } else dong(ds);
