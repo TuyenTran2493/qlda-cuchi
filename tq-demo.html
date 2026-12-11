@@ -57,6 +57,16 @@ button:disabled{opacity:.5;cursor:default}
 .gnrow>summary b{color:var(--ink)}.gnrow>summary .muted{font-weight:400}
 .gnrow .wrap{padding:0 8px 8px}.gnrow tr.gntong td{font-weight:700;background:#f7f1e4}
 .gnchua{color:#b47700;font-style:italic}.gnkhac td{color:var(--mute)}
+.cb{display:inline-block;font-size:11px;line-height:1.5;padding:1px 8px;border-radius:10px;margin:1px 3px 1px 0;white-space:nowrap}
+.cb.ok{background:#e3f3ea;color:#1a7f4b}.cb.no{background:#fdf0d8;color:#a8610a}.cb.na{background:#eef1f5;color:#6b7788}
+.hdc{font-size:12px;line-height:1.5}.hdc b{color:#0f2a4a}
+.tbl tr.nv td{background:#0f2a4a!important;color:#fff!important;font-weight:600;font-size:13px;letter-spacing:.2px}
+.tbl tr.nv td .muted{color:#d8c08a!important;font-weight:400}
+.tbl tr.nv.rong td{background:#e9edf3!important;color:#6b7788!important}
+.hdg{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-top:12px}
+.hdk{border:1px solid #e3e8ef;border-radius:10px;padding:12px 14px;background:#fff;border-top:3px solid #b8893a}
+.hdk .t{font-size:12.5px;color:#667085;font-weight:600}.hdk .v{font-size:28px;font-weight:700;color:#0f2a4a;margin:2px 0}.hdk .v small{font-size:15px;color:#667085;font-weight:600}
+.hdk .s{font-size:12px;color:#667085;margin-top:6px}
 details.more{margin-top:6px}details.more>summary{cursor:pointer;font-size:12.5px;color:var(--pri);font-weight:600}
 .kkdot{color:#b47700;font-weight:600}
 .detail{background:#fbfcfe;padding:10px 12px;font-size:14px;white-space:pre-wrap;margin:0}
@@ -461,6 +471,21 @@ function veTQ() {
         <div class="a"><b>${ty(x.tongTrung)}</b><span>Giá trúng thầu</span></div><div class="b"><b style="color:var(--ok)">${ty(x.tietKiem)}</b><span>Tiết kiệm (${tk.toLocaleString('vi-VN', { maximumFractionDigits: 1 })}% giá gói)</span></div></div></div>
       ${x.chuaGan ? `<div class="muted" style="margin-top:8px;color:var(--warn)">${x.chuaGan} gói thầu chưa gắn được vào dự án.</div>` : ''}</div>`;
   }
+  // 6. Quản lý hợp đồng: công khai thông tin chủ yếu hợp đồng và công khai kết quả thực hiện hợp đồng
+  if (D.hopDong && D.hopDong.soGoiKQ) {
+    const q = D.hopDong, p1 = v => (v).toFixed(1).replace('.', ',') + '%';
+    const pa = q.ctDa / q.soGoiKQ * 100, pb = q.kqCan ? q.kqDa / q.kqCan * 100 : 0, dang = q.ctDa - q.kqCan;
+    const ds = (a, tt) => a.length ? `<details class="more"><summary>Xem ${a.length} hợp đồng ${tt}</summary><div class="wrap"><table class="tbl"><tr><th>Dự án</th><th>Gói thầu</th><th class="hide-sm">Mã TBMT</th></tr>` + a.map(z => `<tr><td>${esc(z.duAn)}</td><td>${esc(z.goi)}</td><td class="hide-sm">${esc(z.ma)}</td></tr>`).join('') + '</table></div></details>' : '';
+    h += `<div class="card c12"><div class="ct">Quản lý hợp đồng năm ${D.nam}</div><div class="cs">${q.soGoiKQ} gói thầu đã có kết quả lựa chọn nhà thầu, nên cần công khai ${q.soGoiKQ} thông tin chủ yếu của hợp đồng</div>
+      <div class="hdg">
+        <div class="hdk"><div class="t">Công khai thông tin chủ yếu hợp đồng</div><div class="v">${q.ctDa}<small> / ${q.soGoiKQ}</small></div><div class="pb"><i style="width:${Math.min(100, pa)}%"></i></div>
+          <div class="s">${p1(pa)} số gói có kết quả${q.soGoiKQ - q.ctDa ? ' · còn <b style="color:var(--warn)">' + (q.soGoiKQ - q.ctDa) + '</b> hợp đồng chưa công khai' : ' · đã công khai đủ'}</div></div>
+        <div class="hdk"><div class="t">Công khai kết quả thực hiện hợp đồng</div><div class="v">${q.kqDa}<small> / ${q.kqCan}</small></div><div class="pb"><i style="width:${Math.min(100, pb)}%"></i></div>
+          <div class="s">Tính trên ${q.kqCan} hợp đồng đã hoàn thành${q.kqCan - q.kqDa ? ' · còn <b style="color:var(--warn)">' + (q.kqCan - q.kqDa) + '</b> chưa công khai' : ' · đã công khai đủ'}</div></div>
+        <div class="hdk"><div class="t">Tình hình thực hiện hợp đồng</div><div class="v">${q.kqCan}<small> đã hoàn thành</small></div>
+          <div class="s">${dang > 0 ? dang + ' hợp đồng đang thực hiện' : ''}${q.soGoiKQ - q.ctDa ? ' · ' + (q.soGoiKQ - q.ctDa) + ' gói chưa có thông tin hợp đồng' : ''}</div></div>
+      </div>${ds(q.chuaCT, 'chưa công khai thông tin chủ yếu')}${ds(q.chuaKQ, 'hoàn thành nhưng chưa công khai kết quả thực hiện')}</div>`;
+  }
   return h + '</div>';
 }
 // Dự án đầu tư công trong năm thuộc NTM: nhận theo cột Nguồn vốn của tab Tiến độ (có chữ NTM / XNTM / nông thôn mới)
@@ -568,21 +593,42 @@ function vongNho(p, mau) {
     <circle cx="27" cy="27" r="${r}" fill="none" stroke="${mau}" stroke-width="6" stroke-linecap="round" stroke-dasharray="${c * v / 100} ${c}" transform="rotate(-90 27 27)"/>
     <text x="27" y="31" text-anchor="middle" font-size="11" font-weight="700" fill="#1d2433">${Math.round(v)}%</text></svg>`;
 }
+// Nguồn vốn của dự án đầu tư công: NSTP tập trung / NSTP bổ sung có mục tiêu / Bổ sung cân đối
+function nguonKey(x) {
+  const s = (x.nguonVon || '').toLowerCase();
+  if (/bscmt|mục tiêu/.test(s)) return 2;
+  if (/bscđ|bscd|cân đối/.test(s)) return 3;
+  if (/nstp|tập trung|^\s*1/.test(s)) return 1;
+  return 9;
+}
+const NGUON_TEN = { 1: 'NSTP tập trung', 2: 'NSTP bổ sung có mục tiêu', 3: 'Bổ sung cân đối', 9: 'Nguồn vốn khác' };
 function bangDA(k, ds) {
   const pn = x => (x.phanNhom || 'Khác').replace(/\s+/g, ' ').trim().replace(/^./, c => c.toUpperCase());
-  const sorted = ds.slice().sort((a, b) => pn(a).localeCompare(pn(b), 'vi'));
   const coVon = ds.some(x => x.khv);
-  let cur = null, i = 0;
+  let i = 0;
   let h = `<div class="wrap"><table class="tbl"><tr><th>STT</th><th>Tên dự án</th><th class="hide-sm">Phân nhóm</th><th class="r">TMĐT</th>${coVon ? '<th class="r">GN / KHV</th>' : '<th class="hide-sm">Dự kiến HT</th>'}</tr>`;
-  sorted.forEach(x => {
-    const p = pn(x);
-    if (p.toLowerCase() !== (cur || '').toLowerCase()) { cur = p; h += `<tr class="sub"><td colspan="5">${esc(p)}</td></tr>`; }
-    i++;
-    const id = k + '_' + i;
-    h += `<tr class="click" onclick="ROW['${id}']=!ROW['${id}'];ve()"><td>${i}</td><td>${esc(x.ten)}<div class="muted">${esc((x.tienDo || '').split('\n')[0].slice(0, 120))}</div></td><td class="hide-sm">${esc(p)}</td><td class="r">${f0(x.tmdt)}</td>` +
-      (coVon ? `<td class="r">${f0(x.gn)} / ${f0(x.khv)}<div class="bar"><i style="width:${Math.min(100, pctN(x.gn, x.khv))}%"></i></div><span class="muted">${pct(x.gn, x.khv)}%</span></td>` : `<td class="hide-sm">${esc(x.duKienHT)}</td>`) + `</tr>`;
-    if (ROW[id]) h += `<tr><td colspan="5">${chiTietDA(x)}</td></tr>`;
-  });
+  const dong = list => {
+    const sorted = list.slice().sort((a, b) => pn(a).localeCompare(pn(b), 'vi'));
+    let cur = null;
+    sorted.forEach(x => {
+      const p = pn(x);
+      if (p.toLowerCase() !== (cur || '').toLowerCase()) { cur = p; h += `<tr class="sub"><td colspan="5">${esc(p)}</td></tr>`; }
+      i++;
+      const id = k + '_' + i;
+      h += `<tr class="click" onclick="ROW['${id}']=!ROW['${id}'];ve()"><td>${i}</td><td>${esc(x.ten)}<div class="muted">${esc((x.tienDo || '').split('\n')[0].slice(0, 120))}</div></td><td class="hide-sm">${esc(p)}</td><td class="r">${f0(x.tmdt)}</td>` +
+        (coVon ? `<td class="r">${f0(x.gn)} / ${f0(x.khv)}<div class="bar"><i style="width:${Math.min(100, pctN(x.gn, x.khv))}%"></i></div><span class="muted">${pct(x.gn, x.khv)}%</span></td>` : `<td class="hide-sm">${esc(x.duKienHT)}</td>`) + `</tr>`;
+      if (ROW[id]) h += `<tr><td colspan="5">${chiTietDA(x)}</td></tr>`;
+    });
+  };
+  if (k === 'dtc') {
+    [1, 2, 3, 9].forEach(nk => {
+      const l = ds.filter(x => nguonKey(x) === nk);
+      if (!l.length && nk === 9) return;
+      const kh = l.reduce((a, x) => a + (x.khv || 0), 0), gn = l.reduce((a, x) => a + (x.gn || 0), 0);
+      h += `<tr class="nv ${l.length ? '' : 'rong'}"><td colspan="5">${esc(NGUON_TEN[nk])} <span class="muted">· ${l.length ? l.length + ' dự án' + (kh ? ' · KHV ' + tr(kh) + ' · đã giải ngân ' + tr(gn) + ' (' + pct(gn, kh) + '%)' : '') : 'chưa có dự án'}</span></td></tr>`;
+      dong(l);
+    });
+  } else dong(ds);
   return h + '</table></div>';
 }
 // Hai thông tin sếp cần khi bấm vào dự án: Tiến độ hiện tại và Khó khăn (nếu có)
@@ -590,36 +636,46 @@ function oTDKK(td, kk) {
   return `<div class="tdkk"><div><h4>Tiến độ hiện tại</h4>${td ? `<p>${esc(td)}</p>` : '<p class="em">Chưa cập nhật</p>'}</div>` +
     `<div class="kk ${kk ? '' : 'none'}"><h4>Khó khăn, vướng mắc</h4>${kk ? `<p>${esc(kk)}</p>` : '<p class="em">Không có</p>'}</div></div>`;
 }
-// Giải ngân theo gói thầu (số liệu từ file kế toán): một dòng tóm tắt, bấm vào mới xổ ra từng gói
-function gnBang(x) {
-  const c = x.gnct; if (!c) return '';
-  const all = x.goi || [], gg = all.filter(p => p.gn);
+// Gói thầu và hợp đồng của dự án (một bảng duy nhất): kết quả lựa chọn nhà thầu, hợp đồng, công khai thông tin, giải ngân
+function goiBang(x) {
+  const all = x.goi || []; if (!all.length) return '';
+  const c = x.gnct;
+  const gg = all.filter(p => p.gn);
   const trungTong = gg.reduce((a, p) => a + (p.trung || 0), 0), gnGoi = gg.reduce((a, p) => a + p.gn.tong, 0);
   const pc1 = v => v.toFixed(1).replace('.', ',') + '%';
+  const kq = all.filter(p => p.hd);
+  const nCT = kq.filter(p => p.hd.ct).length, nKQcan = kq.filter(p => p.hd.kq && p.hd.kq.xong).length, nKQ = kq.filter(p => p.hd.kq && p.hd.kq.xong && p.hd.kq.ct).length;
+  const cot = c ? 7 : 6;
+  const chip = (ten, ok, no, na) => `<span class="cb ${ok ? 'ok' : (na ? 'na' : 'no')}">${ten}: ${ok ? '✓ ' + ok : no}</span>`;
   const rows = all.map((p, i) => {
     let gn = '';
-    if (p.gn) {
+    if (c && p.gn) {
       const t = p.gn.tong, pc = p.trung ? t / p.trung * 100 : 0;
       gn = t ? `${f0(t)}<div class="bar"><i style="width:${Math.min(100, pc)}%"></i></div><span class="muted">${pc1(pc)}${p.gn.cuoi ? ' · ' + esc(p.gn.cuoi) : ''}</span>` : '<span class="gnchua">Chưa giải ngân</span>';
     }
-    return `<tr><td>${i + 1}</td><td>${esc(p.ten)}<div class="muted">${esc([p.ma, p.hinhThuc, p.ngay].filter(Boolean).join(' · '))}</div></td><td class="r">${f0(p.gia)}</td><td class="r">${p.trung ? f0(p.trung) : ''}</td><td class="hide-sm">${esc(p.nhaThau)}</td><td class="r">${gn}</td></tr>`;
+    let hdc = '', ck = '';
+    if (p.hd) {
+      const h = p.hd, k = h.kq;
+      hdc = h.so ? `<div class="hdc"><b>${esc(h.so)}</b><div class="muted">Ký ${esc(h.ky || '–')} · Hiệu lực ${esc(h.hl || '–')}</div><div class="muted">Thực hiện ${esc(h.bd || '–')} → ${esc(h.kt || '–')}${h.tg ? ' (' + esc(h.tg) + ')' : ''}</div></div>` : '<span class="gnchua">Chưa có số hợp đồng</span>';
+      ck = chip('Thông tin HĐ', h.ct ? (h.ctLuc ? h.ctLuc.slice(0, 10) : 'đã công khai') : '', 'chưa công khai') + '<br>' +
+        (k && k.xong ? chip('Kết quả', k.ct ? (k.luc ? k.luc.slice(0, 10) : 'đã công khai') : '', 'chưa công khai') : `<span class="cb na">Kết quả: ${k && k.tt ? esc(k.tt) : 'HĐ chưa hoàn thành'}</span>`);
+    }
+    return `<tr><td>${i + 1}</td><td>${esc(p.ten)}<div class="muted">${esc([p.ma, p.hinhThuc, p.ngay].filter(Boolean).join(' · '))}</div></td>` +
+      `<td class="r">${f0(p.gia)}<div class="muted">${p.trung ? 'Trúng ' + f0(p.trung) : ''}</div></td><td class="hide-sm">${esc(p.nhaThau)}</td><td class="hide-sm">${hdc}</td><td>${ck}</td>${c ? `<td class="r">${gn}</td>` : ''}</tr>`;
   }).join('');
-  const khac = (c.khac || []).map(z => `<tr class="gnkhac"><td></td><td>${esc(z.ten)} <span class="muted">(chưa gắn gói)</span></td><td></td><td></td><td class="hide-sm"></td><td class="r">${f0(z.tong)}</td></tr>`).join('');
-  return `<details class="gnrow"><summary>Giải ngân các gói thầu <b>${f0(c.tong)} đ</b>` +
-    `<span class="muted">${all.length} gói thầu${trungTong ? ' · gói đã giải ngân ' + pc1(gnGoi / trungTong * 100) + ' giá trúng thầu' : ''}${c.cuoi ? ' · chứng từ mới nhất ' + esc(c.cuoi) : ''}</span></summary>` +
-    `<div class="wrap"><table class="tbl"><tr><th>STT</th><th>Gói thầu</th><th class="r">Giá gói (đ)</th><th class="r">Giá trúng (đ)</th><th class="hide-sm">Nhà thầu</th><th class="r">Đã giải ngân (đ)</th></tr>${rows}${khac}` +
-    `<tr class="gntong"><td></td><td>Tổng giải ngân dự án (tạm ứng + thanh toán)</td><td></td><td class="r">${f0(trungTong)}</td><td class="hide-sm"></td><td class="r">${f0(c.tong)}</td></tr></table></div></details>`;
+  const khac = c ? (c.khac || []).map(z => `<tr class="gnkhac"><td></td><td>${esc(z.ten)} <span class="muted">(chưa gắn gói)</span></td><td></td><td class="hide-sm"></td><td class="hide-sm"></td><td></td><td class="r">${f0(z.tong)}</td></tr>`).join('') : '';
+  const tong = c ? `<tr class="gntong"><td></td><td>Tổng giải ngân dự án (tạm ứng + thanh toán)</td><td class="r">${f0(trungTong)}<div class="muted">tổng giá trúng</div></td><td class="hide-sm"></td><td class="hide-sm"></td><td></td><td class="r">${f0(c.tong)}</td></tr>` : '';
+  const sm = [`${all.length} gói thầu`, kq.length ? `công khai thông tin HĐ ${nCT}/${kq.length}` : '', nKQcan ? `công khai kết quả ${nKQ}/${nKQcan} HĐ hoàn thành` : '',
+    c && trungTong ? 'giải ngân ' + pc1(gnGoi / trungTong * 100) + ' giá trúng thầu' : '', c && c.cuoi ? 'chứng từ mới nhất ' + esc(c.cuoi) : ''].filter(Boolean).join(' · ');
+  return `<details class="gnrow"><summary>Gói thầu và hợp đồng${c ? ' <b>' + f0(c.tong) + ' đ</b> đã giải ngân' : ''}<span class="muted">${sm}</span></summary>` +
+    `<div class="wrap"><table class="tbl"><tr><th>STT</th><th>Gói thầu</th><th class="r">Giá gói / Giá trúng (đ)</th><th class="hide-sm">Nhà thầu trúng</th><th class="hide-sm">Hợp đồng</th><th>Công khai</th>${c ? '<th class="r">Đã giải ngân (đ)</th>' : ''}</tr>${rows}${khac}${tong}</table></div></details>`;
 }
 function chiTietDA(x) {
   const f = [['Mã dự án', x.ma], ['Nguồn vốn', x.nguonVon], ['Chủ trương đầu tư', x.chuTruong], ['QĐ phê duyệt dự án', x.qdDuAn],
     ['Dự kiến hoàn thành', x.duKienHT], ['Công việc tuần kế tiếp', x.tuanToi], ['Đề xuất', x.deXuat], ['Ghi chú', x.ghiChu], ['Đơn vị thực hiện', x.donVi]];
   const ct = f.filter(a => a[1]).map(a => `<dt>${a[0]}</dt><dd>${esc(a[1])}</dd>`).join('');
-  let h = oTDKK(x.tienDo, x.khoKhan) + gnBang(x), them = ct ? `<dl class="detail">${ct}</dl>` : '';
-  if (x.goi && x.goi.length && !x.gnct) {
-    them += `<div class="wrap"><table class="tbl"><tr><th>STT</th><th>Gói thầu</th><th class="r">Giá gói (đ)</th><th class="r">Giá trúng (đ)</th><th class="hide-sm">Nhà thầu</th></tr>` +
-      x.goi.map((g, i) => `<tr><td>${i + 1}</td><td>${esc(g.ten)}<div class="muted">${esc([g.ma, g.hinhThuc, g.ngay].filter(Boolean).join(' · '))}</div></td><td class="r">${f0(g.gia)}</td><td class="r">${g.trung ? f0(g.trung) : ''}</td><td class="hide-sm">${esc(g.nhaThau)}</td></tr>`).join('') + '</table></div>';
-  }
-  if (them) h += `<details class="more"><summary>Thông tin khác của dự án${x.goi && x.goi.length && !x.gnct ? ' và ' + x.goi.length + ' gói thầu' : ''}</summary>${them}</details>`;
+  let h = oTDKK(x.tienDo, x.khoKhan) + goiBang(x);
+  if (ct) h += `<details class="more"><summary>Thông tin khác của dự án</summary><dl class="detail">${ct}</dl></details>`;
   return h;
 }
 
