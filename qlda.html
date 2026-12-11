@@ -1538,6 +1538,58 @@ table.bgt tr.on td{background:#eef3fb}table.bgt tr.on td:first-child{box-shadow:
 .nchip{display:inline-block;background:#eef3f8;border-radius:10px;padding:1px 8px;font-size:11.5px;margin:1px 0}
 `;document.head.appendChild(st)})();
 
+/* ---- Phương án chi tiết theo mẫu PHƯƠNG ÁN MẪU (PACT-CC-BQL) ---- */
+function paNg(s){if(!s)return "ngày … tháng … năm …..";const m=String(s).match(/^(\d{4})-(\d{2})-(\d{2})/);return m?`ngày ${m[3]} tháng ${m[2]} năm ${m[1]}`:esc(s)}
+function paHTML(x){const d=DA(x.da)||{};const kk=x.kk||[];const dot=n=>"…".repeat(n||12);const v=(s,n)=>s!==undefined&&s!==null&&String(s).trim()!==""?esc(String(s)):dot(n);
+  const B="border:1px solid #000;padding:3px 4px;vertical-align:top",td=(s,a)=>`<td style="${B};${a||""}">${s}</td>`,th=s=>`<td style="${B};font-weight:bold;text-align:center;vertical-align:middle">${s}</td>`,thn=s=>`<td style="${B};font-weight:bold;text-align:center;font-style:italic">${s}</td>`;
+  const m2=n=>(Math.round((+n||0)*100)/100).toLocaleString("vi-VN");const R="text-align:right",C="text-align:center";
+  const tbl=(n,head,sub,row,tongCol,nCol,w)=>{const L=kk.filter(l=>l.nhom===n);const rows=L.length?L.map((l,i)=>`<tr>${row(l,i)}</tr>`).join(""):`<tr>${Array(nCol).fill(td("&nbsp;")).join("")}</tr>`;
+    return `<table width="100%" style="border-collapse:collapse;width:100%;font-size:11.5pt"><tr>${head.map((h,j)=>`<td width="${w[j]}%" style="${B};width:${w[j]}%;font-weight:bold;text-align:center;vertical-align:middle">${h}</td>`).join("")}</tr>${sub?`<tr>${sub.map(thn).join("")}</tr>`:""}${rows}<tr>${td("<b>TỔNG</b>",`${C}" colspan="${tongCol}`)}${td("<b>"+f0(hoNhom(x,n))+"</b>",R)}${Array(nCol-tongCol-1).fill(td("")).join("")}</tr></table>`};
+  const tl=l=>l.tl??100,hs=l=>l.hs??100,cs=l=>esc(l.csl||"");
+  /* thành phần hồ sơ */
+  const ct={"Thông báo thu hồi đất":x.tbTH,"Biên bản kiểm đếm":x.ngayBB?dvn(x.ngayBB):"","Giấy xác nhận pháp lý, nguồn gốc đất":x.gxnPL,"Giấy xác nhận sử dụng đất nông nghiệp":x.gxnNN,"Giấy chứng nhận quyền sử dụng đất":x.gcn,"Bản đồ hiện trạng vị trí":[x.bdHT,x.ngayBDHT?dvn(x.ngayBDHT):""].filter(Boolean).join(", "),"Căn cước công dân":x.cccd};
+  const hsL=HS_HO.filter(k=>x.hs&&x.hs[k]&&k!=="Phương án bồi thường chi tiết của hộ"&&k!=="Biên bản bàn giao mặt bằng");
+  const hsHTML=hsL.length?hsL.map((k,i)=>`<p style="margin:0 0 0 20px">${i+1}. ${esc(k)}${ct[k]?" ("+esc(ct[k])+")":""}.</p>`).join(""):`<p>${dot(50)}</p>`;
+  const t=hoTien(x),nam=new Date().getFullYear();
+  return `<table width="100%" style="width:100%;border-collapse:collapse;font-size:12pt"><tr><td width="47%" style="text-align:center;width:47%;vertical-align:top">ỦY BAN NHÂN DÂN XÃ CỦ CHI<br><b style="font-size:11.5pt">BAN QUẢN LÝ DỰ ÁN ĐẦU TƯ XÂY DỰNG</b><br>───────<br><br>Số:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;/PACT-CC-BQL</td><td width="53%" style="text-align:center;vertical-align:top"><b style="font-size:11.5pt">CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</b><br><b>Độc lập - Tự do - Hạnh phúc</b><br>───────────────<br><br><i>Củ Chi, ngày &nbsp;&nbsp;&nbsp; tháng &nbsp;&nbsp;&nbsp; năm ${nam}</i></td></tr></table>
+  <p style="text-align:center;margin-top:14pt"><b>PHƯƠNG ÁN CHI TIẾT<br>VỀ BỒI THƯỜNG, HỖ TRỢ, TÁI ĐỊNH CƯ DỰ ÁN<br>${d.ten?esc(String(d.ten).toUpperCase()):dot(25)}</b></p>
+  <p><b>I. THÔNG TIN NGƯỜI CÓ ĐẤT THU HỒI:</b> Mã hồ sơ: <b>${v(x.ma)}</b></p>
+  <p>- Họ và tên: <b>${v(x.ten,40)}</b></p><p>- Căn cước công dân số: ${v(x.cccd,25)}</p><p>- Địa chỉ thường trú: ${v(x.dc,30)}</p><p>- Số điện thoại liên lạc: ${v(x.sdt,25)}</p>
+  <p><b>II. THÔNG TIN VỀ NHÀ ĐẤT THU HỒI:</b></p>
+  <p style="text-align:justify">- Vị trí nhà, đất thu hồi: Một phần thửa ${v(x.thuaUB,6)}, tờ bản đồ số ${v(x.toUB,5)} theo tài liệu 02/CT-UB (thuộc một phần thửa đất số ${v(x.thua04,5)}, tờ bản đồ số ${v(x.to04,4)}, theo tài liệu năm 2004 nay là ${x.thua?"thửa đất số "+esc(x.thua)+", ":""}tờ bản đồ số ${v(x.to,10)} theo tài liệu năm 2025) - bộ địa chính xã Củ Chi, Thành phố Hồ Chí Minh.</p>
+  <p>- Diện tích thu hồi: ${+x.dt?m2(x.dt):dot(8)} m².</p><p>- Loại đất thu hồi: ${v(x.loaiDat)}</p><p>- Tình trạng tranh chấp, khiếu nại về nhà đất: ${v(x.tranhchap,10)}</p>
+  <p><b>III. CƠ SỞ PHÁP LÝ:</b></p>
+  <p style="text-align:justify">Căn cứ Phương án bồi thường số: ${v(d.paSo,17)} ${paNg(d.paNgay)} của Ban Quản lý dự án đầu tư xây dựng xã về bồi thường, hỗ trợ, tái định cư cho các hộ gia đình, cá nhân, tổ chức khi Nhà nước thu hồi đất để thực hiện Dự án ${v(d.ten,25)} phê duyệt tại Quyết định số ${d.qdPD?esc(d.qdPD):dot(9)+"/QĐ-UBND"} ${paNg(d.qdNgay)}.</p>
+  <p><b>IV. THÀNH PHẦN HỒ SƠ:</b></p>${hsHTML}
+  <p><b>V. PHƯƠNG ÁN BỒI THƯỜNG, HỖ TRỢ, TÁI ĐỊNH CƯ:</b></p>
+  <p><b>1. Bồi thường, hỗ trợ về đất:</b></p>
+  ${tbl("Đất",["STT","Loại đất","Diện tích đất (m²)","Đơn giá (đồng/m²)","Tỷ lệ (%)","Thành tiền (đồng)","Cơ sở pháp lý"],null,(l,i)=>td(i+1,C)+td(esc(l.ten))+td(m2(l.kl),R)+td(f0(l.gia),R)+td(tl(l),C)+td(f0(ltt(l)),R)+td(cs(l)),5,7,[6,30,12,14,8,17,13])}
+  <p><b>2. Bồi thường, hỗ trợ về công trình, cấu trúc trên đất:</b></p>
+  ${tbl("Công trình",["STT","Loại tài sản","Số lượng","Đơn vị tính","Đơn giá (đồng/ĐVT)","Chỉ số giá XD công (%)","Tỷ lệ (%)","Thành tiền (đồng)","Cơ sở pháp lý"],["(1)","(2)","(3)","(4)","(5)","(6)","(7)","(8)=(3)*(5)*(6)*(7)","(9)"],(l,i)=>td(i+1,C)+td(esc(l.ten))+td(m2(l.kl),R)+td(esc(l.dvt||""),C)+td(f0(l.gia),R)+td(hs(l),C)+td(tl(l),C)+td(f0(ltt(l)),R)+td(cs(l)),7,9,[5,26,8,7,13,8,6,15,12])}
+  <p><b>3. Bồi thường tài sản khác:</b></p>
+  ${tbl("Tài sản khác",["STT","Loại tài sản","Số lượng","Đơn vị tính","Đơn giá (đồng/ĐVT)","Tỷ lệ (%)","Thành tiền (đồng)","Cơ sở pháp lý"],["(1)","(2)","(3)","(4)","(5)","(6)","(7)=(3)*(5)*(6)","(8)"],(l,i)=>td(i+1,C)+td(esc(l.ten))+td(m2(l.kl),R)+td(esc(l.dvt||""),C)+td(f0(l.gia),R)+td(tl(l),C)+td(f0(ltt(l)),R)+td(cs(l)),6,8,[5,30,8,7,14,6,16,14])}
+  ${x.vuon==75?`<p><i>Ghi chú: vườn tạp — áp 75% đơn giá theo khoản 1 Điều 2 Quyết định số 60/2026/QĐ-UBND.</i></p>`:""}
+  <p><b>4. Các khoản hỗ trợ khác:</b></p>
+  ${tbl("Hỗ trợ",["STT","Loại hỗ trợ","Số lượng","Đơn giá","Mức hỗ trợ","Thành tiền (đồng)","Cơ sở pháp lý"],["(1)","(2)","(3)","(4)","(5)","(6)=(3)*(4)*(5)","(7)"],(l,i)=>td(i+1,C)+td(esc(l.ten))+td(m2(l.kl),R)+td(f0(l.gia),R)+td(tl(l)+"%",C)+td(f0(ltt(l)),R)+td(cs(l)),5,7,[5,30,8,14,9,17,17])}
+  <p><b>5. Tổng số tiền bồi thường, hỗ trợ: ${f0(t)} đồng.</b></p><p><i>(Bằng chữ: ${docSo(t)}.)</i></p>
+  <p><b>6. Bố trí tái định cư:</b> ${v(x.tdc,30)}</p>
+  <p style="text-align:justify"><i>- Phương án bồi thường, hỗ trợ và tái định cư này được lập căn cứ vào nội dung và hình thức các giấy tờ, hồ sơ đã thu thập và xác minh được. Nếu sau này có phát sinh các yếu tố pháp lý khác thì Phương án có thể điều chỉnh, bổ sung, sửa đổi lại./.</i></p>
+  <p style="text-align:center;margin-top:12pt"><b>PHÒNG NGHIỆP VỤ</b></p>
+  <table width="100%" style="border-collapse:collapse;width:100%"><tr>${["CV/NV PHỤ TRÁCH DỰ ÁN","CV/NV ÁP GIÁ","TRƯỞNG PHÒNG"].map(s=>`<td width="33%" style="border:1px solid #000;text-align:center;vertical-align:top;width:33%;height:90pt"><b>${s}</b><br><br><br><br><br></td>`).join("")}</tr></table>
+  <p style="text-align:center;margin-top:12pt"><b>KT. GIÁM ĐỐC<br>PHÓ GIÁM ĐỐC</b></p>`}
+function paDoc(body){return `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><style>@page Section1{size:21cm 29.7cm;margin:2cm 1.5cm 2cm 3cm}div.Section1{page:Section1}body{font-family:'Times New Roman';font-size:13pt}p{margin:3pt 0}td{font-family:'Times New Roman'}</style></head><body><div class="Section1">${body}</div></body></html>`}
+function soanPA(x){if(!String(x.ten||"").trim())return toast("Nhập tên chủ hộ trước");const e=hoLuat(x);if(e.length)toast("Lưu ý: hộ còn "+e.length+" lỗi hồ sơ");
+  dl(("Phuong an chi tiet "+String(x.ma||"")+" "+String(x.ten)).replace(/[^\p{L}\d ]/gu,"").replace(/\s+/g," ").trim()+".doc",paDoc(paHTML(x)),"application/msword");toast("Đã xuất phương án chi tiết hộ "+x.ten)}
+function xuatPA(da){const L=S.gp.ho.filter(x=>!da||x.da===da);const ok=L.filter(x=>!hoLuat(x).length),bad=L.length-ok.length;if(!ok.length)return toast(L.length?"Tất cả hộ còn lỗi hồ sơ — chưa xuất được":"Chưa có hộ");
+  if(bad)toast(`Bỏ qua ${bad} hộ còn lỗi hồ sơ`);dl("Phuong an chi tiet "+(DA(da)?.ten||"tat ca").replace(/[^\p{L}\d ]/gu,"").slice(0,60)+".doc",paDoc(ok.map(paHTML).join('<br clear="all" style="page-break-before:always">')),"application/msword")}
+/* căn cứ phương án ở Chi tiết dự án */
+function luuCC(id){const d=DA(id);if(!d)return;["paSo","paNgay","qdPD","qdNgay"].forEach(k=>{const e=document.getElementById("cc_"+k);if(e)d[k]=e.value});save();toast("Đã lưu căn cứ phương án")}
+{const _ct=gpChiTiet;gpChiTiet=function(){const h=_ct();const d=DA(gpDa);if(!d)return h;const dis=isQT()?"":"disabled";
+  return h+`<div class="card" style="margin-top:14px"><h3>Căn cứ lập phương án chi tiết từng hộ <span class="small mute" style="font-weight:400">— điền vào mục III của phương án</span></h3><div class="form">
+  <div><label>Phương án bồi thường (tổng thể) số</label><input id="cc_paSo" value="${esc(d.paSo||"")}" ${dis} placeholder="VD: 12/PA-BQL"></div><div><label>Ngày phương án</label><input type="date" id="cc_paNgay" value="${esc(d.paNgay||"")}" ${dis}></div>
+  <div><label>Quyết định phê duyệt số</label><input id="cc_qdPD" value="${esc(d.qdPD||"")}" ${dis} placeholder="VD: 345/QĐ-UBND"></div><div><label>Ngày quyết định</label><input type="date" id="cc_qdNgay" value="${esc(d.qdNgay||"")}" ${dis}></div>
+  ${dis?"":`<div><label>&nbsp;</label><button class="btn p" onclick="luuCC('${d.id}')">Lưu căn cứ</button></div>`}</div></div>`}}
+
 A.dongia=()=>{if(!isQT())document.querySelectorAll("#view table input,#view .form input,#view .form select,#view .form button,#view textarea,#view .card h3 .btn,#view table a").forEach(e=>{e.disabled=true;if(e.tagName==="A"||e.tagName==="BUTTON")e.style.display="none"})};
 A.gpmb=()=>{if(isXem())document.querySelectorAll("#view input,#view table .btn").forEach(e=>{e.disabled=true})};
 A.dongia2=A.dongia;A.dongia=()=>{A.dongia2();if(!isQT())return;const L=BG_SAN_DS.filter(([id])=>!BG(id));if(!L.length)return;$("#view").insertAdjacentHTML("afterbegin",`<div class="card" style="margin-bottom:12px;border-left:3px solid var(--navy)"><h3>Bảng giá ban hành sẵn của UBND Thành phố</h3><div class="small mute">Nạp một lần là dùng chung cho cả Ban; nạp xong có thể sửa giá từng dòng như bảng nhập tay.</div>${L.map(([id,qd,mt])=>`<div class="row" style="margin-top:8px;justify-content:space-between;flex-wrap:wrap"><div><b>${qd}</b> <span class="small">${mt}</span></div><button class="btn p" onclick="napSan('${id}')">📥 Nạp bảng giá</button></div>`).join("")}</div>`)};
