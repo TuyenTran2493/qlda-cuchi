@@ -382,16 +382,33 @@ const NHOM = ['dtc', 'ctx', 'pctt'];
 document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => { TAB = b.dataset.t; document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('on', x === b)); ve(); });
 $('#nam').onchange = () => tai(false);
 
+// Hiện ngay số liệu lần xem trước (lưu trong trình duyệt), rồi lấy số mới thay vào.
+function hienThi_(d, cu) {
+  D = d;
+  const s = $('#nam');
+  if (s.options.length !== (d.namList || []).length) {
+    const v = s.value;
+    s.innerHTML = '';
+    d.namList.forEach(y => s.add(new Option('Năm ' + y, y, false, y === (v || d.nam))));
+  }
+  $('#sub').textContent = 'Năm ' + d.nam + (d.nam === d.namHienTai ? ' (năm hiện tại)' : '') + ' · số liệu lúc ' + d.capNhat + (cu ? ' · đang cập nhật…' : '');
+  ve();
+}
 function tai(force) {
-  $('#main').innerHTML = '<div class="loading">Đang tải số liệu…</div>';
+  const nam = $('#nam').value || '';
+  const k = 'tq_cache_' + (nam || 'mac_dinh');
+  let co = false;
+  if (!force) {
+    try { const s = localStorage.getItem(k); if (s) { hienThi_(JSON.parse(s), true); co = true; } } catch (e) {}
+  }
+  if (!co) $('#main').innerHTML = '<div class="loading">Đang tải số liệu…</div>';
   google.script.run.withSuccessHandler(d => {
-    D = d;
-    const s = $('#nam');
-    if (!s.options.length) d.namList.forEach(y => s.add(new Option('Năm ' + y, y, false, y === d.nam)));
-    $('#sub').textContent = 'Năm ' + d.nam + (d.nam === d.namHienTai ? ' (năm hiện tại)' : '') + ' · số liệu lúc ' + d.capNhat;
-    ve();
-  }).withFailureHandler(e => $('#main').innerHTML = '<div class="msg err">' + esc(e.message) + '</div>')
-    .getTongQuan($('#nam').value || null, !!force);
+    try { localStorage.setItem(k, JSON.stringify(d)); } catch (e) {}
+    hienThi_(d, false);
+  }).withFailureHandler(e => {
+    if (co) $('#sub').textContent = $('#sub').textContent.replace(' · đang cập nhật…', '') + ' · chưa cập nhật được, bấm Làm mới';
+    else $('#main').innerHTML = '<div class="msg err">' + esc(e.message) + '</div>';
+  }).getTongQuan(nam || null, !!force);
 }
 function grp(id, title, sum, body) {
   return `<div class="grp ${OPEN[id] ? 'open' : ''}" id="${id}"><div class="hd" onclick="OPEN['${id}']=!OPEN['${id}'];this.parentNode.classList.toggle('open')"><b><span class="chev">›</span>${title}</b><span class="s">${sum}</span></div><div class="bd">${body}</div></div>`;
