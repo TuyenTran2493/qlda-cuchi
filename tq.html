@@ -329,6 +329,57 @@ a{color:var(--navy2)}
 .bmovh span{display:flex;gap:8px}.bmovb{flex:1;overflow:auto;background:#e9ecf1}.bmovb .docx-wrapper{background:#e9ecf1!important}
 .bmovb .loading,.bmovb .msg{margin:20px}
 @media(max-width:600px){.bmc{grid-template-columns:1fr}.bmf{grid-template-columns:34px 1fr}.bma{grid-column:1/3}}
+/* Nhu cầu vốn 2026-2030 theo nhóm và theo năm */
+.nc5 .ncb{display:grid;grid-template-columns:1.35fr 1fr 1fr 1fr;gap:0;margin:12px 0 4px;border-radius:12px;overflow:hidden;background:linear-gradient(120deg,#0a1d36,#0f2a4a 60%,#163a63);border:1px solid #0f2a4a;position:relative}
+.nc5 .ncb::after{content:'';position:absolute;left:0;right:0;bottom:0;height:3px;background:linear-gradient(90deg,var(--gold),var(--gold2),var(--gold))}
+.nc5 .ncb>div{padding:14px 16px;border-left:1px solid rgba(217,178,95,.25)}.nc5 .ncb>div:first-child{border-left:0}
+.nc5 .ncb span{display:block;font-size:12px;color:#cfe0f7;letter-spacing:.2px}
+.nc5 .ncb b{display:block;font-size:22px;color:#fff;line-height:1.25;margin-top:4px;font-variant-numeric:tabular-nums}
+.nc5 .ncb div:first-child b{font-size:30px;color:var(--gold2)}
+.nc5 .ncb em{display:block;font-style:normal;font-size:12px;color:#9fb6d4;margin-top:2px}
+.nc5 .ncg{display:grid;grid-template-columns:1fr;gap:14px;margin-top:14px}
+.nc5 .ncc{background:#fbfaf6;border:1px solid #efe6d3;border-radius:12px;padding:12px 12px 6px}
+.nc5 .ncc .h{font-size:13px;font-weight:700;color:var(--pri)}.nc5 .ncc .s{font-size:11.5px;color:var(--mute)}
+.nc5 .ncc svg{width:100%;height:auto;display:block;margin-top:6px}
+.nc5 .ncc .bar{cursor:pointer;transition:opacity .15s}.nc5 .ncc svg:hover .bar{opacity:.55}.nc5 .ncc svg .bar:hover{opacity:1}
+.nc5 .ncl{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:#475467;padding:4px 2px 6px}
+.nc5 .ncl i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.nc5 .nct{width:100%;border-collapse:separate;border-spacing:0;font-size:13px;font-variant-numeric:tabular-nums}
+.nc5 .nct th{background:#0f2a4a;color:#f3e6c8;font-weight:600;padding:9px 8px;text-align:right;white-space:nowrap;border-bottom:2px solid var(--gold)}
+.nc5 .nct th:first-child{text-align:left;border-top-left-radius:10px}.nc5 .nct th:last-child{border-top-right-radius:10px}
+.nc5 .nct td{padding:8px;text-align:right;border-bottom:1px solid #eef0f3;white-space:nowrap}
+.nc5 .nct td:first-child{text-align:left;white-space:normal;min-width:230px}
+.nc5 .nct td.y{position:relative}.nc5 .nct td.y s{position:absolute;inset:3px 2px;border-radius:6px;z-index:0;text-decoration:none}.nc5 .nct td.y u{position:relative;z-index:1;text-decoration:none}
+.nc5 .nct .g td:first-child b{color:#0f2a4a}.nc5 .nct .g td:first-child i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:7px}
+.nc5 .nct .sub td{font-size:12.5px;color:#475467;background:#fcfcfd}.nc5 .nct .sub td:first-child{padding-left:26px}
+.nc5 .nct .sum td{background:#eef1f6;font-weight:700;color:#0f2a4a;border-top:1px solid #c9d3e1}
+.nc5 .nct .ctx td{font-style:italic;color:#475467}
+.nc5 .nct .tot td{background:#0f2a4a;color:#fff;font-weight:700;font-size:14px;border-bottom:0}
+.nc5 .nct .tot td:first-child{border-bottom-left-radius:10px}.nc5 .nct .tot td:last-child{border-bottom-right-radius:10px;color:var(--gold2)}
+.nc5 .nct td.tc{font-weight:700;color:#0f2a4a;background:#faf6ec}.nc5 .nct .tot td.tc{background:#0f2a4a}
+.nc5 .nct .dk{font-size:11px;color:var(--mute);font-weight:400;display:block}
+.nc5 .nct .pk{outline:2px solid var(--gold);outline-offset:-3px;border-radius:6px}
+.nc5 .ncn{font-size:11.5px;color:var(--mute);margin-top:8px}
+@media(max-width:1000px){.nc5 .ncg{grid-template-columns:1fr}.nc5 .ncb{grid-template-columns:1fr 1fr}.nc5 .ncb>div:nth-child(3){border-left:0}.nc5 .ncb>div{border-top:1px solid rgba(217,178,95,.18)}}
+/* Trung hạn gộp nhu cầu vốn */
+.th5{display:grid;grid-template-columns:250px minmax(0,1fr);gap:22px;margin-top:10px;align-items:start}
+.th5a{display:flex;flex-direction:column;align-items:center;gap:10px}
+.th5k{display:grid;gap:6px;width:100%}.th5k div{background:linear-gradient(120deg,#0f2a4a,#163a63);border-radius:10px;padding:8px 12px;border-left:3px solid var(--gold2)}
+.th5k span{display:block;font-size:11.5px;color:#cfe0f7}.th5k b{color:#fff;font-size:18px;font-variant-numeric:tabular-nums}.th5k div:first-child b{color:var(--gold2)}.th5k em{font-style:normal;font-size:11.5px;color:#9fb6d4;margin-left:6px}
+.th5b{font-variant-numeric:tabular-nums}
+.nr{display:grid;grid-template-columns:12px minmax(0,1fr) 46px 110px 70px;gap:10px;align-items:center;padding:7px 8px;border-bottom:1px solid #eef0f3;border-radius:8px}
+.nr[onclick]{cursor:pointer}.nr[onclick]:hover{background:#f7f4ec}
+.nr>i{width:10px;height:10px;border-radius:3px}.nr .nn b{font-size:13px;color:#0f2a4a;font-weight:600}.nr .nn small{display:block;font-size:11px;color:var(--mute)}
+.nr .nzd{text-align:right;font-size:13px;color:#475467}.nr .nzv{text-align:right;font-size:14px;font-weight:700;color:#0f2a4a}
+.nr .sp{display:flex;align-items:flex-end;gap:3px;height:26px}.nr .sp i{flex:1;border-radius:2px 2px 0 0;min-height:0}
+.nr.hd{border-bottom:2px solid var(--gold);border-radius:0;padding-bottom:5px}.nr.hd .nn,.nr.hd .nzd,.nr.hd .nzv{font-size:11.5px;color:var(--mute);font-weight:600}
+.nr.hd .sp{height:auto}.nr.hd .sp em{flex:1;text-align:center;font-style:normal;font-size:11px;color:var(--mute)}
+.nr.cha .nn b{font-weight:700}.nr.con{padding-left:22px}.nr.con .nn b{font-weight:500;color:#344054}
+.nr.tg{background:#eef1f6}.nr.tg .nn b{font-weight:700}
+.nr.ct2 .nn b{font-style:italic;color:#475467}
+.nr.tt{background:#0f2a4a;border:0;margin-top:4px}.nr.tt .nn b{color:#fff;font-weight:700}.nr.tt .nzv{color:var(--gold2);font-size:15px}
+.ncd{margin-top:10px}.ncd summary{cursor:pointer;color:var(--pri);font-size:13px;font-weight:600;padding:4px 2px}.ncd .nc5{margin-top:8px}
+@media(max-width:900px){.th5{grid-template-columns:1fr}.nr{grid-template-columns:10px minmax(0,1fr) 34px 80px 56px;gap:7px}}
 </style>
 <script>
 // Cầu nối: trang này nằm ngoài Google nên gọi chương trình Apps Script qua mạng, không gửi tài khoản Google
@@ -385,6 +436,8 @@ $('#nam').onchange = () => tai(false);
 // Hiện ngay số liệu lần xem trước (lưu trong trình duyệt), rồi lấy số mới thay vào.
 function hienThi_(d, cu) {
   D = d;
+  // Dự án ghi ở 2 nhóm (VD: Khu vui chơi ấp Chợ): dòng không có nhu cầu vốn và KHV trung hạn là dòng trùng, bỏ đi
+  if (d.trungHan && d.trungHan.ncNam && d.trungHan.ncNam.length) d.trungHan.nhom.forEach(g => g.duAn = g.duAn.filter(x => !(x.nc && !x.nc[5] && !x.th)));
   const s = $('#nam');
   if (s.options.length !== (d.namList || []).length) {
     const v = s.value;
@@ -497,6 +550,52 @@ function laNTM(x) { return /XNTM|NTM|nông thôn mới/i.test(x.nguonVon || '');
 // Trung hạn 2026-2030 chia theo nhóm nguồn vốn (tổng các nhóm = tổng dự án trung hạn)
 const MAU_TH = ['#1d4e89', '#b8893b', '#5b7fa6', '#8a6d3b', '#2f6f7a', '#9aa7b8', '#5b6b7f'];
 function veTH5() {
+  const R = nhomNC();
+  if (!R || !R.tong[5]) return veTH5cu();
+  const { DN, ctx, sDTC, tong, nam } = R, f1 = v => v.toLocaleString('vi-VN', { maximumFractionDigits: 1 });
+  const tyS = v => v >= 1000 ? f0(Math.round(v / 1000)) : f1(v / 1000);
+  const n = sDTC.n, iPk = tong.slice(0, 5).indexOf(Math.max(...tong.slice(0, 5)));
+  // Vòng tròn: tỷ trọng số dự án từng nhóm; tâm là hình mờ bản đồ xã
+  const R0 = 80, SW = 26, C = 2 * Math.PI * R0, CX = 112; let st = 0;
+  const seg = DN.map(g => { const len = g.n / n * C, o = { g, len, st }; st += len; return o; });
+  const tt = g => `<b>${esc(g.ten)}</b><br>${g.n} dự án · nhu cầu ${f0(g.nc[5])} triệu`.replace(/'/g, '&#39;');
+  const svg = `<svg class="dn mo" viewBox="0 0 224 224" width="224" height="224"><circle cx="${CX}" cy="${CX}" r="${R0}" fill="none" stroke="#eef1f5" stroke-width="${SW}"/>` +
+    seg.map(x => `<circle class="sg" cx="${CX}" cy="${CX}" r="${R0}" fill="none" stroke="${x.g.mau}" stroke-width="${SW}" stroke-dasharray="${Math.max(0.5, x.len - 2)} ${C}" stroke-dashoffset="${-x.st}" transform="rotate(-90 ${CX} ${CX})"
+      onmousemove="tip(event,'${tt(x.g)}')" onmouseleave="tip(event)" onclick="tip(event);moTH(${x.g.gi})"/>`).join('') +
+    `<g class="nut"><circle cx="${CX}" cy="${CX}" r="${R0 - SW / 2 - 3}" fill="#fff"/>${hinhMo(CX, R0 - SW / 2 - 3)}
+      <text x="${CX}" y="${CX - 2}" text-anchor="middle" font-size="34" font-weight="700" fill="#0f2a4a">${n}</text>
+      <text x="${CX}" y="${CX + 18}" text-anchor="middle" font-size="12" fill="#667085">dự án trung hạn</text></g></svg>`;
+  // Thanh nhỏ 5 năm cho từng nhóm (tỷ lệ trong nhóm), năm cao nhất tô vàng
+  const spark = g => { const m = Math.max(1, ...g.nc.slice(0, 5)), k = g.nc.slice(0, 5).indexOf(m);
+    return `<span class="sp">` + g.nc.slice(0, 5).map((v, i) => `<i style="height:${v ? Math.max(8, v / m * 100) : 0}%;background:${i === k ? 'var(--gold)' : g.mau}" title="${nam[i]}: ${f0(v)} triệu"></i>`).join('') + '</span>'; };
+  const dong = (g, nhan, sub, cls, on) => `<div class="nr ${cls || ''}" ${on ? `onclick="${on}"` : ''}><i style="background:${g.mau}"></i><div class="nn"><b>${nhan}</b>${sub ? `<small>${sub}</small>` : ''}</div>
+    <span class="nzd">${g.n}</span>${spark(g)}<span class="nzv">${tyS(g.nc[5])}</span></div>`;
+  let ds = '', stt = 0, da2 = false;
+  DN.forEach(g => {
+    if (/^2/.test(g.k)) {
+      if (da2) return; da2 = true; stt++;
+      const g2 = DN.filter(x => /^2/.test(x.k)), s = { mau: g.mau, n: 0, nc: [0, 0, 0, 0, 0, 0] };
+      g2.forEach(x => { s.n += x.n; x.nc.forEach((v, k) => s.nc[k] += v); });
+      ds += dong(s, `${stt}. Dự án đề xuất mới`, '', 'cha');
+      g2.forEach((x, j) => ds += dong(x, `${stt}${'ab'[j]}. ${esc(x.ten)}`, esc(x.dk), 'con', `moTH(${x.gi})`));
+      return;
+    }
+    stt++; ds += dong(g, `${stt}. ${esc(g.ten)}`, esc(g.dk), '', `moTH(${g.gi})`);
+  });
+  ds += `<div class="nr tg"><i></i><div class="nn"><b>Cộng vốn đầu tư công</b></div><span class="nzd">${n}</span>${spark({ mau: '#0f2a4a', nc: sDTC.nc })}<span class="nzv">${tyS(sDTC.nc[5])}</span></div>`;
+  if (ctx.n) ds += dong(ctx, `${stt + 1}. Chi thường xuyên`, 'vốn sự nghiệp, không phải đầu tư công', 'ct2');
+  const pGiao = sDTC.nc[5] ? sDTC.gTH / sDTC.nc[5] * 100 : 0;
+  return `<div class="hang"><span>Trung hạn 2026–2030: ${n} dự án</span>nhu cầu vốn theo nhóm và theo năm · bấm vào nhóm để xem danh sách dự án</div>
+    <div class="th5">
+      <div class="th5a">${svg}
+        <div class="th5k"><div><span>Tổng nhu cầu</span><b>${tyS(tong[5])} tỷ</b></div><div><span>Đã giao trung hạn</span><b>${tyS(sDTC.gTH)} tỷ</b><em>${f1(pGiao)}% nhu cầu ĐTC</em></div><div><span>Năm cao nhất</span><b>${nam[iPk]}</b><em>${tyS(tong[iPk])} tỷ</em></div></div></div>
+      <div class="th5b"><div class="nr hd"><i></i><div class="nn">Nhóm</div><span class="nzd">Dự án</span><span class="sp">${nam.map(y => `<em>${y.slice(2)}</em>`).join('')}</span><span class="nzv">Tỷ đồng</span></div>
+        ${ds}
+        <div class="nr tt"><i></i><div class="nn"><b>TỔNG CỘNG ${nam[0]}–${nam[4]}</b></div><span class="nzd"></span><span class="sp"></span><span class="nzv">${tyS(tong[5])}</span></div>
+        <details class="ncd"><summary>Xem bảng chi tiết theo năm (triệu đồng)</summary>${bangNC(R)}</details></div>
+    </div>`;
+}
+function veTH5cu() {
   if (!D.trungHan || !D.trungHan.nhom.length) return '';
   const G = D.trungHan.nhom.map((g, gi) => { const ntm = /XNTM|NTM|nông thôn mới/i.test(g.ten);
     return { gi, ntm, ten: ntm ? 'NTM 2026-2030' : g.ten, n: g.duAn.length, tm: g.duAn.reduce((a, x) => a + tmNTM(x), 0), th: g.duAn.reduce((a, x) => a + (x.th || 0), 0) }; });
@@ -874,6 +973,58 @@ function chonNTM(ten, tuDanhSach) {
   }
 }
 
+// ---------- NHU CẦU VỐN 2026-2030 theo nhóm và theo năm (tab Trung hạn 26-30, cột "Nhu cầu vốn từng năm") ----------
+function nhomNC() {
+  const T = D.trungHan;
+  if (!T || !T.ncNam || !T.ncNam.length) return null;
+  const co = x => x.nc && x.nc[5] > 0;
+  const cong = ds => [0, 1, 2, 3, 4, 5].map(k => ds.reduce((a, x) => a + ((x.nc && x.nc[k]) || 0), 0));
+  const DN = [
+    { k: 1, re: /^NSTP\b/i, ten: 'Dự án đầu tư công đang triển khai', dk: 'Đã giao kế hoạch trung hạn 2026–2030', mau: '#1d4e89' },
+    { k: '2a', re: /chuyển từ ban/i, ten: 'Chuyển từ ban chuyên ngành về xã', dk: 'QĐ 4673/QĐ-UBND ngày 28/7/2026', mau: '#b8893b' },
+    { k: '2b', re: /dự kiến|tập trung/i, ten: 'Bổ sung trường học, y tế – NSTP tập trung', dk: 'Dự kiến', mau: '#d9b25f' },
+    { k: 3, re: /bổ sung cân đối/i, ten: 'Dự án vốn bổ sung cân đối', dk: 'Đã có báo cáo đề xuất chủ trương', mau: '#5b7fa6' },
+    { k: 4, re: /XNTM|NTM|nông thôn mới/i, ten: 'Chương trình xã nông thôn mới 2026–2030', dk: 'NSTP bổ sung có mục tiêu', mau: '#1a7f4b' }
+  ];
+  DN.forEach(g => g.ds = []);
+  const khac = { k: 'k', ten: 'Dự án khác', dk: '', mau: '#7a879a', ds: [] };
+  T.nhom.forEach((n, gi) => { const g = DN.find(x => x.re.test(n.ten)) || khac; if (g.gi == null) g.gi = gi; g.ds.push(...n.duAn.filter(co)); });
+  if (khac.ds.length) DN.push(khac);
+  DN.forEach(g => { g.n = g.ds.length; g.nc = cong(g.ds); g.tm = g.ds.reduce((a, x) => a + (x.tmdtCT || x.tmdtQD || 0), 0);
+    g.gTH = g.k === 1 ? g.ds.reduce((a, x) => a + (x.th || 0), 0) : g.k === 4 ? g.nc[5] : 0; });
+  const ctx = { ten: 'Chi thường xuyên', dk: 'Vốn sự nghiệp: duy tu, sửa chữa, mua sắm – không phải vốn đầu tư công', mau: '#9aa7b8', ds: (T.ctx || []).filter(co) };
+  ctx.n = ctx.ds.length; ctx.nc = cong(ctx.ds);
+  const dtc = DN.filter(g => g.n);
+  const sDTC = { n: dtc.reduce((a, g) => a + g.n, 0), tm: dtc.reduce((a, g) => a + g.tm, 0), gTH: dtc.reduce((a, g) => a + g.gTH, 0), nc: [0, 1, 2, 3, 4, 5].map(k => dtc.reduce((a, g) => a + g.nc[k], 0)) };
+  const tong = sDTC.nc.map((v, k) => v + ctx.nc[k]);
+  const nam = T.ncNam.slice(0, 5).map(x => (String(x).match(/\d{4}/) || [x])[0]);
+  return { DN: dtc, ctx, sDTC, tong, nam };
+}
+function bangNC(R) {
+  const { DN, ctx, sDTC, tong, nam } = R;
+  const iPk = tong.slice(0, 5).indexOf(Math.max(...tong.slice(0, 5)));
+  // Bảng nhóm × năm, ô năm tô đậm nhạt theo giá trị
+  const mxO = Math.max(1, ...DN.flatMap(g => g.nc.slice(0, 5)), ...ctx.nc.slice(0, 5));
+  const o = (v, i, mau) => `<td class="y${i === iPk ? ' pk' : ''}">${v ? `<s style="background:${mau};opacity:${(0.06 + 0.32 * Math.sqrt(v / mxO)).toFixed(2)}"></s>` : ''}<u>${v ? f0(v) : '–'}</u></td>`;
+  const so = v => v ? f0(v) : '–';
+  let tb = `<div class="wrap"><table class="nct"><tr><th>Nhóm</th><th>Số dự án</th><th>TMĐT</th><th>KH trung hạn<br>đã giao</th>${nam.map(y => `<th>Năm ${y}</th>`).join('')}<th>Tổng cộng<br>${nam[0]}–${nam[4]}</th></tr>`;
+  const g2 = DN.filter(g => /^2/.test(g.k)); let daIn2 = false, stt = 0;
+  DN.forEach(g => {
+    if (/^2/.test(g.k)) {
+      if (daIn2) return; daIn2 = true; stt++;
+      const s = { n: 0, tm: 0, nc: [0, 0, 0, 0, 0, 0] }; g2.forEach(x => { s.n += x.n; s.tm += x.tm; x.nc.forEach((v, k) => s.nc[k] += v); });
+      tb += `<tr class="g"><td><i style="background:${g.mau}"></i><b>Nhóm ${stt}. Dự án đề xuất mới</b><span class="dk">Đã có báo cáo đề xuất chủ trương; danh mục trung hạn 2026–2030</span></td><td>${s.n}</td><td>${so(s.tm)}</td><td>–</td>${s.nc.slice(0, 5).map((v, i) => o(v, i, g.mau)).join('')}<td class="tc">${so(s.nc[5])}</td></tr>`;
+      g2.forEach((x, j) => tb += `<tr class="sub"><td><i style="display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px;background:${x.mau}"></i>${stt}${'ab'[j]}. ${esc(x.ten)}<span class="dk">${esc(x.dk)}</span></td><td>${x.n}</td><td>${so(x.tm)}</td><td>–</td>${x.nc.slice(0, 5).map((v, i) => o(v, i, x.mau)).join('')}<td class="tc">${so(x.nc[5])}</td></tr>`);
+      return;
+    }
+    stt++;
+    tb += `<tr class="g"><td><i style="background:${g.mau}"></i><b>Nhóm ${stt}. ${esc(g.ten)}</b><span class="dk">${esc(g.dk)}</span></td><td>${g.n}</td><td>${so(g.tm)}</td><td>${so(g.gTH)}</td>${g.nc.slice(0, 5).map((v, i) => o(v, i, g.mau)).join('')}<td class="tc">${so(g.nc[5])}</td></tr>`;
+  });
+  tb += `<tr class="sum"><td>Tổng cộng vốn đầu tư công (Nhóm 1–${stt})</td><td>${sDTC.n}</td><td>${so(sDTC.tm)}</td><td>${so(sDTC.gTH)}</td>${sDTC.nc.slice(0, 5).map(v => `<td>${so(v)}</td>`).join('')}<td>${so(sDTC.nc[5])}</td></tr>`;
+  if (ctx.n) tb += `<tr class="g ctx"><td><i style="background:${ctx.mau}"></i><b>Nhóm ${stt + 1}. Chi thường xuyên</b><span class="dk">${esc(ctx.dk)}</span></td><td>${ctx.n}</td><td>–</td><td>–</td>${ctx.nc.slice(0, 5).map((v, i) => o(v, i, ctx.mau)).join('')}<td class="tc">${so(ctx.nc[5])}</td></tr>`;
+  tb += `<tr class="tot"><td>TỔNG CỘNG DỰ KIẾN ${nam[0]}–${nam[4]}${ctx.n ? ' (ĐTC + chi thường xuyên)' : ''}</td><td></td><td></td><td></td>${tong.slice(0, 5).map(v => `<td>${so(v)}</td>`).join('')}<td class="tc">${so(tong[5])}</td></tr></table></div>`;
+  return `<div class="nc5">${tb}</div>`;
+}
 // ---------- TRUNG HẠN ----------
 let THQ = '';
 const boDau = v => String(v || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd');
