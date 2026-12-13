@@ -384,14 +384,14 @@ a{color:var(--navy2)}
 .nr{display:grid;grid-template-columns:12px minmax(0,1fr) 46px 110px 70px;gap:10px;align-items:center;padding:7px 8px;border-bottom:1px solid #eef0f3;border-radius:8px}
 .nr[onclick]{cursor:pointer}.nr[onclick]:hover{background:#f7f4ec}
 .nr>i{width:10px;height:10px;border-radius:3px}.nr .nn b{font-size:13px;color:#0f2a4a;font-weight:600}.nr .nn small{display:block;font-size:11px;color:var(--mute)}
-.nr .nd{text-align:right;font-size:13px;color:#475467}.nr .nv{text-align:right;font-size:14px;font-weight:700;color:#0f2a4a}
+.nr .nzd{text-align:right;font-size:13px;color:#475467}.nr .nzv{text-align:right;font-size:14px;font-weight:700;color:#0f2a4a}
 .nr .sp{display:flex;align-items:flex-end;gap:3px;height:26px}.nr .sp i{flex:1;border-radius:2px 2px 0 0;min-height:0}
-.nr.hd{border-bottom:2px solid var(--gold);border-radius:0;padding-bottom:5px}.nr.hd .nn,.nr.hd .nd,.nr.hd .nv{font-size:11.5px;color:var(--mute);font-weight:600}
+.nr.hd{border-bottom:2px solid var(--gold);border-radius:0;padding-bottom:5px}.nr.hd .nn,.nr.hd .nzd,.nr.hd .nzv{font-size:11.5px;color:var(--mute);font-weight:600}
 .nr.hd .sp{height:auto}.nr.hd .sp em{flex:1;text-align:center;font-style:normal;font-size:11px;color:var(--mute)}
 .nr.cha .nn b{font-weight:700}.nr.con{padding-left:22px}.nr.con .nn b{font-weight:500;color:#344054}
 .nr.tg{background:#eef1f6}.nr.tg .nn b{font-weight:700}
 .nr.ct2 .nn b{font-style:italic;color:#475467}
-.nr.tt{background:#0f2a4a;border:0;margin-top:4px}.nr.tt .nn b{color:#fff;font-weight:700}.nr.tt .nv{color:var(--gold2);font-size:15px}
+.nr.tt{background:#0f2a4a;border:0;margin-top:4px}.nr.tt .nn b{color:#fff;font-weight:700}.nr.tt .nzv{color:var(--gold2);font-size:15px}
 .ncd{margin-top:10px}.ncd summary{cursor:pointer;color:var(--pri);font-size:13px;font-weight:600;padding:4px 2px}.ncd .nc5{margin-top:8px}
 @media(max-width:900px){.th5{grid-template-columns:1fr}.nr{grid-template-columns:10px minmax(0,1fr) 34px 80px 56px;gap:7px}}
 </style>
@@ -583,7 +583,7 @@ function veTH5() {
   const spark = g => { const m = Math.max(1, ...g.nc.slice(0, 5)), k = g.nc.slice(0, 5).indexOf(m);
     return `<span class="sp">` + g.nc.slice(0, 5).map((v, i) => `<i style="height:${v ? Math.max(8, v / m * 100) : 0}%;background:${i === k ? 'var(--gold)' : g.mau}" title="${nam[i]}: ${f0(v)} triệu"></i>`).join('') + '</span>'; };
   const dong = (g, nhan, sub, cls, on) => `<div class="nr ${cls || ''}" ${on ? `onclick="${on}"` : ''}><i style="background:${g.mau}"></i><div class="nn"><b>${nhan}</b>${sub ? `<small>${sub}</small>` : ''}</div>
-    <span class="nd">${g.n}</span>${spark(g)}<span class="nv">${tyS(g.nc[5])}</span></div>`;
+    <span class="nzd">${g.n}</span>${spark(g)}<span class="nzv">${tyS(g.nc[5])}</span></div>`;
   let ds = '', stt = 0, da2 = false;
   DN.forEach(g => {
     if (/^2/.test(g.k)) {
@@ -596,16 +596,16 @@ function veTH5() {
     }
     stt++; ds += dong(g, `${stt}. ${esc(g.ten)}`, esc(g.dk), '', `moTH(${g.gi})`);
   });
-  ds += `<div class="nr tg"><i></i><div class="nn"><b>Cộng vốn đầu tư công</b></div><span class="nd">${n}</span>${spark({ mau: '#0f2a4a', nc: sDTC.nc })}<span class="nv">${tyS(sDTC.nc[5])}</span></div>`;
+  ds += `<div class="nr tg"><i></i><div class="nn"><b>Cộng vốn đầu tư công</b></div><span class="nzd">${n}</span>${spark({ mau: '#0f2a4a', nc: sDTC.nc })}<span class="nzv">${tyS(sDTC.nc[5])}</span></div>`;
   if (ctx.n) ds += dong(ctx, `${stt + 1}. Chi thường xuyên`, 'vốn sự nghiệp, không phải đầu tư công', 'ct2');
   const pGiao = sDTC.nc[5] ? sDTC.gTH / sDTC.nc[5] * 100 : 0;
   return `<div class="hang"><span>Trung hạn 2026–2030: ${n} dự án</span>nhu cầu vốn theo nhóm và theo năm · bấm vào nhóm để xem danh sách dự án</div>
     <div class="th5">
       <div class="th5a">${svg}
         <div class="th5k"><div><span>Tổng nhu cầu</span><b>${tyS(tong[5])} tỷ</b></div><div><span>Đã giao trung hạn</span><b>${tyS(sDTC.gTH)} tỷ</b><em>${f1(pGiao)}% nhu cầu ĐTC</em></div><div><span>Năm cao nhất</span><b>${nam[iPk]}</b><em>${tyS(tong[iPk])} tỷ</em></div></div></div>
-      <div class="th5b"><div class="nr hd"><i></i><div class="nn">Nhóm</div><span class="nd">Dự án</span><span class="sp">${nam.map(y => `<em>${y.slice(2)}</em>`).join('')}</span><span class="nv">Tỷ đồng</span></div>
+      <div class="th5b"><div class="nr hd"><i></i><div class="nn">Nhóm</div><span class="nzd">Dự án</span><span class="sp">${nam.map(y => `<em>${y.slice(2)}</em>`).join('')}</span><span class="nzv">Tỷ đồng</span></div>
         ${ds}
-        <div class="nr tt"><i></i><div class="nn"><b>TỔNG CỘNG ${nam[0]}–${nam[4]}</b></div><span class="nd"></span><span class="sp"></span><span class="nv">${tyS(tong[5])}</span></div>
+        <div class="nr tt"><i></i><div class="nn"><b>TỔNG CỘNG ${nam[0]}–${nam[4]}</b></div><span class="nzd"></span><span class="sp"></span><span class="nzv">${tyS(tong[5])}</span></div>
         <details class="ncd"><summary>Xem bảng chi tiết theo năm (triệu đồng)</summary>${bangNC(R)}</details></div>
     </div>`;
 }
