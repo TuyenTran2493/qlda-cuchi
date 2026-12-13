@@ -351,7 +351,7 @@ a{color:var(--navy2)}
 .nc5 .ncb b{display:block;font-size:22px;color:#fff;line-height:1.25;margin-top:4px;font-variant-numeric:tabular-nums}
 .nc5 .ncb div:first-child b{font-size:30px;color:var(--gold2)}
 .nc5 .ncb em{display:block;font-style:normal;font-size:12px;color:#9fb6d4;margin-top:2px}
-.nc5 .ncg{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1.95fr);gap:16px;margin-top:14px;align-items:start}
+.nc5 .ncg{display:grid;grid-template-columns:1fr;gap:14px;margin-top:14px}
 .nc5 .ncc{background:#fbfaf6;border:1px solid #efe6d3;border-radius:12px;padding:12px 12px 6px}
 .nc5 .ncc .h{font-size:13px;font-weight:700;color:var(--pri)}.nc5 .ncc .s{font-size:11.5px;color:var(--mute)}
 .nc5 .ncc svg{width:100%;height:auto;display:block;margin-top:6px}
@@ -955,7 +955,7 @@ function veNC() {
   const iPk = tong.slice(0, 5).indexOf(Math.max(...tong.slice(0, 5)));
   // Biểu đồ cột chồng theo năm
   const lop = [...DN.map(g => ({ ten: g.ten, mau: g.mau, nc: g.nc })), ...(ctx.n ? [{ ten: ctx.ten, mau: ctx.mau, nc: ctx.nc }] : [])];
-  const W = 420, H = 250, L = 8, B = 28, TP = 26, mx = Math.max(...tong.slice(0, 5)) || 1, bw = 44, gap = (W - L * 2) / 5;
+  const W = 960, H = 230, L = 10, B = 28, TP = 26, mx = Math.max(...tong.slice(0, 5)) || 1, bw = 96, gap = (W - L * 2) / 5;
   const tyS = v => v >= 1000 ? f0(Math.round(v / 1000)) + ' tỷ' : f1(v / 1000) + ' tỷ';
   let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Nhu cầu vốn theo năm">`;
   [0.25, 0.5, 0.75, 1].forEach(p => { const y = H - B - (H - B - TP) * p; svg += `<line x1="${L}" x2="${W - L}" y1="${y}" y2="${y}" stroke="#ece6d8" stroke-dasharray="3 4"/>`; });
@@ -965,8 +965,8 @@ function veNC() {
     svg += `<g class="bar" onmousemove="tip(event,'${tt.replace(/'/g, '&#39;')}')" onmouseleave="tip(event)" onclick="tip(event,'${tt.replace(/'/g, '&#39;')}')">`;
     lop.forEach(l => { const h = l.nc[i] / mx * (H - B - TP); if (h <= 0) return; yy -= h; svg += `<rect x="${x}" y="${yy}" width="${bw}" height="${Math.max(h, 0.8)}" fill="${l.mau}"/>`; });
     svg += `<rect x="${x - 6}" y="${TP - 6}" width="${bw + 12}" height="${H - B - TP + 6}" fill="transparent"/></g>`;
-    svg += `<text x="${x + bw / 2}" y="${yy - 7}" text-anchor="middle" font-size="12" font-weight="700" fill="${i === iPk ? '#8a6420' : '#0f2a4a'}">${tyS(tong[i])}</text>`;
-    svg += `<text x="${x + bw / 2}" y="${H - 9}" text-anchor="middle" font-size="12" fill="${i === iPk ? '#8a6420' : '#667085'}" font-weight="${i === iPk ? 700 : 400}">${y}</text>`;
+    svg += `<text x="${x + bw / 2}" y="${yy - 7}" text-anchor="middle" font-size="14" font-weight="700" fill="${i === iPk ? '#8a6420' : '#0f2a4a'}">${tyS(tong[i])}</text>`;
+    svg += `<text x="${x + bw / 2}" y="${H - 9}" text-anchor="middle" font-size="13" fill="${i === iPk ? '#8a6420' : '#667085'}" font-weight="${i === iPk ? 700 : 400}">${y}</text>`;
   });
   svg += `<line x1="${L}" x2="${W - L}" y1="${H - B}" y2="${H - B}" stroke="#c9b892"/></svg>`;
   // Bảng nhóm × năm, ô năm tô đậm nhạt theo giá trị
