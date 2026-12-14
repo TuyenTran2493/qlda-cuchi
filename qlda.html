@@ -995,6 +995,7 @@ function hoNhom(x,n){return (x.kk||[]).filter(l=>l.nhom===n).reduce((a,l)=>a+ltt
 function hoDaChi(x){return x.daChi!==""&&x.daChi!=null?+x.daChi:(x.buoc>=10?hoTien(x):0)}
 /* 7 luật kiểm tra hồ sơ của hộ */
 function hoLuat(x){const e=[],h=x.hs||{},kk=x.kk||[];
+  if(x.bbNhap&&x.bbNhap.length)e.push("Còn bảng nhập từ biên bản (AI) chưa xác nhận — mở «Nhập từ biên bản (AI)», đối chiếu ảnh rồi xác nhận");
   if(x.buoc>=2&&!(h["Thông báo thu hồi đất"]&&h["Tờ cung cấp thông tin"]))e.push("Đã qua Điều tra nhưng thiếu Thông báo thu hồi đất / Tờ cung cấp thông tin");
   if(x.buoc>=3&&!h["Biên bản kiểm đếm"])e.push("Đã qua Kiểm kê nhưng thiếu Biên bản kiểm đếm");
   if(x.buoc>=4&&!h["Giấy xác nhận pháp lý, nguồn gốc đất"])e.push("Đã qua Xác minh nhưng thiếu Giấy xác nhận pháp lý, nguồn gốc đất");
@@ -1320,7 +1321,7 @@ function bbHTML(x){const d=DA(x.da)||{};const kk=x.kk||[];const dot=n=>"…".rep
   <p>Biên bản kết thúc lúc …. giờ …. phút cùng ngày, có đọc lại cho thành phần tham dự cùng nghe thống nhất và đồng ý ký tên vào biên bản./.</p>
   <table style="width:100%;border-collapse:collapse;margin-top:10pt"><tr>${["<b>CHỦ HỘ</b><br><i>(Thống nhất với số liệu thống kê, kiểm đếm trên)</i>","<b>ỦY BAN NHÂN DÂN<br>XÃ CỦ CHI</b>","<b>BAN QUẢN LÝ DỰ ÁN ĐẦU TƯ<br>XÂY DỰNG XÃ CỦ CHI</b>"].map(s=>`<td style="text-align:center;vertical-align:top;width:25%">${s}<br><br><br><br><br></td>`).join("")}
    <td style="vertical-align:top;width:25%;text-align:center"><b>ĐẠI DIỆN TỔ CÔNG TÁC</b><table style="border-collapse:collapse;width:100%;font-size:11pt;margin-top:4pt"><tr>${th("HỌ VÀ TÊN")}${th("KÝ TÊN")}</tr>${'<tr><td style="border:1px solid #000;height:22pt">&nbsp;</td><td style="border:1px solid #000">&nbsp;</td></tr>'.repeat(6)}</table></td></tr></table>`}
-function xuatBBKK(x){if(!String(x.ten||"").trim())return toast("Nhập tên chủ hộ trước");const ten=("Bien ban kiem dem "+String(x.ma||"")+" "+String(x.ten)).replace(/[^\p{L}\d ]/gu,"").replace(/\s+/g," ").trim();
+function xuatBBKK(x){if(!String(x.ten||"").trim())return toast("Nhập tên chủ hộ trước");if(nbbChan(x))return toast(nbbChan(x),6000);const ten=("Bien ban kiem dem "+String(x.ma||"")+" "+String(x.ten)).replace(/[^\p{L}\d ]/gu,"").replace(/\s+/g," ").trim();
   dl(ten+".doc",`<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><style>@page Section1{size:21cm 29.7cm;margin:2cm 1.5cm 2cm 2.5cm}div.Section1{page:Section1}body{font-family:'Times New Roman';font-size:13pt}p{margin:3pt 0;text-align:left}td{font-family:'Times New Roman'}</style></head><body><div class="Section1">${bbHTML(x)}</div></body></html>`,"application/msword");toast("Đã xuất biên bản kiểm đếm hộ "+x.ten)}
 
 /* tải file thật trên trang độc lập (không có claude.use) */
@@ -1360,7 +1361,7 @@ function openHo(id,obj){if(!id&&!obj&&isXem())return toast("Tài khoản chỉ c
       <span style="flex:1"></span><b id="gt_${k}">${f0(hoNhom(x,n))} đ</b></div>
     ${dong?"":`<table class="hkt2"><thead><tr><th style="width:34px">STT</th><th>${C.ten}</th><th class="num" style="width:${n==="Đất"?96:80}px">${C.kl}</th>${C.dvt?'<th style="width:56px">ĐVT</th>':''}<th class="num" style="width:108px">${C.gia}</th>${C.hs?'<th class="num" style="width:70px">Chỉ số giá XD công (%)</th>':''}<th class="num" style="width:62px">${C.tl}</th><th class="num" style="width:104px">Thành tiền (đ)</th><th style="width:92px">Cơ sở pháp lý</th><th style="width:132px">Áp giá</th><th style="width:24px"></th></tr></thead><tbody>
      ${L.map(([l,i],j)=>{const w=(+l.kl||0)>0&&!(+l.gia);const ma=l.src?l.src.split("|")[1]:"";const r=ma&&b?b.dong.find(d=>d.ma===ma):null;const dis=lock?'disabled':'';
-      return `<tr class="${w?'warn':''}"><td class="mute">${j+1}</td><td><input class="fl" value="${esc(l.ten)}" ${dis} onchange="_ho.kk[${i}].ten=this.value">${w?'<div class="wtag">⚠ chưa có đơn giá</div>':''}</td>
+      return `<tr class="${w?'warn':''}"><td class="mute">${j+1}</td><td><input class="fl" value="${esc(l.ten)}" ${dis} ${l.nb?`title="${esc(nbbNguon(x,l))}"`:""} onchange="_ho.kk[${i}].ten=this.value">${l.nb?'<span class="small mute" title="Nhập từ biên bản bằng AI, đã đối chiếu và xác nhận">🤖</span>':""}${w?'<div class="wtag">⚠ chưa có đơn giá</div>':''}</td>
       <td><input class="fl r" inputmode="decimal" value="${nvs(l.kl)}" ${dis} oninput="_ho.kk[${i}].kl=nv(this.value);hoCalc()"></td>${C.dvt?`<td><input class="fl" value="${esc(l.dvt)}" ${dis} onchange="_ho.kk[${i}].dvt=this.value"></td>`:''}
       <td><input class="fl r" inputmode="decimal" value="${f0(l.gia)}" ${dis} oninput="_ho.kk[${i}].gia=nv(this.value);delete _ho.kk[${i}].src;hoCalc()" onblur="this.value=f0(nv(this.value))">${n==="Đất"&&+l.gia?'<div class="small mute r">đ/m²</div>':''}</td>
       ${C.hs?`<td><input class="fl r" inputmode="decimal" value="${nvs(l.hs??100)}" ${dis} oninput="_ho.kk[${i}].hs=nv(this.value);hoCalc()"></td>`:''}<td><input class="fl r" inputmode="decimal" value="${nvs(l.tl??100)}" ${dis} oninput="_ho.kk[${i}].tl=nv(this.value);hoCalc()"></td>
@@ -1412,7 +1413,7 @@ function openHo(id,obj){if(!id&&!obj&&isXem())return toast("Tài khoản chỉ c
    ${nl?`<div class="hban">⚠ Chưa hoàn thiện — ${e.map(esc).join(" · ")}. Làm bù xong thì bấm bước ⚠ trên thanh để đánh dấu.</div>`:""}
    ${x.buoc>=8&&edit?`<div class="hban" style="background:#eef3fb;color:#1f3a64">🔒 Hộ đã công khai phương án — bảng kiểm kê khoá, giữ nguyên giá. Lùi về trước «Công khai» để sửa.</div>`:""}
    <div class="mbd hbd"><div class="hoLay"><div class="hoL">
-    <div class="row hkbar">Kiểm kê ${ms.map(([l,v])=>`<span class="pill ${kkF===v?'on':''}" onclick="hoRead();kkF='${v}';openHo(null,_ho)">${l} · ${v?cnt(v):x.kk.length}</span>`).join("")}<span style="flex:1"></span><span class="small mute">Cộng tất cả · ${x.kk.length} dòng · <b>${f0(t)} đ</b></span>${lock?"":`<button class="btn s" onclick="hoRead();napBB()">⇪ Nạp biên bản</button>`}</div>
+    <div class="row hkbar">Kiểm kê ${ms.map(([l,v])=>`<span class="pill ${kkF===v?'on':''}" onclick="hoRead();kkF='${v}';openHo(null,_ho)">${l} · ${v?cnt(v):x.kk.length}</span>`).join("")}<span style="flex:1"></span><span class="small mute">Cộng tất cả · ${x.kk.length} dòng · <b>${f0(t)} đ</b></span>${lock?"":`<button class="btn p s" onclick="nbbMo()" title="Dán bảng do AI đọc từ biên bản, web kiểm tra và dò giá QĐ 60">🤖 Nhập từ biên bản (AI)</button><button class="btn s" onclick="hoRead();napBB()">⇪ Nạp biên bản</button>`}</div>
     ${bgCard}${(kkF?[kkF]:NHOM).map(nhomTbl).join("")}<div class="small mute" style="margin:6px 2px 20px">Ô số gõ kiểu Việt Nam: «29,6» là hai mươi chín phẩy sáu; «0,200» không bị đọc thành 200.</div>
    </div><div class="hoSide">${side}</div></div></div>`;
   const M=$("#modal");M.classList.add("on","hopage");M.style.left=($(".side")?.offsetWidth||0)+"px";$("#mbox").scrollTop=0}
@@ -1527,6 +1528,228 @@ function gpPick(inp,i,bid,nhom){gpPickClose();const q=vnz(inp.value).trim();cons
   d.innerHTML=R.length?R.map(r=>`<div class="gpki" data-ma="${esc(r.ma)}" style="padding:6px 10px;border-bottom:1px solid #f0ece2;cursor:pointer;display:flex;gap:8px;justify-content:space-between"><span><b style="color:#14284b">${esc(r.ma)}</b> ${esc(r.ten)}</span><span style="white-space:nowrap;color:#8a6420">${f0(r.gia)}/${esc(r.dvt||"")}</span></div>`).join("")+(tot>60?`<div style="padding:6px 10px;color:#8a909c">Còn ${tot-60} dòng nữa — gõ thêm để lọc</div>`:""):`<div style="padding:8px 10px;color:#8a909c">Không có dòng nào khớp «${esc(inp.value)}»</div>`;
   d.onmousedown=e=>{const it=e.target.closest(".gpki");if(!it)return;e.preventDefault();gpPickClose();apGia(i,bid+"|"+it.dataset.ma)};document.body.appendChild(d);d.dataset.first=R[0]?R[0].ma:"";d.dataset.i=i;d.dataset.b=bid;inp.addEventListener("blur",()=>setTimeout(gpPickClose,150),{once:true})}
 function gpPickKey(e){const d=document.getElementById("gpk");if(e.key==="Escape")return gpPickClose();if(e.key==="Enter"&&d&&d.dataset.first){e.preventDefault();const i=d.dataset.i,b=d.dataset.b,m=d.dataset.first;gpPickClose();apGia(+i,b+"|"+m)}}
+/*NBB-BEGIN — Nhập số liệu từ biên bản kiểm kê (AI riêng của từng tổ → dán bảng → kiểm tra, dò giá → đối chiếu ảnh → xác nhận) */
+const NBB_NHOM_IN=["Cây trồng","Nhà, công trình","Vật nuôi","Mồ mả","Khác"];
+const NBB_NHOM_APP={"Cây trồng":"Tài sản khác","Nhà, công trình":"Công trình","Vật nuôi":"Tài sản khác","Mồ mả":"Tài sản khác","Khác":"Tài sản khác"};
+const NBB_PROMPT=`Bạn là người nhập liệu. Tôi đưa ảnh chụp/scan một BIÊN BẢN KIỂM KÊ tài sản trên đất (có chữ viết tay). Hãy đọc và trả về DUY NHẤT một bảng gồm đúng 7 cột, phân cách bằng ký tự Tab, mỗi tài sản một dòng:
+
+STT | Nhóm | Tên | Quy cách | Đơn vị | Số lượng | Ghi chú
+
+Quy tắc:
+1. Dòng đầu là tiêu đề cột: STT, Nhóm, Tên, Quy cách, Đơn vị, Số lượng, Ghi chú.
+2. Cột Nhóm chỉ được là một trong 5 giá trị: Cây trồng / Nhà, công trình / Vật nuôi / Mồ mả / Khác.
+3. Tên và Quy cách: ghi NGUYÊN VĂN như trên biên bản, không tự sửa, không đổi sang tên khác. Quy cách là đường kính, chiều cao, tán, năm thứ mấy, tháng tuổi, vật liệu, kết cấu… (ví dụ: D 12cm, H 3m, năm thứ 4, 5 tháng tuổi). Không có thì để trống.
+4. Số lượng chỉ ghi SỐ (ví dụ 12 hoặc 12,5), không ghi chữ, không ghi đơn vị trong cột này. Đơn vị (cây, m², con, kg, bụi, mét dài…) ghi ở cột Đơn vị.
+5. Chữ không đọc chắc, số không chắc: vẫn ghi phần đọc được và ghi vào cột Ghi chú kèm dấu "?" (ví dụ: "số lượng có thể là 18?"). Tuyệt đối không tự đoán cho đẹp.
+6. BỎ QUA hoàn toàn họ tên chủ hộ, địa chỉ, số CCCD, số giấy tờ, chữ ký.
+7. Không viết lời giải thích, không thêm câu mở đầu hay kết luận, không bọc trong khối mã. Chỉ trả về bảng.`;
+const nbbNK=s=>vnz(s).replace(/[^a-z0-9\s]/g," ").replace(/\s+/g," ").trim();
+const nbbDvt=s=>{s=vnz(s).replace(/²/g,"2").replace(/[^a-z0-9]/g,"");return s==="m2"||s==="met vuong"||s==="metvuong"?"m2":s==="md"||s==="metdai"||s==="m"?"metdai":s==="cay"||s==="goc"?"cay":s};
+function nbbNhomIn(s){const k=nbbNK(s);if(!k)return "";if(/^cay|trong|cay trong|hoa mau|rau/.test(k))return "Cây trồng";if(/nha|cong trinh|vat kien truc|vkt/.test(k))return "Nhà, công trình";if(/vat nuoi|nuoi|thuy san|gia suc|gia cam/.test(k))return "Vật nuôi";if(/^mo|mo ma|mo$/.test(k))return "Mồ mả";if(/khac/.test(k))return "Khác";return ""}
+function nbbSo(s){s=String(s??"").trim().replace(/\s+/g,"");if(!s)return NaN;if(!/^[+-]?[\d.,]+$/.test(s))return NaN;
+  if(/,/.test(s)){return parseFloat(s.replace(/\./g,"").replace(",","."))}
+  if(/^\d{1,3}(\.\d{3})+$/.test(s))return parseFloat(s.replace(/\./g,""));return parseFloat(s)}
+/* ---- 1. tách bảng AI trả về thành các dòng thô ---- */
+function nbbParse(text){const out=[],bo=[];String(text||"").replace(/\r/g,"").split("\n").forEach(raw=>{let line=raw.replace(/\*\*/g,"").replace(/`/g,"");if(!line.trim())return;
+    if(/^\s*\|?[\s:|-]+\|?\s*$/.test(line)&&/-{2,}/.test(line))return;
+    let c;if(line.includes("\t"))c=line.split("\t");else if((line.match(/\|/g)||[]).length>=5){c=line.trim().replace(/^\|/,"").replace(/\|$/,"").split("|")}else{bo.push(raw);return}
+    c=c.map(s=>s.trim());
+    if(/^stt$/i.test(nbbNK(c[0]))||/^nhom$/i.test(nbbNK(c[1]||""))&&/^ten/.test(nbbNK(c[2]||"")))return; // dòng tiêu đề
+    let cot=c.length,loi=[];
+    if(c.length===6&&nbbNhomIn(c[0])&&!/^\d+$/.test(c[0])){c.unshift("");cot=7}   // thiếu cột STT
+    if(c.length>7){c=[...c.slice(0,6),c.slice(6).filter(Boolean).join(" · ")]}
+    if(c.length<7){loi.push("Thiếu cột: có "+cot+"/7 — kiểm tra lại dòng này");while(c.length<7)c.push("")}
+    out.push({stt:c[0],nhomIn:c[1],ten:c[2],qc:c[3],dvt:c[4],slRaw:c[5],gc:c[6],loiKhuon:loi})});
+  return {rows:out,boQua:bo}}
+/* ---- 2. chỉ mục bảng giá: tên, khoảng quy cách của từng dòng ---- */
+const NBB_IDX=new Map();
+const nbbDonVi=(v,u)=>{u=(u||"").toLowerCase();return u==="m"?v*100:u==="mm"?v/10:u==="năm"?v*12:v};
+function nbbQCDong(qc){const R={};const re=/(Tán rộng|Số thân|D\d*(?:\.\d+)?(?![a-zà-ỹ])|Ø|H(?![a-zà-ỹ])|T(?![a-zà-ỹ])|S(?![a-zà-ỹ]))/g;let m;const num="(\\d+(?:[.,]\\d+)?)",un="\\s*(cm|mm|m|tháng|năm|con)?";
+  while((m=re.exec(qc))){let v=m[1];const k=/^Tán/.test(v)?"TAN":/^Số thân/.test(v)?"THAN":/^D|^Ø/.test(v)?"D":v==="H"?"H":v==="T"?"T":"S";
+    const L=qc.slice(0,m.index).match(new RegExp(num+un+"\\s*(<|≤)\\s*$"));const Rt=qc.slice(m.index+m[1].length).match(new RegExp("^\\s*(<|≤|>|≥)\\s*"+num+un));
+    const o=R[k]||(R[k]={lo:-Infinity,loI:false,hi:Infinity,hiI:false});
+    if(L){const val=nbbDonVi(parseFloat(L[1].replace(",",".")),L[2]);o.lo=val;o.loI=L[3]==="≤"}
+    if(Rt){const val=nbbDonVi(parseFloat(Rt[2].replace(",",".")),Rt[3]),op=Rt[1];if(op==="<"||op==="≤"){o.hi=val;o.hiI=op==="≤"}else{o.lo=val;o.loI=op==="≥"}}}
+  const n=qc.match(/Năm thứ\s*(\d+)(\s*trở đi)?/i);if(n){const v=+n[1];R.NAM=n[2]?{lo:v,loI:true,hi:Infinity,hiI:false}:{lo:v,loI:true,hi:v,hiI:true}}
+  if(/mới trồng/i.test(qc))R.MOI=true;return R}
+function nbbIdx(bg){const key=bg.id+"|"+bg.ver+"|"+bg.dong.length;let c=NBB_IDX.get(bg.id);if(c&&c.key===key)return c;
+  const rows=bg.dong.map(r=>{const k=r.ten.indexOf(" — "),nm=k<0?r.ten:r.ten.slice(0,k),qc=k<0?"":r.ten.slice(k+3);const items=[];
+    nm.replace(/\((.*?)\)/g,(_,a)=>{a.split(/,|;/).forEach(s=>{s=nbbNK(s);if(s)items.push(s)});return ""});
+    nm.replace(/\(.*?\)/g,"").split(/,|;| và /).forEach(s=>{s=nbbNK(s).replace(/^cay /,"");if(s)items.push(s)});
+    return {r,nm,qc,items,rng:nbbQCDong(qc),full:nbbNK(r.ten)}});
+  c={key,rows};NBB_IDX.set(bg.id,c);return c}
+/* ---- 3. rút các thông số từ chữ quy cách / tên của biên bản ---- */
+function nbbTrich(txt){const t=vnz(String(txt||"")).replace(/ø/g,"d").replace(/,(?=\d)/g,"."),o={},sp={};let m;
+  const num="(\\d+(?:\\.\\d+)?)";
+  if((m=t.match(new RegExp("\\bd\\d+(?:\\.\\d+)?\\s*[=:]\\s*"+num+"\\s*(cm|mm|m)?\\b","i")))||(m=t.match(new RegExp("(?:\\bd|duong kinh|\\bdk)\\s*[=:~]?\\s*"+num+"\\s*(cm|mm|m)?\\b","i")))){const u=(m[2]||"").toLowerCase();o.D=u?nbbDonVi(+m[1],u):+m[1];if(!u)sp.D=1}
+  if((m=t.match(new RegExp("(?:\\bh|htb|chieu cao|\\bcao)\\s*[=:~]?\\s*"+num+"\\s*(cm|m)?\\b","i")))){const u=(m[2]||"").toLowerCase();if(u)o.H=nbbDonVi(+m[1],u);else{o.H=+m[1]<=30?+m[1]*100:+m[1];sp.H=1}}
+  if((m=t.match(new RegExp("tan(?:\\s*rong)?\\s*[=:~]?\\s*"+num+"\\s*(cm|m)?\\b","i")))){const u=(m[2]||"").toLowerCase();o.TAN=u?nbbDonVi(+m[1],u):(+m[1]<=30?+m[1]*100:+m[1]);if(!u)sp.TAN=1}
+  if((m=t.match(/nam\s*thu\s*(\d+)/)))o.NAM=+m[1];
+  if((m=t.match(new RegExp(num+"\\s*(thang|nam)\\s*tuoi","i")))||(m=t.match(new RegExp("\\bt\\s*[=:]\\s*"+num+"\\s*(thang|nam)?","i"))))o.T=nbbDonVi(+m[1],(m[2]==="nam"?"năm":"tháng"));
+  if((m=t.match(/(\d+)\s*than\b/)))o.THAN=+m[1];
+  if((m=t.match(/\bs\s*[=:]\s*(\d+)/)))o.S=+m[1];
+  if(/moi trong/.test(t))o.MOI=1;return {v:o,doan:Object.keys(sp)}}
+const nbbTrong=(x,r)=>(x>r.lo||(r.loI&&x===r.lo))&&(x<r.hi||(r.hiI&&x===r.hi));
+/* ---- 4. dò giá cho một dòng ---- */
+function nbbDo(row,bg){const kq={tt:"xanh",ghi:[],cand:[],ma:"",gia:0,dvtGia:""};const ghi=m=>kq.ghi.push(m);
+  if(!bg){kq.tt="do";ghi("Chưa có bảng giá cho nhóm này");return kq}
+  const N0=nbbNK(row.ten).replace(/^cay /,"");if(!N0){kq.tt="do";ghi("Thiếu tên");return kq}
+  const ix=nbbIdx(bg).rows.filter(e=>e.r.nhom===row.nhom);
+  let ket=[],mucDo="";
+  if(row.nhom==="Công trình"){const W=nbbNK(row.ten+" "+row.qc).split(" ").filter(w=>w.length>1);
+    ket=ix.map(e=>{const s=W.filter(w=>e.full.includes(w)).length/Math.max(W.length,1);return [e,s]}).filter(a=>a[1]>=0.3).sort((a,b)=>b[1]-a[1]).slice(0,8).map(a=>a[0]);mucDo="gan";
+    if(!ket.length){kq.tt="do";ghi("Không thấy loại công trình tương tự trong bảng giá — chọn tay hoặc nhập giá");return kq}
+    kq.cand=ket.map(e=>e.r.ma);kq.tt="vang";ghi("Công trình: web chỉ gợi ý, người đối chiếu chọn loại đúng với ảnh");kq.ma=kq.cand[0];}
+  else{ket=ix.filter(e=>e.items.includes(N0));mucDo="dung";
+    if(!ket.length){const w=N0.split(" ");for(let n=w.length-1;n>=1&&!ket.length;n--){const p=w.slice(0,n).join(" ");ket=ix.filter(e=>e.items.includes(p))}if(ket.length)mucDo="gan"}
+    if(!ket.length){const w=N0.split(" ").filter(x=>x.length>1);if(w.length&&N0.length>=3)ket=ix.filter(e=>e.items.some(it=>{const iw=it.split(" ");return w.every(x=>iw.includes(x))||it.startsWith(N0+" ")||N0.startsWith(it+" ")}));if(ket.length)mucDo="gan"}
+    if(!ket.length){kq.tt="do";ghi(row.nhomIn==="Mồ mả"||row.nhomIn==="Khác"?"Không thấy trong bảng giá — nhập giá tay hoặc bỏ dòng":"Không thấy tên này trong bảng giá — kiểm tra chính tả với ảnh");
+      kq.cand=[];return kq}
+    const T=nbbTrich(row.qc+" "+row.ten);const dd=[];ket.forEach(e=>{let ok=true,pos=0;for(const k of Object.keys(e.rng)){if(k==="MOI")continue;if(T.v[k]!=null){if(nbbTrong(T.v[k],e.rng[k]))pos++;else ok=false}}if(ok)dd.push({e,pos})});
+    const thieu=e=>Object.keys(e.rng).filter(k=>k!=="MOI"&&T.v[k]==null);
+    if(!dd.length){kq.tt="do";ghi("Quy cách «"+row.qc+"» nằm ngoài mọi khoảng của bảng giá — xem lại ảnh");kq.cand=ket.map(e=>e.r.ma).slice(0,12);return kq}
+    const mp=Math.max(...dd.map(d=>d.pos));let pool=dd.filter(d=>d.pos===mp).map(d=>d.e);
+    if(T.v.MOI){const m=pool.filter(e=>e.rng.MOI);if(m.length)pool=m}else{const m=pool.filter(e=>!e.rng.MOI);if(m.length&&m.length<pool.length)pool=m}
+    kq.cand=pool.map(e=>e.r.ma).slice(0,40);
+    if(pool.length===1){kq.ma=pool[0].r.ma;const th=thieu(pool[0]);if(th.length){kq.tt="vang";ghi("Biên bản chưa ghi đủ quy cách ("+th.map(k=>({D:"đường kính",H:"chiều cao",T:"tuổi",S:"số con",NAM:"năm thứ",TAN:"tán",THAN:"số thân"}[k]||k)).join(", ")+")")}}
+    else{const g=new Set(pool.map(e=>e.r.gia+"|"+(e.r.dvt||"")));if(g.size===1){kq.ma=pool[0].r.ma}else{kq.tt="vang";kq.ma="";ghi("Còn "+pool.length+" dòng giá phù hợp"+(row.qc?"":" — biên bản không ghi quy cách")+", chọn dòng đúng với ảnh")}}
+    if(T.doan.length){kq.tt=kq.tt==="do"?"do":"vang";ghi("Quy cách thiếu đơn vị ("+T.doan.join(", ")+") — web tạm hiểu cm; D là đường kính, H và tán ≤ 30 được hiểu là mét")}
+    if(mucDo==="gan"){kq.tt="vang";ghi("Tên chỉ khớp gần đúng — kiểm tra với ảnh")}}
+  const sel=kq.ma&&bg.dong.find(r=>r.ma===kq.ma);if(sel){kq.gia=sel.gia;kq.dvtGia=sel.dvt||"";const a=nbbDvt(row.dvt),b=nbbDvt(sel.dvt);if(row.dvt&&a!==b){kq.tt=kq.tt==="do"?"do":"vang";ghi("Đơn vị «"+row.dvt+"» khác đơn vị bảng giá «"+sel.dvt+"»")}}
+  return kq}
+/* ---- 5. kiểm tra toàn bộ dòng: khuôn, số lượng, dò giá ---- */
+function nbbBg(ho,nhomApp){return hoBgOf(ho,nhomApp)}
+function nbbDung(raw,ho,i){const nhomIn=nbbNhomIn(raw.nhomIn);const row={id:"r"+i+"_"+Math.random().toString(36).slice(2,6),stt:raw.stt||String(i+1),nhomIn:nhomIn||raw.nhomIn,nhom:NBB_NHOM_APP[nhomIn]||"Tài sản khác",ten:raw.ten,qc:raw.qc,dvt:raw.dvt,slRaw:raw.slRaw,gc:raw.gc,loiKhuon:raw.loiKhuon||[],bo:false,tay:false};
+  if(!nhomIn)row._nhomLoi=true;return row}
+function nbbKiem(row,ho){const msgs=[];let tt="xanh";const sl=nbbSo(row.slRaw);row.sl=sl;
+  (row.loiKhuon||[]).forEach(m=>{msgs.push(m);tt="do"});
+  if(row._nhomLoi){msgs.push("Nhóm «"+row.nhomIn+"» không thuộc 5 nhóm quy định — chọn lại nhóm");tt="do"}
+  if(!String(row.ten).trim()){msgs.push("Thiếu tên");tt="do"}
+  if(isNaN(sl)){msgs.push(String(row.slRaw).trim()?"Số lượng «"+row.slRaw+"» không phải số":"Thiếu số lượng");tt="do"}else if(sl<=0){msgs.push("Số lượng phải lớn hơn 0");tt="do"}
+  else if(/cây|bụi|con/i.test(row.dvt||"")&&sl>2000){msgs.push("Số lượng rất lớn ("+f0(sl)+") — xem lại ảnh");tt=tt==="do"?"do":"vang"}
+  if(/\?/.test([row.ten,row.qc,row.dvt,row.slRaw,row.gc].join(" "))){msgs.push("AI ghi dấu «?» — chữ/số chưa chắc, xem ảnh");if(tt==="xanh")tt="vang"}
+  const bg=row.nhom==="Công trình"||row.nhom==="Tài sản khác"?nbbBg(ho,row.nhom):null;
+  let d;if(row.tay&&row.ma&&bg){const s=bg.dong.find(r=>r.ma===row.ma);d={tt:"xanh",ghi:["Đã chọn tay dòng giá "+row.ma],cand:row.cand||[],ma:row.ma,gia:s?s.gia:0,dvtGia:s?s.dvt:""}}
+  else if(row.giaTay!=null&&row.giaTay!==""){d={tt:"xanh",ghi:["Giá nhập tay"],cand:[],ma:"",gia:nv(row.giaTay),dvtGia:""}}
+  else d=nbbDo(row,bg);
+  row.cand=d.cand;row.ma=d.ma;row.gia=d.gia;row.dvtGia=d.dvtGia;
+  const rank={xanh:0,vang:1,do:2};if(rank[d.tt]>rank[tt])tt=d.tt;
+  row.tt=tt;row.ghi=[...msgs,...d.ghi];return row}
+/* ---- 6. đối chiếu 2 bảng của 2 AI ---- */
+function nbbSoSanh(A,B){const key=r=>nbbNK(r.ten)+"|"+nbbNK(r.qc);const used=new Set();
+  A.forEach(a=>{const j=B.findIndex((b,i)=>!used.has(i)&&key(b)===key(a));
+    if(j<0){a.khac=["Chỉ AI thứ nhất có dòng này"];return}used.add(j);const b=B[j],k=[];
+    const sa=nbbSo(a.slRaw),sb=nbbSo(b.slRaw);if(!(sa===sb||(isNaN(sa)&&isNaN(sb))))k.push("Số lượng khác: AI 1 = "+a.slRaw+", AI 2 = "+b.slRaw);
+    if(nbbDvt(a.dvt)!==nbbDvt(b.dvt))k.push("Đơn vị khác: «"+a.dvt+"» / «"+b.dvt+"»");
+    if(nbbNhomIn(a.nhomIn)!==nbbNhomIn(b.nhomIn))k.push("Nhóm khác: «"+a.nhomIn+"» / «"+b.nhomIn+"»");a.khac=k});
+  const them=[];B.forEach((b,i)=>{if(!used.has(i)){b.khac=["Chỉ AI thứ hai có dòng này (mặc định chưa lấy)"];b.chiB=true;them.push(b)}});return them}
+/* ---- 7. giao diện ---- */
+let NBB=null;
+const NBB_MAU={xanh:["#e6f4ea","#2e8b57","Khớp giá"],vang:["#fff4d6","#b8860b","Cần xem"],do:["#fde3e1","#c0392b","Cần sửa"]};
+function nbbMo(){if(!window._ho)return;const x=window._ho;if(!canHo(x)||x.buoc>=8)return toast(x.buoc>=8?"Hộ đã công khai phương án — bảng kiểm kê bị khoá":"Hộ không giao cho bạn");
+  if(!x.id)return toast("Lưu hộ trước (bấm «Lưu hộ»), sau đó mới nhập biên bản");
+  hoRead();const nhap=(x.bbNhap||[])[0];
+  NBB=nhap?{ho:x,rows:(nhap.rows||[]).map((r,i)=>{const o=nbbDung({stt:r.stt,nhomIn:r.nhomIn,ten:r.ten,qc:r.qc,dvt:r.dvt,slRaw:r.slRaw,gc:r.gc,loiKhuon:[]},x,i);o.bo=!!r.bo;o.ma=r.ma||"";o.tay=!!r.tay;o.giaTay=r.giaTay;return nbbKiem(o,x)}),imgs:[],ngay:nhap.ngay,to:nhap.to,txtA:"",txtB:"",anh:nhap.anh||[],pos:0,dang:true,xn:false}:{ho:x,rows:[],imgs:[],ngay:todayIso,to:ME?ME.ten:"",txtA:"",txtB:"",anh:[],pos:0,dang:false,xn:false};
+  NBB.hai=!!NBB.txtB;NBB.loc="";NBB.zoom=100;NBB.rot=0;nbbVe()}
+function nbbDong(){const o=document.getElementById("nbb");if(o)o.remove();NBB=null;if(window._ho)openHo(null,_ho)}
+function nbbTom(){const c={xanh:0,vang:0,do:0};NBB.rows.filter(r=>!r.bo).forEach(r=>c[r.tt]++);return c}
+function nbbGiaTri(){return NBB.rows.filter(r=>!r.bo&&r.sl>0).reduce((a,r)=>a+r.sl*(+r.gia||0)*((r.nhom==="Tài sản khác"&&/^Q60-[CL]/.test(r.ma||""))?((_ho.vuon||100)/100):1),0)}
+function nbbVe(){let o=document.getElementById("nbb");if(!o){o=document.createElement("div");o.id="nbb";document.body.appendChild(o)}
+  const x=NBB.ho,c=nbbTom(),n=NBB.rows.length;const im=NBB.imgs[NBB.pos];
+  const ban=NBB_NHOM_IN.map(g=>NBB_NHOM_APP[g]).filter((v,i,a)=>a.indexOf(v)===i).map(g=>{const b=nbbBg(x,g);return `<span class="small ${b?'mute':''}" style="${b?'':'color:#c0392b'}"><b>${g}:</b> ${b?esc(b.ten)+(b.qd?" · "+esc(b.qd.split(" (")[0]):""):"chưa có bảng giá"}</span>`}).join(" &nbsp;·&nbsp; ");
+  o.innerHTML=`<div class="nbbh"><b>Nhập từ biên bản kiểm kê</b><span class="small">Hộ <b>${esc(x.ma)}</b> · ${esc(x.ten||"")}</span><span style="flex:1"></span><button class="btn s" onclick="nbbLuuNhap()">💾 Lưu nháp</button><button class="btn s" onclick="nbbDong()">✕ Đóng</button></div>
+  <div class="nbbb"><div class="nbbL">
+    <div class="row" style="gap:6px;margin-bottom:6px;flex-wrap:wrap"><label class="btn s" style="cursor:pointer">📷 Chọn ảnh scan<input type="file" accept="image/*,application/pdf" multiple style="display:none" onchange="nbbAnh(this)"></label>
+      ${NBB.imgs.length?`<button class="btn s" onclick="NBB.pos=(NBB.pos-1+NBB.imgs.length)%NBB.imgs.length;nbbAnhVe()">‹</button><span class="small">${NBB.pos+1}/${NBB.imgs.length}</span><button class="btn s" onclick="NBB.pos=(NBB.pos+1)%NBB.imgs.length;nbbAnhVe()">›</button><button class="btn s" onclick="NBB.zoom=Math.max(40,NBB.zoom-20);nbbAnhVe()">−</button><button class="btn s" onclick="NBB.zoom+=20;nbbAnhVe()">＋</button><button class="btn s" onclick="NBB.rot=(NBB.rot+90)%360;nbbAnhVe()">⟳</button><button class="btn s" onclick="nbbLuuDrive()" title="Lưu ảnh lên Drive, gắn với hộ này">☁ Lưu ảnh lên Drive</button>`:""}</div>
+    <div class="small mute" style="margin-bottom:6px">Che hoặc cắt tên chủ hộ và số giấy tờ trước khi đưa ảnh cho AI. Ảnh đã lưu: ${(NBB.anh||[]).length?(NBB.anh.map((a,i)=>`<a href="${esc(a.url)}" target="_blank">ảnh ${i+1}</a>`).join(", ")):"chưa có"}</div>
+    <div id="nbbAnh" class="nbbAnh">${im?"":'<div class="empty" style="padding:40px 10px">Chọn ảnh scan của biên bản để xem cạnh bảng bên phải.<br>Ảnh chỉ xem tạm trên máy; bấm «Lưu ảnh lên Drive» để lưu theo hộ.</div>'}</div></div>
+  <div class="nbbR">
+    <div class="nbbBuoc"><b>1.</b> Ngày kiểm kê <input type="date" value="${esc(NBB.ngay)}" onchange="NBB.ngay=this.value"> &nbsp; Tổ kiểm kê <select onchange="NBB.to=this.value">${[...new Set([NBB.to,...S.gp.canbo].filter(Boolean))].map(t=>`<option ${t===NBB.to?'selected':''}>${esc(t)}</option>`).join("")}</select></div>
+    <div class="nbbBuoc"><b>2.</b> <button class="btn s" onclick="nbbChep()">⎘ Sao chép câu lệnh mẫu</button> rồi đưa <b>ảnh + câu lệnh</b> vào AI riêng của tổ (ChatGPT, Claude hoặc Gemini). <a href="#" onclick="document.getElementById('nbbPr').style.display=document.getElementById('nbbPr').style.display?'':'none';return false">xem câu lệnh</a><pre id="nbbPr" style="display:none;white-space:pre-wrap;font-size:11.5px;background:#f6f7fa;padding:8px;border-radius:6px;margin:6px 0 0">${esc(NBB_PROMPT)}</pre></div>
+    <div class="nbbBuoc"><b>3.</b> Sao chép bảng AI trả về, dán vào đây:<textarea id="nbbA" placeholder="STT	Nhóm	Tên	Quy cách	Đơn vị	Số lượng	Ghi chú" style="width:100%;min-height:90px;margin-top:4px">${esc(NBB.txtA)}</textarea>
+      <div class="small" style="margin-top:4px"><label><input type="checkbox" ${NBB.hai?'checked':''} onchange="NBB.hai=this.checked;nbbDocO();nbbVe()"> Dán thêm bảng của AI thứ hai để web đánh dấu dòng khác nhau</label></div>
+      ${NBB.hai?`<textarea id="nbbB" placeholder="Bảng của AI thứ hai" style="width:100%;min-height:70px;margin-top:4px">${esc(NBB.txtB)}</textarea>`:""}
+      <div style="margin-top:6px"><button class="btn p" onclick="nbbKiemBang()">${n?"↻ Kiểm tra lại từ bảng đã dán":"Kiểm tra bảng"}</button> ${n?'<span class="small mute">Làm lại sẽ thay các dòng đang sửa bên dưới.</span>':""}</div></div>
+    ${n?`<div class="nbbBuoc"><b>4.</b> Đối chiếu từng dòng với ảnh, sửa chỗ sai. <span class="small mute">Bảng giá đang dò: ${ban}</span>
+      <div class="row" style="gap:6px;margin:6px 0;flex-wrap:wrap"><span class="pill ${NBB.loc===''?'on':''}" onclick="NBB.loc='';nbbBang()">Tất cả · ${n}</span>${["xanh","vang","do"].map(k=>`<span class="pill ${NBB.loc===k?'on':''}" style="border-color:${NBB_MAU[k][1]}" onclick="NBB.loc='${k}';nbbBang()"><i class="dot" style="background:${NBB_MAU[k][1]}"></i>${NBB_MAU[k][2]} · ${c[k]}</span>`).join("")}<span style="flex:1"></span><button class="btn s" onclick="nbbThemDong()">＋ Thêm dòng</button></div>
+      <div id="nbbBang" style="overflow:auto"></div></div>
+    <div class="nbbBuoc nbbCuoi"><b>5.</b> <label><input type="checkbox" id="nbbXn" ${NBB.xn?'checked':''} onchange="NBB.xn=this.checked;nbbNut()"> Tôi đã xem ảnh và đối chiếu từng dòng với bảng</label>
+      <div class="row" style="margin-top:6px;gap:10px"><button class="btn p" id="nbbOK" onclick="nbbXacNhan()" disabled>✓ Xác nhận và áp giá vào hộ</button><span id="nbbTong" class="small"></span></div>
+      <div class="small mute" style="margin-top:4px">Chưa xác nhận thì dữ liệu chỉ nằm ở bản nháp: hộ không xuất được Word. Dòng đỏ chưa có giá vẫn được đưa vào hộ nhưng bị đánh dấu «chưa có đơn giá».</div></div>`:""}
+  </div></div>`;
+  if(n){nbbBang();nbbNut()}nbbAnhVe()}
+function nbbDocO(){const a=document.getElementById("nbbA"),b=document.getElementById("nbbB");if(a)NBB.txtA=a.value;if(b)NBB.txtB=b.value}
+function nbbNut(){const t=nbbTom(),b=document.getElementById("nbbOK");if(!b)return;const dung=NBB.rows.some(r=>!r.bo);b.disabled=!(NBB.xn&&dung);
+  const g=document.getElementById("nbbTong");if(g)g.textContent=`${NBB.rows.filter(r=>!r.bo).length} dòng · ${t.xanh} khớp · ${t.vang} cần xem · ${t.do} cần sửa · tạm tính ${f0(nbbGiaTri())} đ`}
+function nbbKiemBang(){nbbDocO();const A=nbbParse(NBB.txtA);if(!A.rows.length)return toast("Chưa thấy dòng nào đúng khuôn 7 cột. Dán cả bảng AI trả về (có phân cách Tab hoặc dấu |).",5000);
+  let rows=A.rows.map((r,i)=>nbbDung(r,NBB.ho,i));
+  if(NBB.hai&&NBB.txtB.trim()){const B=nbbParse(NBB.txtB).rows.map((r,i)=>nbbDung(r,NBB.ho,i));const them=nbbSoSanh(rows,B);them.forEach(r=>{r.bo=true});rows=rows.concat(them)}
+  rows.forEach(r=>{nbbKiem(r,NBB.ho);if(r.khac&&r.khac.length){r.ghi=[...r.khac,...r.ghi];if(r.tt==="xanh")r.tt="vang"}});
+  NBB.rows=rows;NBB.xn=false;NBB.loc="";nbbVe();toast(`Đã đọc ${A.rows.length} dòng${A.boQua.length?`, bỏ qua ${A.boQua.length} dòng không đúng khuôn`:""}`)}
+function nbbBang(){const el=document.getElementById("nbbBang");if(!el)return;const L=NBB.rows.map((r,i)=>[r,i]).filter(([r])=>!NBB.loc||r.tt===NBB.loc);
+  el.innerHTML=`<table class="nbbT"><thead><tr><th style="width:30px">STT</th><th style="width:112px">Nhóm</th><th style="width:150px">Tên</th><th style="width:150px">Quy cách</th><th style="width:56px">ĐVT</th><th style="width:70px">Số lượng</th><th style="width:100px">Ghi chú</th><th style="width:250px">Dòng giá dò được</th><th style="width:26px"></th></tr></thead><tbody>
+  ${L.map(([r,i])=>{const m=NBB_MAU[r.tt];const bg=r.nhom==="Công trình"||r.nhom==="Tài sản khác"?nbbBg(NBB.ho,r.nhom):null;const s=bg&&r.ma&&bg.dong.find(d=>d.ma===r.ma);
+   return `<tr style="background:${r.bo?'#f1f1f1':m[0]};${r.bo?'opacity:.55':''}"><td class="mute">${esc(r.stt)}</td>
+   <td><select class="fl" onchange="nbbSua(${i},'nhomIn',this.value)">${NBB_NHOM_IN.map(g=>`<option ${g===r.nhomIn?'selected':''}>${g}</option>`).join("")}${NBB_NHOM_IN.includes(r.nhomIn)?"":`<option selected>${esc(r.nhomIn)}</option>`}</select></td>
+   <td><input class="fl" value="${esc(r.ten)}" onchange="nbbSua(${i},'ten',this.value)"></td><td><input class="fl" value="${esc(r.qc)}" onchange="nbbSua(${i},'qc',this.value)"></td>
+   <td><input class="fl" value="${esc(r.dvt)}" onchange="nbbSua(${i},'dvt',this.value)"></td><td><input class="fl r" value="${esc(r.slRaw)}" onchange="nbbSua(${i},'slRaw',this.value)"></td><td><input class="fl small" value="${esc(r.gc)}" onchange="nbbSua(${i},'gc',this.value)"></td>
+   <td>${s?`<span class="mach">${esc(s.ma)}</span> <b>${f0(s.gia)}</b>/${esc(s.dvt||"")}<div class="small mute ell" title="${esc(s.ten)}">${esc(s.ten)}</div>`:(r.gia?`<b>${f0(r.gia)}</b> đ <span class="small mute">(nhập tay)</span>`:'<span class="small" style="color:#c0392b">chưa có giá</span>')}
+     ${bg?`<input class="fl small" autocomplete="off" placeholder="🔍 gõ để đổi / tìm dòng giá" oninput="nbbTim(this,${i})" onfocus="nbbTim(this,${i})">`:`<input class="fl small" placeholder="Giá tay (đ/ĐVT)" value="${esc(r.giaTay??"")}" onchange="nbbSua(${i},'giaTay',this.value)">`}</td>
+   <td><a href="#" class="mute" title="${r.bo?'Lấy lại dòng':'Bỏ dòng'}" onclick="nbbSua(${i},'bo',${!r.bo});return false">${r.bo?"↺":"✕"}</a></td></tr>
+   <tr style="background:${r.bo?'#f1f1f1':m[0]}"><td></td><td colspan="8" class="small" style="padding:0 4px 5px"><b style="color:${m[1]}">● ${r.bo?"Đã bỏ":m[2]}</b>${r.ghi.length?" — "+r.ghi.map(esc).join("; "):""}</td></tr>`}).join("")||'<tr><td colspan="9" class="empty">Không có dòng nào</td></tr>'}</tbody></table>`}
+function nbbSua(i,f,v){const r=NBB.rows[i];if(f==="nhomIn"){r.nhomIn=v;r.nhom=NBB_NHOM_APP[v]||"Tài sản khác";r._nhomLoi=false;r.tay=false;r.ma=""}
+  else if(f==="bo")r.bo=v;else if(f==="giaTay"){r.giaTay=v;r.tay=false;r.ma=""}else{r[f]=v;if(f==="ten"||f==="qc"||f==="dvt"){r.tay=false}}
+  nbbKiem(r,NBB.ho);NBB.xn=false;nbbVe()}
+function nbbThemDong(){const r=nbbDung({stt:String(NBB.rows.length+1),nhomIn:"Cây trồng",ten:"",qc:"",dvt:"cây",slRaw:"",gc:"",loiKhuon:[]},NBB.ho,NBB.rows.length);nbbKiem(r,NBB.ho);NBB.rows.push(r);NBB.loc="";nbbVe()}
+function nbbTimClose(){const e=document.getElementById("nbbk");if(e)e.remove()}
+function nbbTim(inp,i){nbbTimClose();const r=NBB.rows[i],bg=nbbBg(NBB.ho,r.nhom);if(!bg)return;const q=vnz(inp.value).trim();const W=q.split(/\s+/).filter(Boolean);
+  let L=bg.dong.filter(d=>d.nhom===r.nhom);const goiY=!W.length;if(goiY&&r.cand&&r.cand.length){const s=new Set(r.cand);L=L.filter(d=>s.has(d.ma))}else if(W.length)L=L.filter(d=>{const t=vnz(d.ma+" "+d.ten);return W.every(w=>t.includes(w))});
+  const tot=L.length;L=L.slice(0,50);const d=document.createElement("div");d.id="nbbk";const rc=inp.getBoundingClientRect();
+  d.style.cssText=`position:fixed;z-index:200;left:${Math.max(8,Math.min(rc.left-300,innerWidth-560))}px;top:${Math.min(rc.bottom+2,innerHeight-220)}px;width:552px;max-height:300px;overflow:auto;background:#fff;border:1px solid #b8893b;border-radius:8px;box-shadow:0 8px 24px rgba(20,40,75,.25);font-size:12.5px`;
+  d.innerHTML=L.length?L.map(x=>`<div class="nbbki" data-ma="${esc(x.ma)}" style="padding:6px 10px;border-bottom:1px solid #f0ece2;cursor:pointer;display:flex;gap:8px;justify-content:space-between"><span><b style="color:#14284b">${esc(x.ma)}</b> ${esc(x.ten)}</span><span style="white-space:nowrap;color:#8a6420">${f0(x.gia)}/${esc(x.dvt||"")}</span></div>`).join("")+(tot>50?`<div style="padding:6px 10px;color:#8a909c">Còn ${tot-50} dòng — gõ thêm để lọc</div>`:""):`<div style="padding:8px 10px;color:#8a909c">${goiY?"Chưa có gợi ý — gõ tên để tìm":"Không có dòng nào khớp"}</div>`;
+  d.onmousedown=e=>{const it=e.target.closest(".nbbki");if(!it)return;e.preventDefault();nbbTimClose();r.ma=it.dataset.ma;r.tay=true;r.giaTay="";r.cand=[...new Set([r.ma,...(r.cand||[])])];nbbKiem(r,NBB.ho);NBB.xn=false;nbbVe()};
+  document.body.appendChild(d);inp.addEventListener("blur",()=>setTimeout(nbbTimClose,150),{once:true})}
+function nbbChep(){const t=NBB_PROMPT;const ok=()=>toast("Đã sao chép câu lệnh mẫu — dán vào AI cùng với ảnh biên bản",4000);
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,()=>nbbChep2(t,ok));else nbbChep2(t,ok)}
+function nbbChep2(t,ok){const a=document.createElement("textarea");a.value=t;a.style.cssText="position:fixed;opacity:0";document.body.appendChild(a);a.select();try{document.execCommand("copy");ok()}catch(e){toast("Không sao chép được — bấm «xem câu lệnh» rồi chép tay")}a.remove()}
+/* ảnh scan: xem tạm trên máy; lưu lên Drive qua Apps Script (hàm luuAnh) */
+function nbbAnh(inp){[...inp.files].forEach(f=>NBB.imgs.push({f,url:URL.createObjectURL(f),pdf:/pdf/i.test(f.type)}));NBB.pos=NBB.imgs.length-1;inp.value="";nbbAnhVe();nbbVe()}
+function nbbAnhVe(){const el=document.getElementById("nbbAnh");const im=NBB&&NBB.imgs[NBB.pos];if(!el||!im)return;
+  el.innerHTML=im.pdf?`<embed src="${im.url}" type="application/pdf" style="width:100%;height:100%">`:`<div style="overflow:auto;height:100%"><img src="${im.url}" style="width:${NBB.zoom}%;transform:rotate(${NBB.rot}deg);transform-origin:center top;display:block;margin:0 auto"></div>`}
+function nbbNen(f,max){return new Promise((ok,no)=>{if(/pdf/i.test(f.type)){const r=new FileReader();r.onload=()=>ok({mime:f.type,b64:String(r.result).split(",")[1]});r.onerror=no;r.readAsDataURL(f);return}
+  const im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);ok({mime:"image/jpeg",b64:c.toDataURL("image/jpeg",.85).split(",")[1]})};im.onerror=no;im.src=URL.createObjectURL(f)})}
+async function nbbLuuDrive(){if(!NBB.imgs.length)return;if(!NBB.ho.id)return toast("Lưu hộ trước");const chua=NBB.imgs.filter(i=>!i.up);if(!chua.length)return toast("Các ảnh này đã lưu lên Drive");
+  toast("Đang lưu "+chua.length+" ảnh lên Drive…",8000);let n=0;
+  try{for(const im of chua){const p=await nbbNen(im.f,1800);const j=await api("luuAnh",TOKEN,{ho:NBB.ho.id,ma:NBB.ho.ma,ngay:NBB.ngay,to:NBB.to,ten:im.f.name,mime:p.mime,b64:p.b64});im.up=true;(NBB.anh=NBB.anh||[]).push({url:j.url,id:j.id||"",ten:im.f.name,by:ME?ME.ten:"",at:new Date().toISOString().slice(0,16)});n++}
+    toast("Đã lưu "+n+" ảnh lên Drive, gắn với hộ "+NBB.ho.ma);nbbVe()}
+  catch(e){nbbVe();toast(/Hàm không tồn tại|không hỗ trợ|unknown|fn/i.test(e.message)?"Máy chủ chưa có chức năng lưu ảnh (cần thêm hàm luuAnh vào Apps Script). Ảnh vẫn xem tạm được trên máy.":"Chưa lưu được ảnh: "+e.message,7000)}}
+/* nháp & xác nhận */
+function nbbLuuNhap(){nbbDocO();const x=NBB.ho;if(!NBB.rows.length)return toast("Chưa có dòng nào để lưu — dán bảng và bấm «Kiểm tra bảng» trước");
+  const b={id:"bb"+Date.now().toString(36),ngay:NBB.ngay,to:NBB.to,by:ME?ME.ten:"",at:new Date().toISOString().slice(0,16),rows:NBB.rows.map(r=>{const o={stt:r.stt,nhomIn:r.nhomIn,ten:r.ten,qc:r.qc,dvt:r.dvt,slRaw:r.slRaw,gc:r.gc};if(r.bo)o.bo=1;if(r.tay)o.tay=1;if(r.ma&&r.tay)o.ma=r.ma;if(r.giaTay)o.giaTay=r.giaTay;return o}),anh:NBB.anh||[]};
+  _ho.bbNhap=[b];saveHo(true);toast("Đã lưu nháp — chưa áp vào hộ, chưa xuất được Word")}
+function nbbXacNhan(){if(!NBB.xn)return;const x=_ho,L=NBB.rows.filter(r=>!r.bo);if(!L.length)return toast("Không có dòng nào để áp");
+  const loi=L.filter(r=>isNaN(r.sl)||r.sl<=0||!String(r.ten).trim());if(loi.length)return toast(loi.length+" dòng còn thiếu tên hoặc số lượng không hợp lệ — sửa hoặc bỏ dòng rồi xác nhận",6000);
+  const nguon={bb:"bb"+Date.now().toString(36),ngay:NBB.ngay,to:NBB.to,by:ME?ME.ten:"",at:new Date().toISOString().slice(0,16)};let cg=0;const nb=nguon.bb;
+  L.forEach(r=>{const bg=r.nhom==="Công trình"||r.nhom==="Tài sản khác"?nbbBg(x,r.nhom):null;const s=bg&&r.ma?bg.dong.find(d=>d.ma===r.ma):null;const qcG=r.qc||(s&&s.ten.includes(" — ")?s.ten.slice(s.ten.indexOf(" — ")+3):"");
+    const l={nhom:r.nhom,ten:String(r.ten).trim()+(qcG?" — "+qcG:""),kl:r.sl,dvt:(r.dvt||(s&&s.dvt)||"").trim(),gia:+r.gia||0,hs:100,tl:100,csl:s?"Theo bảng giá":(r.gia?"Nhập tay":""),nb};
+    if(s){l.src=bg.id+"|"+s.ma;if(/^Q60-[CL]/.test(s.ma))l.tl=x.vuon||100}if(!l.gia)cg++;if(r.gc&&String(r.gc).trim())l.gc=String(r.gc).trim();x.kk.push(l)});
+  x.bbXn=(x.bbXn||[]);x.bbXn.push({id:nguon.bb,ngay:NBB.ngay,to:NBB.to,by:nguon.by,at:nguon.at,soDong:L.length,anh:NBB.anh||[]});x.bbNhap=[];
+  x.apBy=nguon.by;x.apAt=new Date().toLocaleString("vi-VN",{hour:"2-digit",minute:"2-digit",day:"2-digit",month:"2-digit"});
+  const n=L.length;nbbDong0();saveHo(true);openHo(null,x);toast(`Đã xác nhận: áp ${n} dòng vào hộ${cg?`, ${cg} dòng chưa có đơn giá`:""}. Có thể xuất Word.`,6000)}
+function nbbDong0(){const o=document.getElementById("nbb");if(o)o.remove();NBB=null}
+const nbbNguon=(x,l)=>{const b=(x.bbXn||[]).find(b=>b.id===l.nb);return b?`Nhập từ biên bản ngày ${dvn(b.ngay)}, tổ ${b.to}; người nhập ${b.by} lúc ${String(b.at).replace("T"," ")}`:"Nhập từ biên bản bằng AI"};
+const nbbChan=x=>(x.bbNhap&&x.bbNhap.length)?"Hộ còn biên bản nhập chưa xác nhận — mở «Nhập từ biên bản», đối chiếu ảnh rồi bấm Xác nhận trước khi xuất.":"";
+(function(){const st=document.createElement("style");st.textContent=`
+#nbb{position:fixed;inset:0;background:#f4f6fa;z-index:120;display:flex;flex-direction:column}
+.nbbh{display:flex;gap:10px;align-items:center;padding:10px 16px;background:#14284b;color:#fff}.nbbh .btn{color:#14284b}
+.nbbb{flex:1;display:grid;grid-template-columns:34% 66%;min-height:0}.nbbL{padding:10px;border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0;background:#fff}
+.nbbAnh{flex:1;min-height:0;background:#eef0f4;border:1px solid var(--line);border-radius:6px;overflow:hidden}.nbbR{padding:10px 14px;overflow:auto}
+.nbbBuoc{background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px;margin-bottom:10px}.nbbCuoi{position:sticky;bottom:0;border:2px solid var(--gold)}
+.nbbT{border-collapse:collapse;width:100%;font-size:12.5px;min-width:960px;table-layout:fixed}#nbbOK:disabled{opacity:.45;cursor:not-allowed}#nbbBang{padding-bottom:12px}.nbbT th{background:#14284b;color:#fff;font-weight:600;padding:4px 6px;text-align:left;position:sticky;top:0}.nbbT td{padding:2px 4px;vertical-align:top}
+.nbbT input.fl,.nbbT select.fl{width:100%;box-sizing:border-box}
+@media(max-width:1000px){.nbbb{grid-template-columns:1fr;grid-template-rows:260px 1fr}}`;document.head.appendChild(st)})();
+/*NBB-END*/
+
 function hlIso(s){if(!s)return "";s=String(s);if(/^\d{4}-\d{2}-\d{2}/.test(s))return s.slice(0,10);const d=new Date(s);return isNaN(d)?"":new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10)}
 V.dongia=()=>{const B=S.gp.bg;let _t=false;B.forEach(b=>{if(b.hl)b.hl=hlIso(b.hl);if(isQT()&&tachBG(b))_t=true});if(_t){save();toast('Đã tách các dòng ghép nhiều loại cây của QĐ 60 thành từng dòng')}if(!BG(bgCur))bgCur=B[B.length-1]?.id||"";const b=BG(bgCur);const qt=isQT();
   const used=bb=>S.gp.ho.filter(x=>(x.kk||[]).some(l=>l.src&&l.src.startsWith(bb.id+"|"))).length;
@@ -1600,7 +1823,7 @@ function paHTML(x){const d=DA(x.da)||{};const kk=x.kk||[];const dot=n=>"…".rep
   <table width="100%" style="border-collapse:collapse;width:100%"><tr>${["CV/NV PHỤ TRÁCH DỰ ÁN","CV/NV ÁP GIÁ","TRƯỞNG PHÒNG"].map(s=>`<td width="33%" style="border:1px solid #000;text-align:center;vertical-align:top;width:33%;height:90pt"><b>${s}</b><br><br><br><br><br></td>`).join("")}</tr></table>
   <p style="text-align:center;margin-top:12pt"><b>KT. GIÁM ĐỐC<br>PHÓ GIÁM ĐỐC</b></p>`}
 function paDoc(body){return `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><style>@page Section1{size:21cm 29.7cm;margin:2cm 1.5cm 2cm 3cm}div.Section1{page:Section1}body{font-family:'Times New Roman';font-size:13pt}p{margin:3pt 0}td{font-family:'Times New Roman'}</style></head><body><div class="Section1">${body}</div></body></html>`}
-function soanPA(x){if(!String(x.ten||"").trim())return toast("Nhập tên chủ hộ trước");const e=hoLuat(x);if(e.length)toast("Lưu ý: hộ còn "+e.length+" lỗi hồ sơ");
+function soanPA(x){if(!String(x.ten||"").trim())return toast("Nhập tên chủ hộ trước");if(nbbChan(x))return toast(nbbChan(x),6000);const e=hoLuat(x);if(e.length)toast("Lưu ý: hộ còn "+e.length+" lỗi hồ sơ");
   dl(("Phuong an chi tiet "+String(x.ma||"")+" "+String(x.ten)).replace(/[^\p{L}\d ]/gu,"").replace(/\s+/g," ").trim()+".doc",paDoc(paHTML(x)),"application/msword");toast("Đã xuất phương án chi tiết hộ "+x.ten)}
 function xuatPA(da){const L=S.gp.ho.filter(x=>!da||x.da===da);const ok=L.filter(x=>!hoLuat(x).length),bad=L.length-ok.length;if(!ok.length)return toast(L.length?"Tất cả hộ còn lỗi hồ sơ — chưa xuất được":"Chưa có hộ");
   if(bad)toast(`Bỏ qua ${bad} hộ còn lỗi hồ sơ`);dl("Phuong an chi tiet "+(DA(da)?.ten||"tat ca").replace(/[^\p{L}\d ]/gu,"").slice(0,60)+".doc",paDoc(ok.map(paHTML).join('<br clear="all" style="page-break-before:always">')),"application/msword")}
