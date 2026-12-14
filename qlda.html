@@ -1506,10 +1506,11 @@ function chuyenBG(id){const b=BG(id);const ns=[...new Set(b.dong.map(r=>r.nhom))
     (x.kk||[]).forEach(l=>{if(!ns.includes(l.nhom)||!l.src||l.src.startsWith(id+"|"))return;const r=b.dong.find(r=>r.nhom===l.nhom&&norm(r.ten)===norm(l.ten));if(r){l.src=id+"|"+r.ma;l.gia=r.gia;nd++;ch=true}});if(ch)nh++});
   save();render();toast(`Đã chuyển ${nh} hộ (chưa công khai) sang ${b.ten}; khớp lại giá ${nd} dòng theo tên. Dòng không khớp tên giữ giá cũ.`,6000)}
 function bgLuuDong(id,k){const b=BG(id),r=b.dong[k];r.ten=$("#be_ten").value;r.dvt=$("#be_dvt").value;r.gia=nv($("#be_gia").value);bgEd=-1;save();render()}
-V.dongia=()=>{const B=S.gp.bg;if(!BG(bgCur))bgCur=B[B.length-1]?.id||"";const b=BG(bgCur);const qt=isQT();
+function hlIso(s){if(!s)return "";s=String(s);if(/^\d{4}-\d{2}-\d{2}/.test(s))return s.slice(0,10);const d=new Date(s);return isNaN(d)?"":new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10)}
+V.dongia=()=>{const B=S.gp.bg;B.forEach(b=>{if(b.hl)b.hl=hlIso(b.hl)});if(!BG(bgCur))bgCur=B[B.length-1]?.id||"";const b=BG(bgCur);const qt=isQT();
   const used=bb=>S.gp.ho.filter(x=>(x.kk||[]).some(l=>l.src&&l.src.startsWith(bb.id+"|"))).length;
   const rows=b?b.dong.filter(r=>(!bgN||r.nhom===bgN)&&(!bgQ||(r.ma+" "+r.ten+" "+r.pl).toLowerCase().includes(bgQ.toLowerCase()))):[];
-  const hl=bb=>!bb.hl||bb.hl<=todayIso;
+  const hl=bb=>!bb.hl||hlIso(bb.hl)<=todayIso;
   return `<div class="row" style="margin-bottom:10px"><h2 style="margin:0;font-size:17px">Đơn giá — các bảng giá của dự án</h2><span style="flex:1"></span>${b?`<button class="btn" onclick="xuatBG()">⇩ Xuất bảng giá</button>`:""}${qt&&b?`<button class="btn" onclick="bgForm=!bgForm;render()">✎ Nhập tay dòng giá</button>`:""}${qt?`<button class="btn p" onclick="newBG()">＋ Phiên bản mới</button>`:""}</div>
   <div class="card" style="padding:0;overflow:auto"><table class="bgt"><tr><th>Bảng giá</th><th>Quyết định</th><th>Hiệu lực từ</th><th>Nhóm có dòng</th><th class="num">Hộ đang áp</th><th style="width:200px"></th></tr>
    ${B.map(bb=>`<tr class="${bb.id===bgCur?'on':''}" onclick="bgCur='${bb.id}';bgEd=-1;render()" style="cursor:pointer"><td><b>v${bb.ver} · ${esc(bb.ten)}</b> <span class="${hl(bb)?'okpill':'wpill'}">${hl(bb)?'Đang hiệu lực':'Chưa hiệu lực'}</span></td><td>${esc((bb.qd||"—").split(" (")[0])}</td><td>${bb.hl?dvn(bb.hl):'<span class="mute">Chưa ghi</span>'}</td>
