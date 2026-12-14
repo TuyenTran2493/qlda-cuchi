@@ -1254,8 +1254,8 @@ function setVuon(v){_ho.vuon=+v;let n=0;(_ho.kk||[]).forEach(l=>{if(/^Q60-[CL]/.
 /* ---- bảng giá ban hành sẵn ---- */
 let BG_SAN=null;
 async function napSan(id){if(!isQT())return toast("Chỉ quản trị mới nạp bảng giá");try{if(!BG_SAN){toast("Đang tải bảng giá…");const r=await fetch("bg_san.json?v=1");BG_SAN=await r.json()}}catch(e){return toast("Không tải được bảng giá có sẵn: "+e.message)}
-  const L=BG_SAN.filter(b=>(!id||b.id===id)&&!BG(b.id));if(!L.length)return toast("Bảng giá đã có sẵn");L.forEach(b=>S.gp.bg.push(JSON.parse(JSON.stringify(b))));bgCur=L[L.length-1].id;save();render();toast("Đã nạp "+L.map(b=>b.qd.split(" (")[0]+" · "+b.dong.length+" dòng").join("; "))}
-const BG_SAN_DS=[["BG_QD60_2026","QĐ 60/2026/QĐ-UBND","Đơn giá bồi thường cây trồng, vật nuôi — 1.410 dòng (cây hằng năm, cây lâu năm, cây lâm nghiệp, vật nuôi), hiệu lực 15/8/2026"],["BG_QD66_2024","QĐ 66/2024/QĐ-UBND","Bảng giá nhà ở, công trình, vật kiến trúc xây dựng mới — 131 dòng"]];
+  const L=BG_SAN.filter(b=>(!id||b.id===id)&&!BG(b.id));if(!L.length)return toast("Bảng giá đã có sẵn");L.forEach(b=>{const c=JSON.parse(JSON.stringify(b));tachBG(c);S.gp.bg.push(c)});bgCur=L[L.length-1].id;save();render();toast("Đã nạp "+L.map(b=>b.qd.split(" (")[0]+" · "+b.dong.length+" dòng").join("; "))}
+const BG_SAN_DS=[["BG_QD60_2026","QĐ 60/2026/QĐ-UBND","Đơn giá bồi thường cây trồng, vật nuôi — hơn 2.000 dòng, đã tách từng loại cây (cây hằng năm, cây lâu năm, cây lâm nghiệp, vật nuôi), hiệu lực 15/8/2026"],["BG_QD66_2024","QĐ 66/2024/QĐ-UBND","Bảng giá nhà ở, công trình, vật kiến trúc xây dựng mới — 131 dòng"]];
 /* ---- biên bản kiểm đếm ---- */
 function bbTach(ten){const k=String(ten||"").indexOf(" — ");return k<0?[ten,""]:[ten.slice(0,k),ten.slice(k+3)]}
 function bbQC(s){const o={d:"",h:"",nam:"",t:"",than:""};String(s||"").split(/,\s*|;\s*/).forEach(p=>{p=p.trim();if(!p)return;
@@ -1506,8 +1506,14 @@ function chuyenBG(id){const b=BG(id);const ns=[...new Set(b.dong.map(r=>r.nhom))
     (x.kk||[]).forEach(l=>{if(!ns.includes(l.nhom)||!l.src||l.src.startsWith(id+"|"))return;const r=b.dong.find(r=>r.nhom===l.nhom&&norm(r.ten)===norm(l.ten));if(r){l.src=id+"|"+r.ma;l.gia=r.gia;nd++;ch=true}});if(ch)nh++});
   save();render();toast(`Đã chuyển ${nh} hộ (chưa công khai) sang ${b.ten}; khớp lại giá ${nd} dòng theo tên. Dòng không khớp tên giữ giá cũ.`,6000)}
 function bgLuuDong(id,k){const b=BG(id),r=b.dong[k];r.ten=$("#be_ten").value;r.dvt=$("#be_dvt").value;r.gia=nv($("#be_gia").value);bgEd=-1;save();render()}
+
+function tachTen(n){const out=[];let dp=0,cur="";for(const ch of n){if(ch==="("||ch==="[")dp++;if(ch===")"||ch==="]")dp--;if(ch===","&&dp===0){out.push(cur.trim());cur=""}else cur+=ch}out.push(cur.trim());return out.filter(Boolean)}
+function tachDong(dong){const out=[];dong.forEach(r=>{const k=r.ten.indexOf(" — "),nm=k<0?r.ten:r.ten.slice(0,k),qc=k<0?"":r.ten.slice(k);
+  const pc=nm.includes(":")?[nm]:tachTen(nm);if(pc.length<2||pc.some(s=>/…$/.test(s))){out.push(r);return}
+  pc.forEach((s,i)=>{s=s.charAt(0).toUpperCase()+s.slice(1);out.push(Object.assign({},r,{ma:i?r.ma+"."+(i+1):r.ma,ten:s+qc}))})});return out}
+function tachBG(b){if(!b||b.tach||!/^BG_QD60/.test(b.id))return false;b.dong=tachDong(b.dong);b.tach=1;return true}
 function hlIso(s){if(!s)return "";s=String(s);if(/^\d{4}-\d{2}-\d{2}/.test(s))return s.slice(0,10);const d=new Date(s);return isNaN(d)?"":new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10)}
-V.dongia=()=>{const B=S.gp.bg;B.forEach(b=>{if(b.hl)b.hl=hlIso(b.hl)});if(!BG(bgCur))bgCur=B[B.length-1]?.id||"";const b=BG(bgCur);const qt=isQT();
+V.dongia=()=>{const B=S.gp.bg;let _t=false;B.forEach(b=>{if(b.hl)b.hl=hlIso(b.hl);if(isQT()&&tachBG(b))_t=true});if(_t){save();toast('Đã tách các dòng ghép nhiều loại cây của QĐ 60 thành từng dòng')}if(!BG(bgCur))bgCur=B[B.length-1]?.id||"";const b=BG(bgCur);const qt=isQT();
   const used=bb=>S.gp.ho.filter(x=>(x.kk||[]).some(l=>l.src&&l.src.startsWith(bb.id+"|"))).length;
   const rows=b?b.dong.filter(r=>(!bgN||r.nhom===bgN)&&(!bgQ||(r.ma+" "+r.ten+" "+r.pl).toLowerCase().includes(bgQ.toLowerCase()))):[];
   const hl=bb=>!bb.hl||hlIso(bb.hl)<=todayIso;
