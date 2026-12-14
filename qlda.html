@@ -1512,7 +1512,9 @@ function tachDong(dong){const out=[];dong.forEach(r=>{const k=r.ten.indexOf(" �
   const pc=nm.includes(":")?[nm]:tachTen(nm);if(pc.length<2||pc.some(s=>/…$/.test(s))){out.push(r);return}
   pc.forEach((s,i)=>{s=s.charAt(0).toUpperCase()+s.slice(1);out.push(Object.assign({},r,{ma:i?r.ma+"."+(i+1):r.ma,ten:s+qc}))})});return out}
 function fixTen(t){return t.replace(/^Hoa lan Hoa lan đơn thân \(mokara, bò cạp, phượng vỹ\.\.\) Hoa lan đa thân/,"Hoa lan đa thân").replace(/^Hoa lan Hoa lan đơn thân/,"Hoa lan đơn thân")}
-function tachBG(b){if(!b||(b.tach||0)>=2||!/^BG_QD60/.test(b.id))return false;if(!b.tach)b.dong=tachDong(b.dong);b.dong.forEach(r=>{r.ten=fixTen(r.ten)});b.tach=2;return true}
+function tachNhom(dong){const out=[];dong.forEach(r=>{const k=r.ten.indexOf(" — "),nm=k<0?r.ten:r.ten.slice(0,k),qc=k<0?"":r.ten.slice(k);const m=nm.match(/^(Nhóm [IVX\-]+|Cây ngập mặn):\s*(.+)$/);if(!m){out.push(r);return}
+  tachTen(m[2]).forEach((s,i)=>{s=s.charAt(0).toUpperCase()+s.slice(1);out.push(Object.assign({},r,{ma:i?r.ma+"."+(i+1):r.ma,ten:s+" ("+(m[1]==="Cây ngập mặn"?"cây ngập mặn":m[1])+")"+qc}))})});return out}
+function tachBG(b){if(!b||(b.tach||0)>=3||!/^BG_QD60/.test(b.id))return false;if(!b.tach)b.dong=tachDong(b.dong);b.dong.forEach(r=>{r.ten=fixTen(r.ten)});b.dong=tachNhom(b.dong);b.tach=3;return true}
 function hlIso(s){if(!s)return "";s=String(s);if(/^\d{4}-\d{2}-\d{2}/.test(s))return s.slice(0,10);const d=new Date(s);return isNaN(d)?"":new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10)}
 V.dongia=()=>{const B=S.gp.bg;let _t=false;B.forEach(b=>{if(b.hl)b.hl=hlIso(b.hl);if(isQT()&&tachBG(b))_t=true});if(_t){save();toast('Đã tách các dòng ghép nhiều loại cây của QĐ 60 thành từng dòng')}if(!BG(bgCur))bgCur=B[B.length-1]?.id||"";const b=BG(bgCur);const qt=isQT();
   const used=bb=>S.gp.ho.filter(x=>(x.kk||[]).some(l=>l.src&&l.src.startsWith(bb.id+"|"))).length;
