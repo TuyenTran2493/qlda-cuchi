@@ -2031,7 +2031,7 @@ function hdList(){const D=S.gp.duan;if(!D.length)return `<div class="card empty"
    <span style="flex:1"></span><input class="hdq" placeholder="Tìm tên, mã hộ, địa chỉ, tờ / thửa" value="${esc(gpF.q)}" oninput="gpF.q=this.value;clearTimeout(window._hdq);window._hdq=setTimeout(()=>{render();const e=document.querySelector('.hdq');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}},250)"></div>
   ${ns?`<div class="hdsel"><b>Đã chọn ${ns} hộ</b>${hdSelList().filter(x=>!list.includes(x)).length?`<span class="small mute">(${hdSelList().filter(x=>!list.includes(x)).length} hộ ngoài bộ lọc)</span>`:""}<span style="flex:1"></span>
     ${isQT()?`<button class="btn s" onclick="hdGanMo()">👤 Giao người</button><button class="btn s" onclick="agMo()">₫ Áp bảng giá</button>`:""}
-    <button class="btn s" onclick="hdXuatDT()">⇩ Xuất dự toán · ${ns} hộ</button><button class="btn s p" onclick="paMo('chon')">⇩ Xuất phương án · ${ns} hộ</button><button class="btn s" onclick="gpSel.clear();render()">Bỏ chọn</button></div>`:""}
+    <button class="btn s" onclick="hdXuatDT()">⇩ Xuất dự toán · ${ns} hộ</button><button class="btn s p" onclick="paMo('chon')">⇩ Xuất phương án · ${ns} hộ</button>${isQT()?`<button class="btn s" style="color:#b03a2e" onclick="hoXoa([...gpSel])">🗑 Xóa ${ns} hộ</button>`:""}<button class="btn s" onclick="gpSel.clear();render()">Bỏ chọn</button></div>`:""}
   <div style="overflow:auto"><table class="hdt"><thead><tr><th style="width:28px"><input type="checkbox" ${allOn?'checked':''} onclick="event.stopPropagation()" onchange="hdTickAll(this.checked)" title="Chọn tất cả hộ đang lọc"></th>
    <th style="width:84px" class="srt" onclick="hdSort('ma')">Mã${mu('ma')}</th><th>Chủ hộ</th><th style="width:120px">Tờ / Thửa</th><th class="num" style="width:80px">DT thu hồi (m²)</th><th class="num" style="width:112px">Phải chi (đ)</th><th style="width:110px">Đã chi (đ)</th><th class="num" style="width:110px">Còn lại (đ)</th><th style="width:140px">Bước</th><th style="width:92px">Người giao</th><th style="width:210px">Hồ sơ · 7 luật</th></tr></thead><tbody>
   ${list.map(x=>{const e=hoLuat(x),t=hoTien(x),c=hoDaChi(x),on=gpSel.has(x.id);return `<tr class="cl ${on?'sel':''}" onclick="openHo('${x.id}')"><td onclick="event.stopPropagation()"><input type="checkbox" ${on?'checked':''} onchange="hdTick('${x.id}',this.checked)"></td>
@@ -2231,6 +2231,26 @@ table.hdt .stp{font-size:11px}table.hdt .ph{white-space:nowrap}.paL .seg b{font-
 .pafl{display:flex;gap:6px;align-items:center;border:1px solid #eef0f4;border-radius:6px;padding:5px 8px;margin-bottom:4px;font-size:12px;cursor:pointer}.pafl:hover{background:#f7f9fc}.pafl .k{color:#6b7280;width:118px;flex:none}.pafl .v{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pafl .ok{color:#2e7d43}.pafl.miss{border-color:#f6c9c3;background:#fff8f7;cursor:default}
 @media(max-width:1200px){.hdkpis{grid-template-columns:repeat(3,1fr)}.paR{width:240px}.paL{width:200px}}
 `;document.head.appendChild(st)}
+
+/* ---- xóa hộ nhập nhầm: cùng luật với máy chủ (Quản trị; hoặc người tạo khi hộ còn ở bước Mới/Điều tra), có hoàn tác ---- */
+function hoXoaDuoc(x){if(!x||!x.id)return [false,"Hộ chưa lưu — bấm «← Hộ dân» để bỏ"];if(isXem())return [false,"Tài khoản chỉ xem"];
+  if(paKhoa(x))return [false,"Phương án hộ "+x.ma+" đang trình / đã duyệt — Quản trị mở khoá trước khi xóa"];if(isQT())return [true];
+  if(ME&&ME.vaitro==="canbo"&&x.taoBoi===ME.user&&x.buoc<=2)return [true];
+  return [false,x.taoBoi===(ME&&ME.user)?"Hộ "+x.ma+" đã qua bước Điều tra — nhờ Quản trị xóa":"Chỉ Quản trị, hoặc người tạo hộ khi hộ còn ở bước Mới / Điều tra, mới xóa được hộ "+x.ma]}
+function hoXoa(ids){const L=ids.map(id=>S.gp.ho.find(h=>h.id===id)).filter(Boolean);const bad=L.map(x=>[x,hoXoaDuoc(x)]).filter(([,r])=>!r[0]);
+  if(bad.length)return toast(bad[0][1][1]+(bad.length>1?` (và ${bad.length-1} hộ khác)`:""),6000);
+  hdHop("xoaBox",`<h3 style="margin-top:0;color:#b03a2e">🗑 Xóa ${L.length} hộ</h3><div class="small" style="max-height:200px;overflow:auto">${L.map(x=>`<div>${esc(x.ma)} · <b>${esc(x.ten||"(chưa có tên)")}</b> · ${(x.kk||[]).length} dòng kiểm kê · ${f0(hoTien(x))} đ</div>`).join("")}</div>
+   <div class="small" style="margin-top:8px;background:#fdeeea;border-radius:6px;padding:6px 8px;color:#9a3a2e">Xóa hẳn khỏi dữ liệu chung (cả bảng kiểm kê). Có nút «Hoàn tác» trong 30 giây sau khi xóa; nhật ký vẫn ghi lại ai xóa, lúc nào. Nếu chỉ nhập nhầm vài ô, nên mở hộ để sửa thay vì xóa.</div>
+   <div class="row" style="margin-top:10px;gap:8px"><span style="flex:1"></span><button class="btn" onclick="document.getElementById('xoaBox').remove()">Huỷ</button><button class="btn" style="background:#b03a2e;color:#fff;border-color:#b03a2e" onclick="hoXoaLam(${JSON.stringify(L.map(x=>x.id)).replace(/"/g,"'")})">Xóa hẳn ${L.length} hộ</button></div>`,520)}
+function hoXoaLam(ids){const cu=S.gp.ho.filter(h=>ids.includes(h.id)).map(h=>{const c=JSON.parse(JSON.stringify(h));delete c.capNhat;return c});
+  S.gp.ho=S.gp.ho.filter(h=>!ids.includes(h.id));ids.forEach(id=>gpSel.delete(id));save();
+  const b=document.getElementById("xoaBox");if(b)b.remove();if(document.getElementById("modal").classList.contains("on"))closeM();else render();
+  let u=document.getElementById("undoBar");if(u)u.remove();u=document.createElement("div");u.id="undoBar";
+  u.style.cssText="position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:200;background:#14284b;color:#fff;padding:9px 14px;border-radius:8px;border:1px solid #b8893b;display:flex;gap:12px;align-items:center;font-size:13px";
+  u.innerHTML=`Đã xóa ${cu.length} hộ (${esc(cu.map(x=>x.ma).join(", ").slice(0,60))})<button class="btn s" style="background:#b8893b;color:#14284b;border:0">↶ Hoàn tác</button>`;
+  u.querySelector("button").onclick=()=>{cu.forEach(x=>{if(!S.gp.ho.some(h=>h.id===x.id))S.gp.ho.push(x)});save();u.remove();render();toast("Đã khôi phục "+cu.length+" hộ")};
+  document.body.appendChild(u);setTimeout(()=>u.remove(),30000)}
+delHo=function(id){hoXoa([id])};
 
 </script>
 </body>
