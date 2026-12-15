@@ -1983,6 +1983,255 @@ document.querySelectorAll(".nav").forEach(n=>n.onclick=()=>go(n.dataset.v));
 $("#today").textContent="📅 "+today.toLocaleDateString("vi-VN");
 {const h=location.hash.slice(1);if(V[h])cur=h;}
 if(TOKEN)loadAll();else showLogin();
+
+/* =====================================================================
+   HỘ DÂN — bản gọn kiểu Bình Mỹ: chọn nhiều hộ, thanh thao tác,
+   màn Xuất phương án chi tiết (xem trước sửa được), trình duyệt phương án
+   ===================================================================== */
+let gpSel=new Set();
+const paGio=()=>new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,16);
+const PA_TT={nhap:["Bản nháp","#6b7280","#f1f2f4"],trinh:["Chờ duyệt","#9a5512","#fde9d6"],duyet:["Đã duyệt","#2e7d43","#e3f3e7"],tra:["Trả lại","#b03a2e","#fde4e2"]};
+const paTT=x=>(x.pa&&x.pa.tt)||"nhap";
+const paKhoa=x=>["trinh","duyet"].includes(paTT(x));
+/* hộ đã trình / đã duyệt: cán bộ không sửa được, chỉ Quản trị (Trưởng ban) */
+{const _c=canHo;canHo=function(x){if(!_c(x))return false;if(x&&x.id&&paKhoa(x)&&!isQT()){const o=S.gp.ho.find(h=>h.id===x.id);if(o&&paKhoa(o))return false}return true}}
+const paPill=x=>{const t=paTT(x);if(t==="nhap")return "";const [l,c,b]=PA_TT[t];return `<span class="papill" style="color:${c};background:${b}">PA ${l.toLowerCase()}${t==="duyet"&&x.pa.so?" · số "+esc(x.pa.so):""}</span>`};
+CHIPS.push(["patrinh","Chờ duyệt PA",x=>paTT(x)==="trinh"]);
+
+function hdBase(){return S.gp.ho.filter(x=>(!gpF.da||x.da===gpF.da)&&(!gpF.ng||(x.ng||[]).includes(gpF.ng)))}
+function hdLoc(base){const ch=gpF.chip.startsWith("b")?[gpF.chip,"",x=>x.buoc===+gpF.chip.slice(1)]:CHIPS.find(c=>c[0]===gpF.chip)||CHIPS[0];
+  const q=vnz(gpF.q||"").trim();let L=base.filter(ch[2]).filter(x=>!q||vnz([x.ma,x.ten,x.dc,"to "+x.to,"thua "+x.thua,x.to,x.thua].join(" ")).includes(q));
+  const dir=gpF.dir===-1?-1:1;
+  L.sort(gpF.sort==="dc"?(a,b)=>dir*String(a.dc||"").localeCompare(String(b.dc||""),"vi"):gpF.sort==="tien"?(a,b)=>dir*(hoTien(b)-hoTien(a)):(a,b)=>dir*String(a.ma).localeCompare(String(b.ma),"vi",{numeric:true}));return L}
+function hdSort(k){if(gpF.sort===k)gpF.dir=gpF.dir===-1?1:-1;else{gpF.sort=k;gpF.dir=1}render()}
+function hdTick(id,on){if(on)gpSel.add(id);else gpSel.delete(id);render()}
+function hdTickAll(on){const L=hdLoc(hdBase());L.forEach(x=>on?gpSel.add(x.id):gpSel.delete(x.id));render()}
+function hdSelList(){return S.gp.ho.filter(x=>gpSel.has(x.id))}
+
+function hdList(){const D=S.gp.duan;if(!D.length)return `<div class="card empty">Chưa có dự án GPMB. <a href="#" onclick="go('gpmb');return false">Thêm dự án ở mục Tổng thể →</a></div>`;
+  [...gpSel].forEach(id=>{if(!S.gp.ho.some(h=>h.id===id))gpSel.delete(id)});
+  const base=hdBase(),list=hdLoc(base),ns=gpSel.size;
+  const tien=list.reduce((a,x)=>a+hoTien(x),0),chi=list.reduce((a,x)=>a+hoDaChi(x),0),dtL=list.reduce((a,x)=>a+(+x.dt||0),0);
+  const ngs=[...new Set([...S.gp.canbo,...S.gp.ho.flatMap(x=>x.ng||[])])];
+  const allOn=list.length&&list.every(x=>gpSel.has(x.id));
+  const mu=k=>gpF.sort===k?(gpF.dir===-1?" ↓":" ↑"):"";
+  const kpi=(l,v,s,c)=>`<div class="hdk" style="border-left-color:${c}"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${s}</div></div>`;
+  const bT=base.reduce((a,x)=>a+hoTien(x),0),bC=base.reduce((a,x)=>a+hoDaChi(x),0);
+  return `<div class="hdx">
+  <div class="hdbar"><span class="seg"><b class="${gpF.tab!=='td'?'on':''}" onclick="gpF.tab='ds';render()">Danh sách</b><b class="${gpF.tab==='td'?'on':''}" onclick="gpF.tab='td';render()">Tiến độ</b></span>
+   <select onchange="gpF.da=this.value;gpSel.clear();render()" style="flex:1;min-width:200px"><option value="">Tất cả dự án</option>${D.map(d=>`<option value="${d.id}" ${gpF.da===d.id?'selected':''}>${esc(d.ten)}</option>`).join("")}</select>
+   <span class="small mute">Người được giao</span><select onchange="gpF.ng=this.value;render()"><option value="">Tất cả</option>${ME&&ME.vaitro==="canbo"?`<option value="${esc(ME.ten)}" ${gpF.ng===ME.ten?'selected':''}>Giao cho tôi (${S.gp.ho.filter(x=>(x.ng||[]).includes(ME.ten)).length})</option>`:""}${ngs.filter(n=>!ME||n!==ME.ten||ME.vaitro!=="canbo").map(n=>`<option value="${esc(n)}" ${gpF.ng===n?'selected':''}>${esc(n)} (${S.gp.ho.filter(x=>(x.ng||[]).includes(n)).length})</option>`).join("")}</select>
+   <button class="btn s" onclick="exportHo()">⇩ Xuất danh sách</button><button class="btn s" onclick="pasteHo()">⇪ Nhập từ Excel</button><button class="btn s" onclick="openHo()">＋ Thêm hộ</button>
+   <button class="btn s" onclick="hdXuatDT()">⇩ Xuất dự toán${ns?" · "+ns+" hộ":""}</button><button class="btn p s" onclick="paMo(${ns?"'chon'":"'tat'"})">⇩ Xuất phương án${ns?" · "+ns+" hộ đã chọn":""}</button></div>
+  <div class="hdkpis">${kpi("Số hộ",base.length,base.filter(x=>x.thua).length+" hộ đã gắn tờ/thửa","#1f3d6e")}${kpi("Diện tích thu hồi",(+base.reduce((a,x)=>a+(+x.dt||0),0).toFixed(1)).toLocaleString("vi-VN")+" m²","theo hồ sơ hộ","#1f3d6e")}${kpi("Tổng kinh phí",f0(bT),"đồng · đã chi "+f0(bC)+" ("+pct(bC,bT)+"%)","#b8893b")}${kpi("Đã phê duyệt",base.filter(x=>x.buoc>=9).length+" hộ",base.filter(x=>x.buoc===10).length+" hộ đang chi trả · "+base.filter(x=>paTT(x)==="duyet").length+" PA đã duyệt","#2e7d43")}${kpi("Thiếu hồ sơ","⚠ "+base.filter(x=>hoLuat(x).length).length+" hộ","qua 7 luật "+base.filter(x=>!hoLuat(x).length).length+"/"+base.length+" · chặn xuất PA","#c0392b")}</div>
+  <div class="card hdcard">
+  <div class="hdchips">${CHIPS.map(c=>{const n=base.filter(c[2]).length;return `<span class="pill ${gpF.chip===c[0]?'on':''} ${c[0]==='loi'&&n?'rp':''}" onclick="gpF.chip='${c[0]}';render()">${c[0]==='loi'&&n?'⚠ ':''}${c[1]} · ${n}</span>`}).join("")}${gpF.chip.startsWith("b")?`<span class="pill on" onclick="gpF.chip='';render()">Bước ${BUOC[+gpF.chip.slice(1)-1]} ✕</span>`:""}
+   <span class="pill" onclick="hdKiemLai()" title="Kiểm lại 7 luật hồ sơ và dòng chưa có giá cho mọi hộ đang lọc">↻ Kiểm lại cả phương án</span>
+   <span class="small mute" style="margin-left:6px">Xếp theo</span><span class="pill ${gpF.sort==='ma'||!gpF.sort?'on':''}" onclick="hdSort('ma')">Mã hồ sơ${mu('ma')}</span><span class="pill ${gpF.sort==='dc'?'on':''}" onclick="hdSort('dc')">Địa chỉ${mu('dc')}</span><span class="pill ${gpF.sort==='tien'?'on':''}" onclick="hdSort('tien')">Kinh phí${mu('tien')}</span>
+   <span style="flex:1"></span><input class="hdq" placeholder="Tìm tên, mã hộ, địa chỉ, tờ / thửa" value="${esc(gpF.q)}" oninput="gpF.q=this.value;clearTimeout(window._hdq);window._hdq=setTimeout(()=>{render();const e=document.querySelector('.hdq');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}},250)"></div>
+  ${ns?`<div class="hdsel"><b>Đã chọn ${ns} hộ</b>${hdSelList().filter(x=>!list.includes(x)).length?`<span class="small mute">(${hdSelList().filter(x=>!list.includes(x)).length} hộ ngoài bộ lọc)</span>`:""}<span style="flex:1"></span>
+    ${isQT()?`<button class="btn s" onclick="hdGanMo()">👤 Giao người</button><button class="btn s" onclick="agMo()">₫ Áp bảng giá</button>`:""}
+    <button class="btn s" onclick="hdXuatDT()">⇩ Xuất dự toán · ${ns} hộ</button><button class="btn s p" onclick="paMo('chon')">⇩ Xuất phương án · ${ns} hộ</button><button class="btn s" onclick="gpSel.clear();render()">Bỏ chọn</button></div>`:""}
+  <div style="overflow:auto"><table class="hdt"><thead><tr><th style="width:28px"><input type="checkbox" ${allOn?'checked':''} onclick="event.stopPropagation()" onchange="hdTickAll(this.checked)" title="Chọn tất cả hộ đang lọc"></th>
+   <th style="width:84px" class="srt" onclick="hdSort('ma')">Mã${mu('ma')}</th><th>Chủ hộ</th><th style="width:120px">Tờ / Thửa</th><th class="num" style="width:80px">DT thu hồi (m²)</th><th class="num" style="width:112px">Phải chi (đ)</th><th style="width:110px">Đã chi (đ)</th><th class="num" style="width:110px">Còn lại (đ)</th><th style="width:140px">Bước</th><th style="width:92px">Người giao</th><th style="width:210px">Hồ sơ · 7 luật</th></tr></thead><tbody>
+  ${list.map(x=>{const e=hoLuat(x),t=hoTien(x),c=hoDaChi(x),on=gpSel.has(x.id);return `<tr class="cl ${on?'sel':''}" onclick="openHo('${x.id}')"><td onclick="event.stopPropagation()"><input type="checkbox" ${on?'checked':''} onchange="hdTick('${x.id}',this.checked)"></td>
+   <td><span class="ph">${esc(x.ma)}</span></td>
+   <td><div class="nm">${esc(x.ten||"(chưa có tên)")}</div><div class="sub">${esc(x.dc||"")}</div>${x.cccd||x.sdt?`<div class="sub mono">${x.cccd?'CCCD •••••••••'+esc(String(x.cccd).slice(-3)):''}${x.sdt?' · SĐT •••••••'+esc(String(x.sdt).replace(/\D/g,'').slice(-3)):''}</div>`:''}</td>
+   <td>${x.to||x.thua?`tờ ${esc(x.to||"—")}, thửa ${esc(x.thua||"—")}`:'<span class="mute">—</span>'}</td><td class="num">${+x.dt?(+x.dt).toLocaleString('vi-VN'):'<span class="mute">—</span>'}</td><td class="num">${f0(t)}</td>
+   <td><div class="num">${f0(c)}</div><div class="bar"><i style="width:${pct(c,t)}%;background:var(--green)"></i></div><div class="sub" style="text-align:right">${pct(c,t)}%</div></td><td class="num" style="color:${t-c>0?'#9a5512':'inherit'};font-weight:600">${f0(t-c)}</td>
+   <td><span class="stp">${BUOC[x.buoc-1]} · ${x.buoc-1}/${NB-1}</span>${e.length&&x.buoc>1?'<div class="wtag">⚠ Chưa hoàn thiện</div>':''}${paPill(x)}</td><td>${hoAvs(x.ng||[])||'<span class="mute small">Chưa giao</span>'}</td>
+   <td>${e.length?`<span class="epill" title="${esc(e.join("\n"))}">✕ ${e.length} lỗi — ${esc(e[0])}</span>`:'<span class="okpill">✓ Đạt</span>'}</td></tr>`}).join("")||'<tr><td colspan="11" class="empty">Không có hộ khớp lọc.</td></tr>'}</tbody>
+  <tfoot><tr><td></td><td colspan="3"><b>Cộng ${list.length} hộ</b></td><td class="num"><b>${(+dtL.toFixed(1)).toLocaleString('vi-VN')}</b></td><td class="num"><b>${f0(tien)}</b></td><td><div class="num"><b>${f0(chi)}</b></div><div class="bar"><i style="width:${pct(chi,tien)}%;background:var(--green)"></i></div><div class="sub" style="text-align:right">${pct(chi,tien)}% · ${list.filter(x=>x.buoc>=10).length}/${list.length} hộ</div></td><td class="num"><b>${f0(tien-chi)}</b></td><td colspan="3"></td></tr></tfoot></table></div>
+  <div class="small mute" style="margin-top:6px">CCCD / SĐT hiện bản che — mở ở màn Chi tiết hộ. Phải chi = tổng phương án của hộ; Đã chi = trọn số phải chi khi hộ đã sang bước Chi trả (sửa được trong hộ nếu chi nhiều đợt). Bấm ô vuông đầu dòng để chọn nhiều hộ.</div></div></div>`}
+{const _p=V.hodan;V.hodan=()=>gpF.tab==="td"?_p():hdList()}
+
+function hdKiemLai(){const L=hdLoc(hdBase());let loi=0,cg=0,ok=0;L.forEach(x=>{const e=hoLuat(x).length,c=(x.kk||[]).some(l=>(+l.kl||0)>0&&!(+l.gia));if(e)loi++;if(c)cg++;if(!e&&!c)ok++});render();toast(`Đã kiểm ${L.length} hộ: ${ok} hộ đạt · ${loi} hộ còn lỗi hồ sơ · ${cg} hộ còn dòng chưa có giá`,6000)}
+function hdXuatDT(){const L=gpSel.size?hdSelList():hdLoc(hdBase());const R=[["Mã hộ","Chủ hộ","Nhóm","Tên tài sản / loại đất","Khối lượng","ĐVT","Đơn giá","Chỉ số giá (%)","Tỷ lệ (%)","Thành tiền (đ)","Áp giá"]];
+  L.forEach(x=>(x.kk||[]).forEach(l=>R.push([x.ma,x.ten,l.nhom,l.ten,l.kl,l.dvt,l.gia,l.hs??100,l.tl??100,Math.round(ltt(l)),l.src?l.src.split("|")[1]:""])));
+  dl("Du toan boi thuong"+(gpSel.size?" "+L.length+" ho":"")+".csv",csv(R),"text/csv");toast("Đã xuất dự toán "+L.length+" hộ")}
+
+/* ---------- hộp thoại dùng chung ---------- */
+function hdHop(id,html,w){let o=document.getElementById(id);if(!o){o=document.createElement("div");o.id=id;document.body.appendChild(o)}
+  o.className="hdhop";o.innerHTML=`<div class="card" style="width:min(${w||640}px,100%)">${html}</div>`;o.onclick=e=>{if(e.target===o)o.remove()};return o}
+
+/* ---------- giao người cho nhiều hộ ---------- */
+let GAN=null;
+function hdGanMo(){if(!isQT())return toast("Chỉ Quản trị giao người");GAN={ng:new Set(),mode:"them"};hdGanVe()}
+function hdGanVe(){const L=hdSelList(),ngs=[...new Set([...S.gp.canbo,...S.gp.ho.flatMap(x=>x.ng||[])])];
+  const sau=x=>GAN.mode==="thay"?[...GAN.ng]:[...new Set([...(x.ng||[]),...GAN.ng])];const doi=L.filter(x=>JSON.stringify([...(x.ng||[])].sort())!==JSON.stringify(sau(x).sort())).length;
+  hdHop("ganBox",`<div class="row"><h3 style="margin:0">👤 Giao người cho ${L.length} hộ đã chọn</h3><span style="flex:1"></span><button class="btn s" onclick="document.getElementById('ganBox').remove()">✕</button></div>
+   <div style="margin:10px 0"><b class="small">Cách gán</b> <span class="seg" style="margin-left:6px"><b class="${GAN.mode==='them'?'on':''}" onclick="GAN.mode='them';hdGanVe()">Thêm vào</b><b class="${GAN.mode==='thay'?'on':''}" onclick="GAN.mode='thay';hdGanVe()">Thay thế</b></span>
+    <div class="small mute" style="margin-top:4px">${GAN.mode==='them'?'Giữ người đang giao, thêm người được chọn.':'Bỏ người đang giao, chỉ còn người được chọn.'}</div></div>
+   <div>${ngs.map(n=>`<label class="chk2" style="display:inline-flex;gap:6px;margin:4px 14px 4px 0"><input type="checkbox" ${GAN.ng.has(n)?'checked':''} onchange="this.checked?GAN.ng.add('${esc(n)}'):GAN.ng.delete('${esc(n)}');hdGanVe()">${hoAv(n)} ${esc(n)} <span class="mute small">(${S.gp.ho.filter(x=>(x.ng||[]).includes(n)).length} hộ)</span></label>`).join("")||'<span class="mute">Chưa có tài khoản cán bộ — thêm ở Cài đặt & tài khoản.</span>'}</div>
+   <div class="small" style="margin-top:8px">Sẽ đổi người giao ở <b>${doi}</b>/${L.length} hộ.</div>
+   <div class="row" style="margin-top:10px;gap:8px"><span style="flex:1"></span><button class="btn" onclick="document.getElementById('ganBox').remove()">Huỷ</button><button class="btn p" ${doi?"":"disabled"} onclick="hdGanLuu()">Lưu giao ${doi} hộ</button></div>`,560)}
+function hdGanLuu(){const L=hdSelList();L.forEach(x=>{x.ng=GAN.mode==="thay"?[...GAN.ng]:[...new Set([...(x.ng||[]),...GAN.ng])]});save();const b=document.getElementById("ganBox");if(b)b.remove();toast("Đã giao người cho "+L.length+" hộ");render()}
+
+/* ---------- áp bảng giá cho nhiều hộ ---------- */
+let AG=null;
+function agMo(){if(!isQT())return toast("Chỉ Quản trị áp bảng giá cho nhiều hộ");AG={sel:{},ck:new Set(),xem:false};agVe()}
+function agKhop(l,b){const ma=String(l.src||"").split("|")[1]||"";let r=ma?b.dong.find(d=>d.ma===ma&&d.nhom===l.nhom):null;
+  if(!r){const k=vnz(l.ten||"").replace(/\s+/g," ").trim(),u=nbbDvt(l.dvt||"");r=b.dong.find(d=>d.nhom===l.nhom&&vnz(d.ten||"").replace(/\s+/g," ").trim()===k&&(!u||nbbDvt(d.dvt||"")===u))}return r||null}
+function agTinh(){const L=hdSelList(),ok=[],ck=[],kk=[];
+  L.forEach(x=>{let truoc=hoTien(x),moi=JSON.parse(JSON.stringify(x)),dong=0,khong=[];
+    NHOM.forEach(n=>{const id=AG.sel[n];if(!id)return;const b=BG(id);if(!b)return;moi.bgSel=Object.assign({},moi.bgSel||{},{[n]:id});
+      moi.kk.forEach(l=>{if(l.nhom!==n||!l.src&&!l.ten)return;const r=agKhop(l,b);if(!r){if(l.src)khong.push({ten:l.ten,dvt:l.dvt,ly:"không có trong bảng "+b.ten});return}
+        if(+l.gia!==+r.gia||String(l.src).split("|")[0]!==b.id){l.gia=r.gia;l.src=b.id+"|"+r.ma;dong++}})});
+    const sau=hoTien(moi),rec={x,moi,truoc,sau,chenh:sau-truoc,dong,khong};
+    if(x.buoc>=8)ck.push(rec);else ok.push(rec);khong.forEach(k=>kk.push(Object.assign({ho:x.ma},k)))});return {ok,ck,kk}}
+function agVe(){const L=hdSelList(),T=AG.xem?agTinh():null;
+  const nhom=NHOM.map(n=>{const ds=S.gp.bg.filter(b=>b.dong.some(r=>r.nhom===n));const dang={};L.forEach(x=>{const b=hoBgOf(Object.assign({bgSel:{}},x),n);const k=b?b.ten:"(chưa có)";dang[k]=(dang[k]||0)+1});
+    return `<tr><td><b>${n}</b></td><td><select onchange="AG.sel['${n}']=this.value;AG.xem=false;agVe()"><option value="">— Giữ nguyên —</option>${ds.map(b=>`<option value="${b.id}" ${AG.sel[n]===b.id?'selected':''}>${esc(b.ten)}${b.qd?" · "+esc(String(b.qd).split(" (")[0]):""}</option>`).join("")}</select></td><td class="small mute">${Object.entries(dang).map(([k,v])=>esc(k)+": "+v+" hộ").join(" · ")}</td></tr>`}).join("");
+  const co=Object.values(AG.sel).some(Boolean);
+  let xem="";if(T){const ap=T.ok.concat(T.ck.filter(r=>AG.ck.has(r.x.id))).filter(r=>r.dong),tT=ap.reduce((a,r)=>a+r.truoc,0),tS=ap.reduce((a,r)=>a+r.sau,0);
+    xem=`<div class="hdkpis" style="grid-template-columns:repeat(4,1fr);margin:10px 0">${[["Sẽ áp",ap.length+" hộ"],["Tổng trước → sau",f0(tT)+" → "+f0(tS)],["Không áp",T.ck.filter(r=>!AG.ck.has(r.x.id)).length+" hộ đã công khai"],["Không khớp",T.kk.length+" dòng (giữ giá cũ)"]].map(([l,v])=>`<div class="hdk"><div class="l">${l}</div><div class="v" style="font-size:14px">${v}</div></div>`).join("")}</div>
+    <div style="max-height:220px;overflow:auto"><table class="hdt"><thead><tr><th>Hộ</th><th>Chủ hộ</th><th>Bước</th><th class="num">Tổng trước</th><th class="num">Tổng sau</th><th class="num">Chênh</th><th class="num">Dòng đổi</th></tr></thead><tbody>${T.ok.map(r=>`<tr><td>${esc(r.x.ma)}</td><td>${esc(r.x.ten)}</td><td>${BUOC[r.x.buoc-1]}</td><td class="num">${f0(r.truoc)}</td><td class="num">${f0(r.sau)}</td><td class="num" style="color:${r.chenh<0?'#b03a2e':r.chenh>0?'#2e7d43':'inherit'}">${r.chenh>0?"+":""}${f0(r.chenh)}</td><td class="num">${r.dong}</td></tr>`).join("")||'<tr><td colspan="7" class="empty">Không có hộ nào đổi giá</td></tr>'}</tbody></table></div>
+    ${T.ck.length?`<div style="margin-top:8px"><b class="small">Hộ đã Công khai — ${T.ck.length} hộ, mặc định không áp.</b> <span class="small mute">Đã công bố cho dân — chỉ tick từng hộ khi thật sự cần. Nhật ký ghi «Đổi giá sau Công khai».</span><br>${T.ck.map(r=>`<label class="small" style="display:inline-flex;gap:4px;margin:3px 12px 3px 0"><input type="checkbox" ${AG.ck.has(r.x.id)?'checked':''} onchange="this.checked?AG.ck.add('${r.x.id}'):AG.ck.delete('${r.x.id}');agVe()">${esc(r.x.ma)} ${esc(r.x.ten)} · ${f0(r.truoc)} → ${f0(r.sau)}</label>`).join("")}</div>`:""}
+    ${T.kk.length?`<details style="margin-top:8px"><summary class="small">Dòng không khớp — ${T.kk.length} dòng, giữ giá cũ</summary><div class="small mute">${T.kk.slice(0,60).map(k=>`${esc(k.ho)}: ${esc(k.ten)} (${esc(k.dvt||"")}) — ${esc(k.ly)}`).join("<br>")}</div></details>`:""}`}
+  hdHop("agBox",`<div class="row"><h3 style="margin:0">₫ Áp bảng giá cho ${L.length} hộ đã chọn</h3><span style="flex:1"></span><button class="btn s" onclick="document.getElementById('agBox').remove()">✕</button></div>
+   <table class="hdt" style="margin-top:8px"><thead><tr><th style="width:110px">Nhóm</th><th>Bảng giá áp cho các hộ</th><th>Đang áp ở các hộ chọn</th></tr></thead><tbody>${nhom}</tbody></table>
+   <div class="small mute" style="margin-top:6px">Mỗi dòng khớp theo mã đơn giá, không có mã thì theo tên + ĐVT. Dòng không khớp giữ giá cũ. Giá các hộ chỉ đổi khi bấm «Áp».</div>${xem}
+   <div class="row" style="margin-top:10px;gap:8px"><span style="flex:1"></span><button class="btn" onclick="document.getElementById('agBox').remove()">Huỷ</button>${T?`<button class="btn p" onclick="agLuu()">Áp giá</button>`:`<button class="btn p" ${co?"":"disabled"} onclick="AG.xem=true;agVe()">Xem trước thay đổi</button>`}</div>`,880)}
+function agLuu(){const T=agTinh(),ap=T.ok.concat(T.ck.filter(r=>AG.ck.has(r.x.id))).filter(r=>r.dong||JSON.stringify(r.moi.bgSel)!==JSON.stringify(r.x.bgSel||{}));
+  ap.forEach(r=>{r.x.kk=r.moi.kk;r.x.bgSel=r.moi.bgSel;r.x.apBy=ME?ME.ten:"";r.x.apAt=new Date().toLocaleString("vi-VN",{hour:"2-digit",minute:"2-digit",day:"2-digit",month:"2-digit"});if(r.x.buoc>=8)r.x.gc=((r.x.gc||"")+"\nĐổi giá sau Công khai: "+f0(r.truoc)+" → "+f0(r.sau)+" ("+r.x.apAt+", "+r.x.apBy+")").trim()});
+  save();const b=document.getElementById("agBox");if(b)b.remove();toast("Đã áp bảng giá cho "+ap.length+" hộ");render()}
+
+/* ---------- MÀN XUẤT PHƯƠNG ÁN CHI TIẾT ---------- */
+let PA=null;
+const paKey=id=>"paSua:"+id;
+function paLayNhap(id){try{return localStorage.getItem(paKey(id))||""}catch(e){return ""}}
+function paGhiNhap(id,h){try{if(h)localStorage.setItem(paKey(id),h);else localStorage.removeItem(paKey(id))}catch(e){}}
+function paScope(sc){const L=sc==="chon"?hdSelList():sc==="tat"?hdLoc(hdBase()):[];return L.sort((a,b)=>String(a.ma).localeCompare(String(b.ma),"vi",{numeric:true}))}
+function paMo(sc,id){const cur=id||(window._ho&&_ho.id)||null;if(sc==="chon"&&!gpSel.size)sc="tat";
+  let ids=sc==="mot"?[cur||(hdLoc(hdBase())[0]||{}).id].filter(Boolean):paScope(sc).map(x=>x.id);if(!ids.length)return toast("Chưa có hộ để xuất phương án");
+  PA={sc,ids,i:Math.max(0,ids.indexOf(cur)),tab:"vb",zoom:100,hl:true,q:"",moiHo:false};if(document.getElementById("modal").classList.contains("on"))closeM();paVe()}
+function paDong(){const o=document.getElementById("paBox");if(o)o.remove();PA=null;render()}
+function paHo(){return S.gp.ho.find(h=>h.id===PA.ids[PA.i])}
+function paTao(x){let h=paHTML(x);const p=x.pa||{};if(p.so)h=h.replace("Số:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;/PACT-CC-BQL","Số: "+esc(p.so));
+  const n=tbNgay(p.ngay);if(n)h=h.replace(/Củ Chi, ngày &nbsp;&nbsp;&nbsp; tháng &nbsp;&nbsp;&nbsp; năm \d{4}/,`Củ Chi, ngày ${n.d} tháng ${n.m} năm ${n.y}`);return h}
+/* nội dung xuất: bản đã duyệt (nếu lưu) > bản sửa trong máy > bản tự động */
+function paNoiDung(x){const p=x.pa||{};if(paKhoa(x)&&p.html)return p.html;return paLayNhap(x.id)||paTao(x)}
+function paTruong(x){const d=DA(x.da)||{},p=x.pa||{},m2=n=>(Math.round((+n||0)*100)/100).toLocaleString("vi-VN");
+  return [["Dự án",[["Tên dự án",d.ten,"da"],["Phương án tổng thể số",d.paSo,"da"],["Ngày phương án tổng thể",d.paNgay&&dvn(d.paNgay),"da"],["Quyết định phê duyệt",d.qdPD,"da"],["Ngày quyết định",d.qdNgay&&dvn(d.qdNgay),"da"]]],
+    ["Hộ "+(x.ma||""),[["Mã hộ",x.ma],["Chủ hộ",x.ten],["CCCD",x.cccd,"","che"],["Địa chỉ thường trú",x.dc],["Điện thoại",x.sdt,"","che"],["Tờ bản đồ",x.to],["Số thửa",x.thua],["Diện tích thu hồi (m²)",+x.dt?m2(x.dt):""],["Loại đất thu hồi",x.loaiDat],["Giấy chứng nhận QSDĐ",x.gcn],["Thông báo thu hồi đất",x.tbTH],["Ngày biên bản kiểm đếm",x.ngayBB&&dvn(x.ngayBB)]]],
+    ["Điền khi duyệt",[["Số phương án",p.so,"duyet"],["Ngày ký",p.ngay&&dvn(p.ngay),"duyet"]]]]}
+function paViec(x){const v=hoLuat(x).map(e=>["loi",e]);const cg=(x.kk||[]).filter(l=>(+l.kl||0)>0&&!(+l.gia)).length;if(cg)v.push(["gia",cg+" dòng kiểm kê chưa có đơn giá"]);const c=nbbChan(x);if(c)v.push(["nbb",c]);return v}
+function paVe(){if(!PA)return;const x=paHo();if(!x)return paDong();const d=DA(x.da)||{},p=x.pa||{},tt=paTT(x),[tl,tc,tb]=PA_TT[tt];
+  let o=document.getElementById("paBox");if(!o){o=document.createElement("div");o.id="paBox";document.body.appendChild(o)}
+  o.style.left=($(".side")?.offsetWidth||0)+"px";
+  const sua=!!paLayNhap(x.id)&&!(paKhoa(x)&&p.html),khoa=paKhoa(x),edit=!khoa&&canHo(x)||isQT()&&!khoa;
+  const viec=paViec(x),TR=paTruong(x),thieu=TR.slice(0,2).flatMap(g=>g[1]).filter(f=>!String(f[1]??"").trim()).length,dien=TR.slice(0,2).flatMap(g=>g[1]).length-thieu;
+  const L=PA.ids.map(id=>S.gp.ho.find(h=>h.id===id)).filter(Boolean);const q=vnz(PA.q||"");
+  const nut=(()=>{if(tt==="trinh"&&isQT())return `<button class="btn s" onclick="paTraMo()">↩ Trả lại</button><button class="btn p s" onclick="paDuyetMo()">✓ Duyệt &amp; cấp số</button>`;
+    if(tt==="duyet")return isQT()?`<button class="btn s" onclick="paMoKhoa()">🔓 Mở khoá để sửa</button>`:"";
+    if(tt==="trinh")return `<span class="small mute">Đang chờ Quản trị / Trưởng ban duyệt</span>`;
+    return canHo(x)?`<button class="btn p s" onclick="paTrinh()">Chốt trình ›</button>`:""})();
+  const moTa={nhap:`Chưa trình. Sửa trên giấy${sua?" (đã sửa — chỉ lưu trong máy này)":""}, xuất trình rồi bấm Chốt trình — hộ khoá lại chờ người duyệt; số và ngày chỉ cấp khi người duyệt thuận, trả lại thì mở khoá để sửa.`,
+    trinh:`Đã trình bởi ${esc(p.trinhBy||"")} lúc ${esc(String(p.trinhAt||"").replace("T"," "))} · tổng ${f0(p.tien||hoTien(x))} đ. Hộ đang khoá, chờ người duyệt.`,
+    duyet:`Đã duyệt bởi ${esc(p.duyetBy||"")} lúc ${esc(String(p.duyetAt||"").replace("T"," "))} · Số ${esc(p.so||"")} ngày ${dvn(p.ngay)}. Hộ khoá — muốn sửa thì Quản trị mở khoá.`,
+    tra:`Bị trả lại bởi ${esc(p.traBy||"")} lúc ${esc(String(p.traAt||"").replace("T"," "))}${p.ghiTra?`: <b>«${esc(p.ghiTra)}»</b>`:""}. Sửa xong thì Chốt trình lại.`}[tt];
+  const vb=`<div class="patool"><button class="btn s" onclick="PA.zoom=Math.max(50,PA.zoom-10);paVe()">−</button><span class="small">${PA.zoom}%</span><button class="btn s" onclick="PA.zoom=Math.min(160,PA.zoom+10);paVe()">＋</button>
+     <span class="pill ${PA.hl?'on':''}" onclick="PA.hl=!PA.hl;paVe()">Tô nền chỗ điền</span>${sua?`<span class="pill" onclick="paBoSua()" title="Bỏ các chỗ đã sửa tay, lấy lại văn bản tự động từ dữ liệu hộ">↺ Bỏ bản sửa</span>`:""}
+     <span style="flex:1"></span><span class="small mute">${edit?"Bấm vào giấy để sửa trực tiếp":"Chỉ xem"+(khoa?" — hộ đang khoá":"")}</span>
+     <button class="btn s" onclick="paXuat(false)">⇩ Word hộ này</button>${PA.ids.length>1?`<button class="btn s" onclick="paXuat(true)">⇩ Word ${PA.ids.length} hộ</button><label class="small" style="display:inline-flex;gap:4px;align-items:center"><input type="checkbox" ${PA.moiHo?'checked':''} onchange="PA.moiHo=this.checked">Mỗi hộ một file</label>`:""}</div>
+     <div class="pawrap"><div class="papage" id="paPage" style="zoom:${PA.zoom/100}" ${edit?'contenteditable="true" spellcheck="false"':""} oninput="paSuaGo()">${paNoiDung(x)}</div></div>`;
+  const NH=NHOM.map(n=>[n,hoNhom(x,n)]);
+  const bang=`<div class="hdkpis" style="grid-template-columns:repeat(5,1fr);margin:0 0 10px">${NH.map(([n,v])=>`<div class="hdk"><div class="l">${n}</div><div class="v">${f0(v)}</div></div>`).join("")}<div class="hdk" style="border-left-color:#14284b"><div class="l">Tổng</div><div class="v">${f0(hoTien(x))}</div></div></div>
+    <div class="row small" style="margin-bottom:6px"><span class="mute">Lấy tự động từ áp giá của hộ — nhóm nào có dòng thì văn bản có bảng nhóm đó.</span><span style="flex:1"></span>${canHo(x)?`<a href="#" onclick="paSuaHo();return false">Sửa ở Chi tiết hộ ›</a>`:""}</div>
+    ${NHOM.map((n,k)=>{const D2=(x.kk||[]).filter(l=>l.nhom===n);if(!D2.length)return "";return `<div class="card" style="padding:8px 10px;margin-bottom:10px;border-top:3px solid ${NHOM_MAU[n]}"><b>${k+1}. ${NHOM_TEN[n]}</b> <span class="small mute">${D2.length} dòng</span>
+      <table class="hdt" style="margin-top:6px"><thead><tr><th style="width:34px">STT</th><th>Loại</th><th class="num">${n==="Đất"?"Diện tích (m²)":"Số lượng"}</th><th>ĐVT</th><th class="num">Đơn giá</th>${n==="Công trình"?'<th class="num">Chỉ số giá XD (%)</th>':""}<th class="num">Tỷ lệ (%)</th><th class="num">Thành tiền</th><th>Cơ sở pháp lý</th></tr></thead><tbody>
+      ${D2.map((l,i)=>{const no=(+l.kl||0)>0&&!(+l.gia);return `<tr style="${no?'background:#fdeeea':''}"><td>${i+1}</td><td>${esc(l.ten||"")}${no?'<div class="small" style="color:#c0392b">⚠ chưa có đơn giá</div>':""}${l.src?`<div class="small mute">${esc(String(l.src).split("|")[1]||"")}</div>`:""}</td><td class="num">${(+l.kl||0).toLocaleString("vi-VN")}</td><td>${esc(l.dvt||(n==="Đất"?"m²":""))}</td><td class="num">${f0(l.gia)}</td>${n==="Công trình"?`<td class="num">${l.hs??100}</td>`:""}<td class="num">${l.tl??100}</td><td class="num"><b>${f0(ltt(l))}</b></td><td class="small mute">${esc(l.csl||"—")}</td></tr>`}).join("")}
+      <tr><td colspan="${n==="Công trình"?7:6}" style="text-align:right"><b>TỔNG ${n.toUpperCase()}</b></td><td class="num"><b>${f0(hoNhom(x,n))}</b></td><td></td></tr></tbody></table></div>`}).join("")||'<div class="card empty">Hộ chưa có dòng kiểm kê nào.</div>'}`;
+  o.innerHTML=`<div class="pahd"><b style="font-size:15px">Xuất phương án bồi thường</b><span class="ph">${esc(d.ma||"GPMB")}</span><span class="small">${esc(d.ten||"")}</span>
+     <span class="papill" style="color:${tc};background:${tb}">${tl}${tt==="nhap"&&sua?" — đã sửa, chỉ trong máy này":tt==="nhap"?" — chưa lấy số":""}${tt==="duyet"&&p.so?" · số "+esc(p.so):""}</span><span style="flex:1"></span>
+     <button class="btn s" onclick="paDong()">← Danh sách hộ</button>${nut}</div>
+   <div class="pasub"><div style="flex:1"><span class="small" style="background:#f1f2f4;border-radius:4px;padding:1px 6px">${tl}</span> <span class="small mute">Người duyệt: ${esc(p.duyetBy||"Quản trị / Trưởng ban")}</span><div class="small" style="margin-top:3px">${moTa}</div></div>
+     <div style="width:38%"><div class="small mute">Lời nhắn cho người duyệt (không bắt buộc)</div><textarea id="paLN" rows="2" class="fl" style="width:100%" ${tt==="nhap"||tt==="tra"?"":"disabled"} placeholder="Đã sửa gì…" onchange="PA.ln=this.value">${esc(PA.ln??p.loiNhan??"")}</textarea></div></div>
+   <div class="pabody"><div class="paL">
+     <div class="small mute" style="font-weight:700;margin-bottom:4px">PHẠM VI</div>
+     <div class="seg" style="display:flex">${[["mot","Một hộ"],["chon","Đã chọn · "+gpSel.size],["tat","Tất cả · "+hdLoc(hdBase()).length]].map(([k,l])=>`<b class="${PA.sc===k?'on':''}" style="flex:1;text-align:center" onclick="${k==='chon'&&!gpSel.size?"toast('Chưa chọn hộ nào ở danh sách')":`paMo('${k}','${x.id}')`}">${l}</b>`).join("")}</div>
+     <div class="small mute" style="margin:6px 0">${PA.sc==="mot"?"Xuất riêng hộ đang xem.":PA.sc==="chon"?"Xuất các hộ đã chọn ở danh sách.":"Xuất mọi hộ đang lọc ở danh sách."}</div>
+     <div class="pacur"><button class="btn s" ${PA.i?"":"disabled"} onclick="paDi(-1)">‹</button><div style="flex:1;text-align:center"><div class="small mute">ĐANG XEM · HỘ ${PA.i+1}/${PA.ids.length}</div><b class="small">${esc(x.ma)} · ${esc(x.ten||"")}</b></div><button class="btn s" ${PA.i<PA.ids.length-1?"":"disabled"} onclick="paDi(1)">›</button></div>
+     ${PA.ids.length>1?`<input class="fl" placeholder="Tìm mã hộ, chủ hộ…" value="${esc(PA.q)}" oninput="PA.q=this.value;paVe();const e=document.querySelector('#paBox .paL input.fl');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}" style="width:100%;margin:6px 0">
+     <div class="palist">${L.map((h,i)=>[h,i]).filter(([h])=>!q||vnz(h.ma+" "+h.ten).includes(q)).map(([h,i])=>{const e=paViec(h).length,t=paTT(h);return `<div class="${i===PA.i?'on':''}" onclick="PA.i=${i};paVe()"><span class="mono small">${esc(h.ma)}</span><span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(h.ten||"")}</span>${t!=="nhap"?`<span class="tg" style="color:${PA_TT[t][1]};background:${PA_TT[t][2]}">${PA_TT[t][0].toLowerCase()}</span>`:e?'<span class="tg" style="color:#9a5512;background:#fde9d6">thiếu</span>':'<span class="tg" style="color:#2e7d43;background:#e3f3e7">đủ</span>'}</div>`}).join("")}</div>
+     <div class="small" style="margin-top:6px;background:#fde9d6;border-radius:6px;padding:5px 8px;color:#9a5512">${L.filter(h=>hoLuat(h).length).length} hộ chưa qua 7 luật · ${L.filter(h=>paTT(h)==="duyet").length} hộ đã duyệt</div>`:""}
+   </div>
+   <div class="paC"><div class="patabs"><b class="${PA.tab==='vb'?'on':''}" onclick="PA.tab='vb';paVe()">Văn bản</b><b class="${PA.tab==='bang'?'on':''}" onclick="PA.tab='bang';paVe()">Bảng bồi thường, hỗ trợ <span class="small mute">${(x.kk||[]).length} dòng · ${f0(hoTien(x))}</span></b></div>
+     <div class="paCin">${PA.tab==="vb"?vb:bang}</div></div>
+   <div class="paR"><b>Trường &amp; giá trị · hộ ${esc(x.ma)}</b>
+     <div style="margin:6px 0"><span class="tg" style="color:#b03a2e;background:#fde4e2">⚠ Thiếu ${thieu}</span> <span class="tg" style="color:#9a5512;background:#fde9d6">⏳ Điền khi duyệt 2</span> <span class="tg" style="color:#2e7d43;background:#e3f3e7">✓ Đã điền ${dien}</span></div>
+     <div class="paviec"><b style="font-size:20px">${viec.length}</b> <span class="small">việc còn phải xử lý trước khi ký</span>${viec.length?`<ul>${viec.map(([k,t])=>`<li>${esc(t)}</li>`).join("")}</ul>`:'<div class="small" style="color:#2e7d43">✓ Không còn việc nào — trình được.</div>'}</div>
+     ${TR.map(([g,F])=>`<div class="small mute" style="font-weight:700;margin:10px 0 4px">${esc(g)}</div>${F.map(([l,v,k,che])=>{const has=String(v??"").trim();const show=has?(che?"•••••"+esc(String(v).slice(-3)):esc(String(v))):"";
+       return `<div class="pafl ${has?'':'miss'}" ${has&&!che?`onclick="paTim(${JSON.stringify(String(v)).replace(/"/g,"&quot;")})" title="Bấm để tìm trên giấy"`:""}><span class="k">${esc(l)}</span><span class="v">${has?show:k==="duyet"?'<i class="mute">điền khi duyệt</i>':'<b style="color:#c0392b">⚠ thiếu</b>'}</span>${!has&&k!=="duyet"?`<a href="#" class="small" onclick="event.stopPropagation();${k==='da'?"paSuaDA()":"paSuaHo()"};return false">Sửa</a>`:has?'<span class="ok">✓</span>':""}</div>`}).join("")}`).join("")}
+     <div class="small mute" style="margin-top:10px">Bấm một trường đã điền để tìm chỗ đó trên giấy. Trường thiếu: bấm «Sửa» để mở nơi nhập. Sửa tay trên giấy chỉ áp cho bản này, không đổi dữ liệu hộ.</div></div></div>`;
+  if(PA.hl)paTo();}
+function paTo(){const pg=document.getElementById("paPage");if(!pg)return;const w=document.createTreeWalker(pg,NodeFilter.SHOW_TEXT),ns=[];while(w.nextNode())if(/…{2,}|\.{4,}/.test(w.currentNode.nodeValue))ns.push(w.currentNode);
+  ns.forEach(t=>{const f=document.createDocumentFragment();t.nodeValue.split(/(…{2,}|\.{4,})/).forEach((s,i)=>{if(!s)return;if(i%2){const m=document.createElement("span");m.className="padot";m.dataset.hl="1";m.textContent=s;f.appendChild(m)}else f.appendChild(document.createTextNode(s))});t.parentNode.replaceChild(f,t)})}
+function paSach(){const pg=document.getElementById("paPage");if(!pg)return "";const c=pg.cloneNode(true);c.querySelectorAll("[data-hl]").forEach(m=>m.replaceWith(document.createTextNode(m.textContent)));c.querySelectorAll(".pafl-hit").forEach(m=>m.classList.remove("pafl-hit"));return c.innerHTML}
+function paSuaGo(){clearTimeout(window._pas);window._pas=setTimeout(()=>{const x=paHo();if(!x)return;paGhiNhap(x.id,paSach());const s=document.querySelector("#paBox .pahd .papill");if(s&&paTT(x)==="nhap")s.textContent="Bản nháp — đã sửa, chỉ trong máy này"},500)}
+function paBoSua(){const x=paHo();if(!x)return;if(!confirm("Bỏ mọi chỗ đã sửa tay trên giấy của hộ "+x.ma+"?"))return;paGhiNhap(x.id,"");paVe();toast("Đã lấy lại văn bản tự động")}
+function paDi(k){PA.i=Math.min(PA.ids.length-1,Math.max(0,PA.i+k));paVe()}
+function paTim(v){const pg=document.getElementById("paPage");if(!pg){PA.tab="vb";paVe();return setTimeout(()=>paTim(v),50)}const w=document.createTreeWalker(pg,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){const i=n.nodeValue.indexOf(v);if(i>=0){const r=document.createRange();r.setStart(n,i);r.setEnd(n,i+v.length);const s=getSelection();s.removeAllRanges();s.addRange(r);(n.parentElement).scrollIntoView({block:"center",behavior:"smooth"});return}}toast("Không thấy «"+v+"» trên giấy (có thể đã sửa tay)")}
+function paSuaHo(){const id=PA.ids[PA.i];paDong();openHo(id)}
+function paSuaDA(){const x=paHo();paDong();gpDa=x.da;go("gpmb");toast("Sửa căn cứ phương án ở khung «Căn cứ lập phương án chi tiết» của dự án",5000)}
+function paXuat(ca){const L=ca?PA.ids.map(id=>S.gp.ho.find(h=>h.id===id)).filter(Boolean):[paHo()];const ok=L.filter(x=>String(x.ten||"").trim()&&!nbbChan(x));const bo=L.length-ok.length;
+  const loi=ok.filter(x=>hoLuat(x).length).length;if(!ok.length)return toast("Không có hộ xuất được (thiếu tên chủ hộ hoặc còn biên bản AI chưa xác nhận)");
+  const ten=x=>("Phuong an chi tiet "+String(x.ma||"")+" "+String(x.ten)).replace(/[^\p{L}\d ]/gu,"").replace(/\s+/g," ").trim();
+  if(!ca||!PA.moiHo){const d=DA(ok[0].da);dl((ca?"Phuong an chi tiet "+(d?.ten||"")+" "+ok.length+" ho":ten(ok[0])).replace(/[^\p{L}\d ]/gu,"").replace(/\s+/g," ").trim().slice(0,90)+".doc",paDoc(ok.map(paNoiDung).join('<br clear="all" style="page-break-before:always">')),"application/msword")}
+  else ok.forEach((x,i)=>setTimeout(()=>dl(ten(x)+".doc",paDoc(paNoiDung(x)),"application/msword"),i*400));
+  toast(`Đã xuất ${ok.length} phương án${bo?` · bỏ qua ${bo} hộ`:""}${loi?` · lưu ý ${loi} hộ còn lỗi hồ sơ`:""}`,5000)}
+function paGhi(x,patch){Object.assign(x,{pa:Object.assign({},x.pa||{},patch)});save()}
+function paTrinh(){const x=paHo();if(!canHo(x))return toast("Hộ không giao cho bạn");const v=paViec(x).filter(([k])=>k!=="gia");if(v.length)return toast("Chưa trình được — còn "+v.length+" việc: "+v[0][1],6000);
+  const ln=(document.getElementById("paLN")||{}).value||"";const sua=paLayNhap(x.id);const room=45000-JSON.stringify(x).length;const html=sua&&sua.length<room?sua:"";
+  if(sua&&!html)toast("Bản sửa quá dài để lưu lên máy chủ — người duyệt sẽ xem bản tự động",6000);
+  paGhi(x,{tt:"trinh",trinhBy:ME?ME.ten:"",trinhAt:paGio(),loiNhan:ln,tien:Math.round(hoTien(x)),html,ghiTra:""});PA.ln=undefined;paVe();toast("Đã chốt trình phương án hộ "+x.ma)}
+function paSoMoi(){const y=new Date().getFullYear();const n=S.gp.ho.filter(h=>h.pa&&h.pa.so&&String(h.pa.ngay||"").startsWith(String(y))).map(h=>parseInt(h.pa.so)||0);return (Math.max(0,...n)+1)+"/PACT-CC-BQL"}
+function paDuyetMo(){if(!isQT())return;const x=paHo();hdHop("duyetBox",`<h3 style="margin-top:0">✓ Duyệt phương án hộ ${esc(x.ma)} · ${esc(x.ten||"")}</h3>${x.pa&&x.pa.loiNhan?`<div class="small" style="background:#f6f7fa;padding:6px 8px;border-radius:6px;margin-bottom:8px">Lời nhắn: «${esc(x.pa.loiNhan)}»</div>`:""}
+  <div class="form"><div><label>Số phương án</label><input id="dySo" class="fl" value="${esc(paSoMoi())}"></div><div><label>Ngày ký</label><input id="dyNg" type="date" class="fl" value="${todayIso}"></div></div>
+  <div class="small mute" style="margin-top:6px">Tổng tiền lúc trình: ${f0(x.pa&&x.pa.tien||hoTien(x))} đ · hiện tại: ${f0(hoTien(x))} đ</div>
+  <div class="row" style="margin-top:10px;gap:8px"><span style="flex:1"></span><button class="btn" onclick="document.getElementById('duyetBox').remove()">Huỷ</button><button class="btn p" onclick="paDuyet()">Duyệt &amp; cấp số</button></div>`,460)}
+function paDuyet(){const x=paHo(),so=document.getElementById("dySo").value.trim(),ng=document.getElementById("dyNg").value;if(!so||!ng)return toast("Nhập số và ngày");
+  if(S.gp.ho.some(h=>h.id!==x.id&&h.pa&&h.pa.so===so))return toast("Số "+so+" đã cấp cho hộ khác");
+  paGhi(x,{tt:"duyet",so,ngay:ng,duyetBy:ME?ME.ten:"",duyetAt:paGio()});
+  const h2=paTao(x);if(x.pa.html)x.pa.html=x.pa.html.replace("Số:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;/PACT-CC-BQL","Số: "+esc(so));save();
+  document.getElementById("duyetBox").remove();paVe();toast("Đã duyệt, cấp số "+so)}
+function paTraMo(){if(!isQT())return;const x=paHo();hdHop("traBox",`<h3 style="margin-top:0">↩ Trả lại phương án hộ ${esc(x.ma)}</h3><label class="small">Lý do / chỗ cần sửa</label><textarea id="trLy" rows="3" class="fl" style="width:100%"></textarea>
+  <div class="row" style="margin-top:10px;gap:8px"><span style="flex:1"></span><button class="btn" onclick="document.getElementById('traBox').remove()">Huỷ</button><button class="btn p" onclick="paTra()">Trả lại</button></div>`,460)}
+function paTra(){const x=paHo(),ly=document.getElementById("trLy").value.trim();if(!ly)return toast("Ghi lý do trả lại");paGhi(x,{tt:"tra",ghiTra:ly,traBy:ME?ME.ten:"",traAt:paGio()});document.getElementById("traBox").remove();paVe();toast("Đã trả lại phương án hộ "+x.ma)}
+function paMoKhoa(){const x=paHo();if(!confirm("Mở khoá phương án hộ "+x.ma+"? Số "+(x.pa.so||"")+" sẽ được giữ trong ghi chú, hộ về bản nháp."))return;
+  x.gc=((x.gc||"")+`\nMở khoá PA đã duyệt số ${x.pa.so||""} (${new Date().toLocaleString("vi-VN")}, ${ME?ME.ten:""})`).trim();paGhi(x,{tt:"nhap",soCu:x.pa.so,so:"",ngay:""});paVe()}
+/* nút Xuất phương án trong trang hộ → mở màn chi tiết */
+soanPA=function(x){if(!x||!String(x.ten||"").trim())return toast("Nhập tên chủ hộ trước");if(x.id&&JSON.stringify(x)!==JSON.stringify(S.gp.ho.find(h=>h.id===x.id))&&canHo(x))saveHo(true);if(!x.id)return toast("Lưu hộ trước");paMo("mot",x.id)};
+xuatPA=function(){paMo(gpSel.size?"chon":"tat")};
+{const st=document.createElement("style");st.textContent=`
+.hdx{font-size:13px}.hdbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}.hdbar select{padding:5px 8px;font-size:13px}
+.seg{display:inline-flex;border:1px solid var(--line,#dfe3ea);border-radius:7px;overflow:hidden;background:#fff}.seg b{font-weight:500;padding:5px 12px;cursor:pointer;font-size:13px;border-right:1px solid var(--line,#dfe3ea)}.seg b:last-child{border-right:0}.seg b.on{background:#eaf0fa;color:#14284b;font-weight:700}
+.hdkpis{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:10px}.hdk{background:#fff;border:1px solid var(--line,#e3e6ec);border-left:4px solid #1f3d6e;border-radius:8px;padding:8px 12px}.hdk .l{font-size:10.5px;text-transform:uppercase;letter-spacing:.04em;color:#6b7280}.hdk .v{font-size:16px;font-weight:700;margin:3px 0 1px;color:#14284b}.hdk .s{font-size:11px;color:#6b7280;text-transform:uppercase}
+.hdcard{padding:10px 12px}.hdchips{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:8px}.hdchips .pill{font-size:12px;padding:3px 10px}.hdq{min-width:240px;padding:5px 10px;font-size:12.5px}
+.hdsel{display:flex;gap:8px;align-items:center;background:#eaf0fa;border:1px solid #c9d6ec;border-radius:8px;padding:6px 10px;margin-bottom:8px}
+table.hdt{width:100%;border-collapse:collapse;font-size:12.5px}table.hdt th{background:#f3f5f9;color:#4b5563;font-size:10.5px;text-transform:uppercase;letter-spacing:.03em;text-align:left;padding:7px 8px;border-bottom:1px solid #e3e6ec;font-weight:700;position:sticky;top:0;z-index:1}table.hdt th.num{text-align:right}table.hdt th.srt{cursor:pointer}
+table.hdt td{padding:6px 8px;border-bottom:1px solid #eef0f4;vertical-align:middle}table.hdt tr.cl{cursor:pointer}table.hdt tr.cl:hover td{background:#f7f9fc}table.hdt tr.sel td{background:#eef4ff}table.hdt tfoot td{background:#f8f9fb;border-top:1px solid #dfe3ea}
+table.hdt .nm{font-weight:600;color:#14284b}table.hdt .sub{font-size:11px;color:#6b7280;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:420px}table.hdt .num{text-align:right;font-variant-numeric:tabular-nums}table.hdt .bar{height:4px;margin:3px 0 1px}
+table.hdt .stp{font-size:11px}table.hdt .ph{white-space:nowrap}.paL .seg b{font-size:12px;padding:5px 4px;white-space:nowrap}table.hdt .wtag{font-size:10.5px}table.hdt .epill{max-width:200px}
+.papill{display:inline-block;border-radius:10px;padding:1px 8px;font-size:11px;font-weight:600;margin-top:3px}
+.hdhop{position:fixed;inset:0;z-index:160;background:rgba(20,40,75,.35);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:40px 10px}.hdhop .card{background:#fff;border:2px solid var(--gold)}
+#paBox{position:fixed;top:0;right:0;bottom:0;z-index:40;background:#f3f5f9;display:flex;flex-direction:column;font-size:13px}
+.pahd{display:flex;gap:10px;align-items:center;background:#fff;border-bottom:1px solid #e3e6ec;padding:8px 14px}.pasub{display:flex;gap:16px;background:#fff;border-bottom:1px solid #e3e6ec;padding:6px 14px 8px}
+.pabody{flex:1;display:flex;min-height:0}.paL{width:240px;background:#fff;border-right:1px solid #e3e6ec;padding:10px;overflow:auto}.paC{flex:1;display:flex;flex-direction:column;min-width:0}.paR{width:300px;background:#fff;border-left:1px solid #e3e6ec;padding:10px;overflow:auto}
+.pacur{display:flex;gap:6px;align-items:center;border:1.5px solid #1f3d6e;border-radius:8px;padding:6px;background:#eef3fb}
+.palist{max-height:calc(100vh - 360px);overflow:auto;border:1px solid #eef0f4;border-radius:6px}.palist div{display:flex;gap:6px;align-items:center;padding:5px 6px;border-bottom:1px solid #f1f2f4;cursor:pointer;font-size:12px}.palist div.on{background:#eef4ff;font-weight:600}
+.tg{display:inline-block;border-radius:8px;padding:0 6px;font-size:10.5px;font-weight:600}
+.patabs{display:flex;gap:4px;padding:6px 12px 0;background:#f3f5f9}.patabs b{font-weight:500;padding:6px 12px;border-radius:7px 7px 0 0;cursor:pointer;background:#e7eaf0}.patabs b.on{background:#fff;font-weight:700}
+.paCin{flex:1;overflow:auto;background:#fff;margin:0 12px 12px;border-radius:0 8px 8px 8px;padding:10px}
+.patool{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding-bottom:8px;border-bottom:1px solid #eef0f4;margin-bottom:10px}
+.pawrap{background:#e9ecf1;padding:18px;border-radius:6px;overflow:auto}.papage{background:#fff;width:21cm;min-height:29.7cm;margin:0 auto;padding:2cm 1.5cm 2cm 3cm;box-shadow:0 2px 10px rgba(0,0,0,.15);font-family:'Times New Roman',serif;font-size:13pt;color:#000;box-sizing:border-box;outline:none;line-height:1.3}
+.papage p{margin:3pt 0}.papage table{font-family:'Times New Roman',serif}.papage[contenteditable]:focus{box-shadow:0 0 0 2px #b8893b,0 2px 10px rgba(0,0,0,.15)}
+.padot{background:#fde9d6;color:#9a5512;border-radius:2px}
+.paviec{background:#fff7ed;border:1px solid #fde1c4;border-radius:8px;padding:8px 10px;margin:6px 0}.paviec ul{margin:4px 0 0 16px;padding:0;font-size:12px;color:#9a5512}
+.pafl{display:flex;gap:6px;align-items:center;border:1px solid #eef0f4;border-radius:6px;padding:5px 8px;margin-bottom:4px;font-size:12px;cursor:pointer}.pafl:hover{background:#f7f9fc}.pafl .k{color:#6b7280;width:118px;flex:none}.pafl .v{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pafl .ok{color:#2e7d43}.pafl.miss{border-color:#f6c9c3;background:#fff8f7;cursor:default}
+@media(max-width:1200px){.hdkpis{grid-template-columns:repeat(3,1fr)}.paR{width:240px}.paL{width:200px}}
+`;document.head.appendChild(st)}
+
 </script>
 </body>
 </html>
