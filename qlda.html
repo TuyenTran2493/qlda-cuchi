@@ -2105,7 +2105,7 @@ function paScope(sc){const L=sc==="chon"?hdSelList():sc==="tat"?hdLoc(hdBase()):
 function paMo(sc,id){const cur=id||(window._ho&&_ho.id)||null;if(sc==="chon"&&!gpSel.size)sc="tat";
   let ids=sc==="mot"?[cur||(hdLoc(hdBase())[0]||{}).id].filter(Boolean):paScope(sc).map(x=>x.id);if(!ids.length)return toast("Chưa có hộ để xuất phương án");
   PA={sc,ids,i:Math.max(0,ids.indexOf(cur)),tab:"vb",zoom:100,hl:true,q:"",moiHo:false};if(document.getElementById("modal").classList.contains("on"))closeM();paVe()}
-function paDong(){const o=document.getElementById("paBox");if(o)o.remove();PA=null;render()}
+function paDong(){const o=document.getElementById("paBox");if(o)o.remove();PA=null;document.documentElement.style.overflow="";document.body.style.overflow="";render()}
 function paHo(){return S.gp.ho.find(h=>h.id===PA.ids[PA.i])}
 function paTao(x){let h=paHTML(x);const p=x.pa||{};if(p.so)h=h.replace("Số:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;/PACT-CC-BQL","Số: "+esc(p.so));
   const n=tbNgay(p.ngay);if(n)h=h.replace(/Củ Chi, ngày &nbsp;&nbsp;&nbsp; tháng &nbsp;&nbsp;&nbsp; năm \d{4}/,`Củ Chi, ngày ${n.d} tháng ${n.m} năm ${n.y}`);return h}
@@ -2118,7 +2118,7 @@ function paTruong(x){const d=DA(x.da)||{},p=x.pa||{},m2=n=>(Math.round((+n||0)*1
 function paViec(x){const v=hoLuat(x).map(e=>["loi",e]);const cg=(x.kk||[]).filter(l=>(+l.kl||0)>0&&!(+l.gia)).length;if(cg)v.push(["gia",cg+" dòng kiểm kê chưa có đơn giá"]);const c=nbbChan(x);if(c)v.push(["nbb",c]);return v}
 function paVe(){if(!PA)return;const x=paHo();if(!x)return paDong();const d=DA(x.da)||{},p=x.pa||{},tt=paTT(x),[tl,tc,tb]=PA_TT[tt];
   let o=document.getElementById("paBox");if(!o){o=document.createElement("div");o.id="paBox";document.body.appendChild(o)}
-  o.style.left=($(".side")?.offsetWidth||0)+"px";
+  o.style.left=($(".side")?.offsetWidth||0)+"px";document.documentElement.style.overflow="hidden";document.body.style.overflow="hidden";
   const sua=!!paLayNhap(x.id)&&!(paKhoa(x)&&p.html),khoa=paKhoa(x),edit=!khoa&&canHo(x)||isQT()&&!khoa;
   const viec=paViec(x),TR=paTruong(x),thieu=TR.slice(0,2).flatMap(g=>g[1]).filter(f=>!String(f[1]??"").trim()).length,dien=TR.slice(0,2).flatMap(g=>g[1]).length-thieu;
   const L=PA.ids.map(id=>S.gp.ho.find(h=>h.id===id)).filter(Boolean);const q=vnz(PA.q||"");
@@ -2215,16 +2215,16 @@ table.hdt .nm{font-weight:600;color:#14284b}table.hdt .sub{font-size:11px;color:
 table.hdt .stp{font-size:11px}table.hdt .ph{white-space:nowrap}.paL .seg b{font-size:12px;padding:5px 4px;white-space:nowrap}table.hdt .wtag{font-size:10.5px}table.hdt .epill{max-width:200px}
 .papill{display:inline-block;border-radius:10px;padding:1px 8px;font-size:11px;font-weight:600;margin-top:3px}
 .hdhop{position:fixed;inset:0;z-index:160;background:rgba(20,40,75,.35);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:40px 10px}.hdhop .card{background:#fff;border:2px solid var(--gold)}
-#paBox{position:fixed;top:0;right:0;bottom:0;z-index:40;background:#f3f5f9;display:flex;flex-direction:column;font-size:13px}
+#paBox{position:fixed;top:0;right:0;bottom:0;z-index:40;overflow:hidden;background:#f3f5f9;display:flex;flex-direction:column;font-size:13px}
 .pahd{display:flex;gap:10px;align-items:center;background:#fff;border-bottom:1px solid #e3e6ec;padding:8px 14px}.pasub{display:flex;gap:16px;background:#fff;border-bottom:1px solid #e3e6ec;padding:6px 14px 8px}
 .pabody{flex:1;display:flex;min-height:0}.paL{width:240px;background:#fff;border-right:1px solid #e3e6ec;padding:10px;overflow:auto}.paC{flex:1;display:flex;flex-direction:column;min-width:0}.paR{width:300px;background:#fff;border-left:1px solid #e3e6ec;padding:10px;overflow:auto}
 .pacur{display:flex;gap:6px;align-items:center;border:1.5px solid #1f3d6e;border-radius:8px;padding:6px;background:#eef3fb}
 .palist{max-height:calc(100vh - 360px);overflow:auto;border:1px solid #eef0f4;border-radius:6px}.palist div{display:flex;gap:6px;align-items:center;padding:5px 6px;border-bottom:1px solid #f1f2f4;cursor:pointer;font-size:12px}.palist div.on{background:#eef4ff;font-weight:600}
 .tg{display:inline-block;border-radius:8px;padding:0 6px;font-size:10.5px;font-weight:600}
 .patabs{display:flex;gap:4px;padding:6px 12px 0;background:#f3f5f9}.patabs b{font-weight:500;padding:6px 12px;border-radius:7px 7px 0 0;cursor:pointer;background:#e7eaf0}.patabs b.on{background:#fff;font-weight:700}
-.paCin{flex:1;overflow:auto;background:#fff;margin:0 12px 12px;border-radius:0 8px 8px 8px;padding:10px}
+.paCin{flex:1;min-height:0;overflow-y:auto;background:#fff;margin:0 12px 12px;border-radius:0 8px 8px 8px;padding:10px}
 .patool{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding-bottom:8px;border-bottom:1px solid #eef0f4;margin-bottom:10px}
-.pawrap{background:#e9ecf1;padding:18px;border-radius:6px;overflow:auto}.papage{background:#fff;width:21cm;min-height:29.7cm;margin:0 auto;padding:2cm 1.5cm 2cm 3cm;box-shadow:0 2px 10px rgba(0,0,0,.15);font-family:'Times New Roman',serif;font-size:13pt;color:#000;box-sizing:border-box;outline:none;line-height:1.3}
+.pawrap{background:#e9ecf1;padding:18px;border-radius:6px;overflow-x:auto;overflow-y:visible}.papage{background:#fff;width:21cm;min-height:29.7cm;margin:0 auto;padding:2cm 1.5cm 2cm 3cm;box-shadow:0 2px 10px rgba(0,0,0,.15);font-family:'Times New Roman',serif;font-size:13pt;color:#000;box-sizing:border-box;outline:none;line-height:1.3}
 .papage p{margin:3pt 0}.papage table{font-family:'Times New Roman',serif}.papage[contenteditable]:focus{box-shadow:0 0 0 2px #b8893b,0 2px 10px rgba(0,0,0,.15)}
 .padot{background:#fde9d6;color:#9a5512;border-radius:2px}.papage td,.papage th{border-bottom:none;padding:0 2px;background:none;font-size:inherit}.papage tr:hover td{background:none}
 .paviec{background:#fff7ed;border:1px solid #fde1c4;border-radius:8px;padding:8px 10px;margin:6px 0}.paviec ul{margin:4px 0 0 16px;padding:0;font-size:12px;color:#9a5512}
