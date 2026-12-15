@@ -1201,7 +1201,18 @@ function doNapBB(){const num=s=>{s=String(s||"").trim();if(!s)return 0;if(/,\d{1
 function pasteHo(){if(isXem())return toast("Tài khoản chỉ có quyền xem");$("#mbox").innerHTML=`<div class="mhd"><div class="row" style="justify-content:space-between"><h2>Nhập danh sách hộ từ Excel</h2><button class="btn s" onclick="closeM()">✕ Đóng</button></div></div><div class="mbd">
   <div class="small mute" style="margin-bottom:6px">Trong Excel chọn các cột theo đúng thứ tự: <b>Chủ hộ | Địa chỉ | Tờ bản đồ | Số thửa | Diện tích thu hồi (m²) | Bước (1–11) | Người được giao | CCCD | Điện thoại</b>, bấm Ctrl+C rồi dán vào ô dưới. Không cần dòng tiêu đề; cột nào không có để trống. Mã hộ tự đánh tiếp theo.</div>
   <div class="row" style="margin-bottom:8px"><span class="small">Đưa vào dự án:</span><select id="ps_da">${S.gp.duan.map(d=>`<option value="${d.id}" ${gpF.da===d.id?'selected':''}>${esc(d.ten)}</option>`).join("")}</select></div>
+  <div class="row" style="margin-bottom:8px;flex-wrap:wrap"><label class="btn s" style="cursor:pointer">📎 Chọn file Excel/CSV<input type="file" accept=".xlsx,.xlsm,.xls,.csv,.tsv,.txt" style="display:none" onchange="hoFile(this)"></label><span class="small mute">hoặc dán trực tiếp vào ô dưới. File được đọc ở trang tính đầu tiên, các cột theo đúng thứ tự trên; đọc xong bấm «Nhập danh sách».</span></div>
   <textarea id="ps_txt" style="min-height:240px;width:100%" placeholder="Nguyễn Văn A	Ấp 11, xã Củ Chi	16	662	87	3	Tuyền"></textarea><button class="btn p" onclick="doPaste()">Nhập danh sách</button></div>`;$("#modal").classList.add("on")}
+/* chọn file Excel/CSV cho "Nhập từ Excel" của Hộ dân: đọc trang đầu, đổi thành văn bản phân cách Tab rồi đưa vào ô dán */
+async function hoFile(inp){const f=inp.files[0];inp.value="";if(!f)return;
+  try{await nbbXlsx();const txtFile=/\.(csv|tsv|txt)$/i.test(f.name);
+    const wb=txtFile?XLSX.read(await f.text(),{type:"string"}):XLSX.read(await f.arrayBuffer(),{type:"array"});
+    const ws=wb.Sheets[wb.SheetNames[0]];
+    const txt=XLSX.utils.sheet_to_json(ws,{header:1,raw:false,defval:"",blankrows:false}).map(r=>r.map(c=>String(c).replace(/[\t\r\n]+/g," ").trim()).join("\t")).join("\n");
+    if(!txt.trim())return toast("File không có dữ liệu",5000);
+    $("#ps_txt").value=txt;const n=txt.split("\n").filter(l=>l.trim()&&!/chủ hộ|họ tên/i.test(l.split("\t")[0])).length;
+    toast("Đã đọc file «"+f.name+"» — "+n+" dòng. Kiểm tra rồi bấm «Nhập danh sách»",5000)}
+  catch(e){toast("Không đọc được file: "+(e&&e.message||e),6000)}}
 function doPaste(){const da=$("#ps_da").value;const num=s=>+String(s||"").replace(/[^\d,.-]/g,"").replace(/\.(?=\d{3})/g,"").replace(",",".")||0;let n=0;
   $("#ps_txt").value.split(/\r?\n/).forEach(line=>{const c=line.split("\t");if(!c[0]||!c[0].trim())return;if(/chủ hộ|họ tên/i.test(c[0]))return;
     const x={id:"H"+Date.now()+"_"+n,ma:nextMa(),da,ten:c[0].trim(),dc:(c[1]||"").trim(),to:(c[2]||"").trim(),thua:(c[3]||"").trim(),dt:num(c[4]),buoc:1,ngay:{},ng:(c[6]||"").split(/[,;]/).map(s=>s.trim()).filter(Boolean),cccd:(c[7]||"").trim(),sdt:(c[8]||"").trim(),kk:[],hs:{},gc:"",daChi:"",bgSel:{},tranhchap:"Không"};
@@ -1714,7 +1725,7 @@ function nbbVe(){let o=document.getElementById("nbb");if(!o){o=document.createEl
   <div class="nbbR">
     <div class="nbbBuoc"><b>1.</b> Ngày kiểm kê <input type="date" value="${esc(NBB.ngay)}" onchange="NBB.ngay=this.value"> &nbsp; Tổ kiểm kê <select onchange="NBB.to=this.value">${[...new Set([NBB.to,...S.gp.canbo].filter(Boolean))].map(t=>`<option ${t===NBB.to?'selected':''}>${esc(t)}</option>`).join("")}</select></div>
     <div class="nbbBuoc"><b>2.</b> <button class="btn s" onclick="nbbChep()">⎘ Sao chép câu lệnh mẫu</button> rồi đưa <b>ảnh + câu lệnh</b> vào AI riêng của tổ (ChatGPT, Claude hoặc Gemini). <a href="#" onclick="document.getElementById('nbbPr').style.display=document.getElementById('nbbPr').style.display?'':'none';return false">xem câu lệnh</a><pre id="nbbPr" style="display:none;white-space:pre-wrap;font-size:11.5px;background:#f6f7fa;padding:8px;border-radius:6px;margin:6px 0 0">${esc(NBB_PROMPT)}</pre></div>
-    <div class="nbbBuoc"><b>3.</b> Sao chép bảng AI trả về, dán vào đây, hoặc <label class="btn s" style="cursor:pointer">📎 Chọn file Excel/CSV<input type="file" accept=".xlsx,.xlsm,.csv,.tsv,.txt" style="display:none" onchange="nbbFile(this)"></label>:<textarea id="nbbA" placeholder="STT	Nhóm	Tên	Quy cách	Đơn vị	Số lượng	Ghi chú" style="width:100%;min-height:90px;margin-top:4px">${esc(NBB.txtA)}</textarea>
+    <div class="nbbBuoc"><b>3.</b> Sao chép bảng AI trả về, dán vào đây:<textarea id="nbbA" placeholder="STT	Nhóm	Tên	Quy cách	Đơn vị	Số lượng	Ghi chú" style="width:100%;min-height:90px;margin-top:4px">${esc(NBB.txtA)}</textarea>
       <div class="small" style="margin-top:4px"><label><input type="checkbox" ${NBB.hai?'checked':''} onchange="NBB.hai=this.checked;nbbDocO();nbbVe()"> Dán thêm bảng của AI thứ hai để web đánh dấu dòng khác nhau</label></div>
       ${NBB.hai?`<textarea id="nbbB" placeholder="Bảng của AI thứ hai" style="width:100%;min-height:70px;margin-top:4px">${esc(NBB.txtB)}</textarea>`:""}
       <div style="margin-top:6px"><button class="btn p" onclick="nbbKiemBang()">${n?"↻ Kiểm tra lại từ bảng đã dán":"Kiểm tra bảng"}</button> ${n?'<span class="small mute">Làm lại sẽ thay các dòng đang sửa bên dưới.</span>':""}</div></div>
@@ -1730,13 +1741,6 @@ function nbbThuaHtml(){const t=NBB.thua;if(!t||!t.some(Boolean))return '<div cla
 /* đọc file Excel/CSV: thư viện xlsx.mini.min.js nằm cùng thư mục trên GitHub Pages, chỉ tải khi cần */
 let _xlsxP=null;
 function nbbXlsx(){if(window.XLSX)return Promise.resolve();if(!_xlsxP)_xlsxP=new Promise((ok,no)=>{const e=document.createElement("script");e.src="xlsx.mini.min.js";e.onload=ok;e.onerror=()=>{_xlsxP=null;no(new Error("Không tải được thư viện đọc Excel"))};document.head.appendChild(e)});return _xlsxP}
-async function nbbFile(inp){const f=inp.files[0];inp.value="";if(!f)return;nbbDocO();
-  try{let txt;if(/\.(csv|tsv|txt)$/i.test(f.name)){txt=await f.text()}
-    else{await nbbXlsx();const wb=XLSX.read(await f.arrayBuffer(),{type:"array"});const ws=wb.Sheets[wb.SheetNames[0]];
-      txt=XLSX.utils.sheet_to_json(ws,{header:1,raw:false,defval:"",blankrows:false}).map(r=>r.map(c=>String(c).replace(/[\t\r\n]+/g," ").trim()).join("\t")).join("\n")}
-    if(!txt.trim())return toast("File không có dữ liệu",5000);
-    NBB.txtA=txt;nbbVe();toast("Đã đọc file «"+f.name+"» (trang đầu tiên) — bấm «Kiểm tra bảng»",5000)}
-  catch(e){toast("Không đọc được file: "+(e&&e.message||e),6000)}}
 function nbbDocO(){const a=document.getElementById("nbbA"),b=document.getElementById("nbbB");if(a)NBB.txtA=a.value;if(b)NBB.txtB=b.value}
 function nbbNut(){const t=nbbTom(),b=document.getElementById("nbbOK");if(!b)return;const dung=NBB.rows.some(r=>!r.bo);b.disabled=!(NBB.xn&&dung);
   const g=document.getElementById("nbbTong");if(g)g.textContent=`${NBB.rows.filter(r=>!r.bo).length} dòng · ${t.xanh} khớp · ${t.vang} cần xem · ${t.do} cần sửa · tạm tính ${f0(nbbGiaTri())} đ`}
