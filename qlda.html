@@ -1714,7 +1714,7 @@ function nbbVe(){let o=document.getElementById("nbb");if(!o){o=document.createEl
   <div class="nbbR">
     <div class="nbbBuoc"><b>1.</b> Ngày kiểm kê <input type="date" value="${esc(NBB.ngay)}" onchange="NBB.ngay=this.value"> &nbsp; Tổ kiểm kê <select onchange="NBB.to=this.value">${[...new Set([NBB.to,...S.gp.canbo].filter(Boolean))].map(t=>`<option ${t===NBB.to?'selected':''}>${esc(t)}</option>`).join("")}</select></div>
     <div class="nbbBuoc"><b>2.</b> <button class="btn s" onclick="nbbChep()">⎘ Sao chép câu lệnh mẫu</button> rồi đưa <b>ảnh + câu lệnh</b> vào AI riêng của tổ (ChatGPT, Claude hoặc Gemini). <a href="#" onclick="document.getElementById('nbbPr').style.display=document.getElementById('nbbPr').style.display?'':'none';return false">xem câu lệnh</a><pre id="nbbPr" style="display:none;white-space:pre-wrap;font-size:11.5px;background:#f6f7fa;padding:8px;border-radius:6px;margin:6px 0 0">${esc(NBB_PROMPT)}</pre></div>
-    <div class="nbbBuoc"><b>3.</b> Sao chép bảng AI trả về, dán vào đây:<textarea id="nbbA" placeholder="STT	Nhóm	Tên	Quy cách	Đơn vị	Số lượng	Ghi chú" style="width:100%;min-height:90px;margin-top:4px">${esc(NBB.txtA)}</textarea>
+    <div class="nbbBuoc"><b>3.</b> Sao chép bảng AI trả về, dán vào đây, hoặc <label class="btn s" style="cursor:pointer">📎 Chọn file Excel/CSV<input type="file" accept=".xlsx,.xlsm,.csv,.tsv,.txt" style="display:none" onchange="nbbFile(this)"></label>:<textarea id="nbbA" placeholder="STT	Nhóm	Tên	Quy cách	Đơn vị	Số lượng	Ghi chú" style="width:100%;min-height:90px;margin-top:4px">${esc(NBB.txtA)}</textarea>
       <div class="small" style="margin-top:4px"><label><input type="checkbox" ${NBB.hai?'checked':''} onchange="NBB.hai=this.checked;nbbDocO();nbbVe()"> Dán thêm bảng của AI thứ hai để web đánh dấu dòng khác nhau</label></div>
       ${NBB.hai?`<textarea id="nbbB" placeholder="Bảng của AI thứ hai" style="width:100%;min-height:70px;margin-top:4px">${esc(NBB.txtB)}</textarea>`:""}
       <div style="margin-top:6px"><button class="btn p" onclick="nbbKiemBang()">${n?"↻ Kiểm tra lại từ bảng đã dán":"Kiểm tra bảng"}</button> ${n?'<span class="small mute">Làm lại sẽ thay các dòng đang sửa bên dưới.</span>':""}</div></div>
@@ -1727,6 +1727,16 @@ function nbbVe(){let o=document.getElementById("nbb");if(!o){o=document.createEl
   </div></div>`;
   if(n){nbbBang();nbbNut()}nbbAnhVe()}
 function nbbThuaHtml(){const t=NBB.thua;if(!t||!t.some(Boolean))return '<div class="small" style="color:#b8860b;margin:4px 0">⚠ Chưa có dòng THỬA (tờ, thửa, tổng diện tích thu hồi) — thông tin thửa của hộ giữ nguyên.</div>';const L=["Tờ 2025","Thửa 2025","Tờ 2004","Thửa 2004","Tờ 02/UB","Thửa 02/UB","Tổng DT thu hồi (m²)"];return '<div class="small" style="margin:4px 0;padding:6px;background:#f6f7fa;border-radius:6px"><b>Thông tin thửa đọc được</b> (sẽ điền vào hộ khi xác nhận, chỉ điền ô đang trống): '+L.map((l,i)=>t[i]?`${l}: <b>${esc(t[i])}</b>`:"").filter(Boolean).join(" · ")+"</div>"}
+/* đọc file Excel/CSV: thư viện xlsx.mini.min.js nằm cùng thư mục trên GitHub Pages, chỉ tải khi cần */
+let _xlsxP=null;
+function nbbXlsx(){if(window.XLSX)return Promise.resolve();if(!_xlsxP)_xlsxP=new Promise((ok,no)=>{const e=document.createElement("script");e.src="xlsx.mini.min.js";e.onload=ok;e.onerror=()=>{_xlsxP=null;no(new Error("Không tải được thư viện đọc Excel"))};document.head.appendChild(e)});return _xlsxP}
+async function nbbFile(inp){const f=inp.files[0];inp.value="";if(!f)return;nbbDocO();
+  try{let txt;if(/\.(csv|tsv|txt)$/i.test(f.name)){txt=await f.text()}
+    else{await nbbXlsx();const wb=XLSX.read(await f.arrayBuffer(),{type:"array"});const ws=wb.Sheets[wb.SheetNames[0]];
+      txt=XLSX.utils.sheet_to_json(ws,{header:1,raw:false,defval:"",blankrows:false}).map(r=>r.map(c=>String(c).replace(/[\t\r\n]+/g," ").trim()).join("\t")).join("\n")}
+    if(!txt.trim())return toast("File không có dữ liệu",5000);
+    NBB.txtA=txt;nbbVe();toast("Đã đọc file «"+f.name+"» (trang đầu tiên) — bấm «Kiểm tra bảng»",5000)}
+  catch(e){toast("Không đọc được file: "+(e&&e.message||e),6000)}}
 function nbbDocO(){const a=document.getElementById("nbbA"),b=document.getElementById("nbbB");if(a)NBB.txtA=a.value;if(b)NBB.txtB=b.value}
 function nbbNut(){const t=nbbTom(),b=document.getElementById("nbbOK");if(!b)return;const dung=NBB.rows.some(r=>!r.bo);b.disabled=!(NBB.xn&&dung);
   const g=document.getElementById("nbbTong");if(g)g.textContent=`${NBB.rows.filter(r=>!r.bo).length} dòng · ${t.xanh} khớp · ${t.vang} cần xem · ${t.do} cần sửa · tạm tính ${f0(nbbGiaTri())} đ`}
