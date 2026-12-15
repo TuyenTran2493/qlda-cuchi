@@ -1199,7 +1199,7 @@ function doNapBB(){const num=s=>{s=String(s||"").trim();if(!s)return 0;if(/,\d{1
 
 /* ---- Nhập / xuất ---- */
 function pasteHo(){if(isXem())return toast("Tài khoản chỉ có quyền xem");$("#mbox").innerHTML=`<div class="mhd"><div class="row" style="justify-content:space-between"><h2>Nhập danh sách hộ từ Excel</h2><button class="btn s" onclick="closeM()">✕ Đóng</button></div></div><div class="mbd">
-  <div class="small mute" style="margin-bottom:6px">Trong Excel chọn các cột theo đúng thứ tự: <b>Chủ hộ | Địa chỉ | Tờ bản đồ | Số thửa | Diện tích thu hồi (m²) | Bước (1–11) | Người được giao | CCCD | Điện thoại</b>, bấm Ctrl+C rồi dán vào ô dưới. Không cần dòng tiêu đề; cột nào không có để trống. Mã hộ tự đánh tiếp theo.</div>
+  <div class="small mute" style="margin-bottom:6px">Có <b>dòng tiêu đề</b> thì app tự nhận cột theo tên, thứ tự nào cũng được: <b>Chủ hộ | Địa chỉ | Tờ bản đồ | Số thửa | Diện tích thu hồi (m²) | Bước (1–11) | Người được giao | CCCD | Điện thoại</b> (cột khác như STT, Mã hộ sẽ bỏ qua). Không có tiêu đề thì đọc theo đúng thứ tự trên. Mã hộ tự đánh tiếp theo.</div>
   <div class="row" style="margin-bottom:8px"><span class="small">Đưa vào dự án:</span><select id="ps_da">${S.gp.duan.map(d=>`<option value="${d.id}" ${gpF.da===d.id?'selected':''}>${esc(d.ten)}</option>`).join("")}</select></div>
   <div class="row" style="margin-bottom:8px;flex-wrap:wrap"><label class="btn s" style="cursor:pointer">📎 Chọn file Excel/CSV<input type="file" accept=".xlsx,.xlsm,.xls,.csv,.tsv,.txt" style="display:none" onchange="hoFile(this)"></label><span class="small mute">hoặc dán trực tiếp vào ô dưới. File được đọc ở trang tính đầu tiên, các cột theo đúng thứ tự trên; đọc xong bấm «Nhập danh sách».</span></div>
   <textarea id="ps_txt" style="min-height:240px;width:100%" placeholder="Nguyễn Văn A	Ấp 11, xã Củ Chi	16	662	87	3	Tuyền"></textarea><button class="btn p" onclick="doPaste()">Nhập danh sách</button></div>`;$("#modal").classList.add("on")}
@@ -1213,11 +1213,29 @@ async function hoFile(inp){const f=inp.files[0];inp.value="";if(!f)return;
     $("#ps_txt").value=txt;const n=txt.split("\n").filter(l=>l.trim()&&!/chủ hộ|họ tên/i.test(l.split("\t")[0])).length;
     toast("Đã đọc file «"+f.name+"» — "+n+" dòng. Kiểm tra rồi bấm «Nhập danh sách»",5000)}
   catch(e){toast("Không đọc được file: "+(e&&e.message||e),6000)}}
+/* nhận cột theo tên tiêu đề (không phân biệt dấu/hoa thường); không có tiêu đề thì theo thứ tự cố định */
+const HO_COT={ten:0,dc:1,to:2,thua:3,dt:4,buoc:5,ng:6,cccd:7,sdt:8};
+function hoKhoa(t){const n=String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/g,"d").replace(/[^a-z0-9 ]+/g," ").replace(/\s+/g," ").trim();if(!n)return"";
+  if(/\b(cccd|cmnd|can cuoc|cmt)\b/.test(n))return"cccd";
+  if(/dien thoai|\bsdt\b|\bdt lien he|so may/.test(n))return"sdt";
+  if(/dien tich|^dt\b|\bdt thu hoi|thu hoi/.test(n))return"dt";
+  if(/nguoi (duoc )?giao|to (boi thuong|cong tac)|can bo/.test(n))return"ng";
+  if(/dia chi|noi o|thuong tru/.test(n))return"dc";
+  if(/^(chu ho|ho ten|ho va ten|ten chu ho|ten ho|ten chu|chu su dung)\b/.test(n))return"ten";
+  if(/^(so )?thua\b|so hieu thua/.test(n))return"thua";
+  if(/^(so )?to\b|to ban do/.test(n))return"to";
+  if(/^buoc\b|tien do|giai doan/.test(n))return"buoc";
+  return""}
 function doPaste(){const da=$("#ps_da").value;const num=s=>+String(s||"").replace(/[^\d,.-]/g,"").replace(/\.(?=\d{3})/g,"").replace(",",".")||0;let n=0;
-  $("#ps_txt").value.split(/\r?\n/).forEach(line=>{const c=line.split("\t");if(!c[0]||!c[0].trim())return;if(/chủ hộ|họ tên/i.test(c[0]))return;
-    const x={id:"H"+Date.now()+"_"+n,ma:nextMa(),da,ten:c[0].trim(),dc:(c[1]||"").trim(),to:(c[2]||"").trim(),thua:(c[3]||"").trim(),dt:num(c[4]),buoc:1,ngay:{},ng:(c[6]||"").split(/[,;]/).map(s=>s.trim()).filter(Boolean),cccd:(c[7]||"").trim(),sdt:(c[8]||"").trim(),kk:[],hs:{},gc:"",daChi:"",bgSel:{},tranhchap:"Không"};
-    setBuoc(x,parseInt(c[5])||1);S.gp.ho.push(x);n++});
-  save();closeM();toast("Đã nhập "+n+" hộ")}
+  const L=$("#ps_txt").value.split(/\r?\n/).map(l=>l.split("\t")).filter(c=>c.some(v=>String(v||"").trim()));
+  let M={...HO_COT},bd=0;
+  for(let h=0;h<Math.min(L.length,5);h++){const m={};L[h].forEach((v,k)=>{const f=hoKhoa(v);if(f&&!(f in m))m[f]=k});
+    if(m.ten!==undefined&&Object.keys(m).length>=2){M={ten:-1,dc:-1,to:-1,thua:-1,dt:-1,buoc:-1,ng:-1,cccd:-1,sdt:-1,...m};bd=h+1;break}}
+  if(!bd&&L.length&&/chủ hộ|họ tên/i.test(L[0][0]||""))bd=1;
+  L.slice(bd).forEach(c=>{const g=k=>M[k]>=0?String(c[M[k]]||"").trim():"";if(!g("ten"))return;
+    const x={id:"H"+Date.now()+"_"+n,ma:nextMa(),da,ten:g("ten"),dc:g("dc"),to:g("to"),thua:g("thua"),dt:num(g("dt")),buoc:1,ngay:{},ng:g("ng").split(/[,;]/).map(s=>s.trim()).filter(Boolean),cccd:g("cccd"),sdt:g("sdt"),kk:[],hs:{},gc:"",daChi:"",bgSel:{},tranhchap:"Không"};
+    setBuoc(x,parseInt(g("buoc"))||1);S.gp.ho.push(x);n++});
+  save();closeM();toast("Đã nhập "+n+" hộ"+(bd?" (nhận cột theo dòng tiêu đề)":" (theo thứ tự cột cố định)"))}
 const csv=rows=>"﻿"+rows.map(r=>r.map(c=>'"'+String(c??"").replace(/"/g,'""')+'"').join(",")).join("\n");
 const gpList=()=>S.gp.ho.filter(x=>!gpF.da||x.da===gpF.da);
 function exportHo(){dl("Danh sach ho dan GPMB.csv",csv([["Mã hộ","Dự án","Chủ hộ","Địa chỉ","Tờ","Thửa","DT thu hồi (m²)","Bước","Phải chi (đ)","Đã chi (đ)","Còn lại (đ)","Người được giao","Lỗi hồ sơ","Ghi chú"],...gpList().map(x=>[x.ma,DA(x.da)?.ten,x.ten,x.dc,x.to,x.thua,x.dt,x.buoc+". "+BUOC[x.buoc-1],Math.round(hoTien(x)),Math.round(hoDaChi(x)),Math.round(hoTien(x)-hoDaChi(x)),(x.ng||[]).join(", "),hoLuat(x).join("; "),x.gc])]),"text/csv")}
