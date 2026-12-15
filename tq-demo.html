@@ -403,7 +403,8 @@ const GET_API = {
   getFormInfo: () => ({ api: 'form' }),
   getTongQuan: (nam, force) => ({ api: 'tq', nam: nam || '', force: force ? '1' : '' }),
   getHangCho: (tatCa) => ({ api: 'hc', tatCa: tatCa ? '1' : '' }),
-  getKiemTra: (force) => ({ api: 'kt', force: force ? '1' : '' })
+  getKiemTra: (force) => ({ api: 'kt', force: force ? '1' : '' }),
+  getKml: () => ({ api: 'kml' })
 };
 function goiApi_(fn, args) {
   const req = GET_API[fn]
@@ -916,7 +917,7 @@ function napLeaflet() {
 }
 function taiKML() {
   if (KML) return Promise.resolve(KML);
-  return fetch(KML_URL, { credentials: 'omit' }).then(r => { if (!r.ok) throw new Error('Google My Maps trả lỗi ' + r.status); return r.text(); }).then(t => {
+  return goiApi_('getKml', []).then(d => d.kml).then(t => {
     const d = new DOMParser().parseFromString(t, 'text/xml');
     const toaDo = el => el.getElementsByTagName('coordinates')[0].textContent.trim().split(/\s+/).map(p => { const a = p.split(','); return [+a[1], +a[0]]; });
     KML = [...d.getElementsByTagName('Placemark')].map(p => {
