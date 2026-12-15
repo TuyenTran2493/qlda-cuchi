@@ -2398,6 +2398,19 @@ function mauVa(m){let h=m.html,o=h;const W="(?:\\s|&nbsp;|<[^>]+>)*",D="((?:…|
 /* mẫu đã nạp trước bản này: tự sửa một lần khi mở màn phương án */
 {const _m=paMo;paMo=function(sc,id){let doi=0;(S.mau||[]).forEach(m=>{if(!m.va){mauVa(m);if(m.da)m.da="";m.va=paGio();doi++}});if(doi)save();return _m(sc,id)}}
 
+/* ---- bổ sung trường còn thiếu so với mẫu hệ thống: tờ / thửa 2004, tái định cư, ngày bản đồ hiện trạng ---- */
+[["thua04","Thửa đất số (tài liệu 2004)","Thửa đất",x=>x.thua04],["to04","Tờ bản đồ số (tài liệu 2004)","Thửa đất",x=>x.to04],["tdc","Bố trí tái định cư","Hồ sơ",x=>x.tdc],["ngayBDHT","Ngày bản đồ hiện trạng","Hồ sơ",x=>x.ngayBDHT&&dvn(x.ngayBDHT)]]
+ .forEach(t=>{if(!MAU_K[t[0]]){const i=MAU_TR.findIndex(z=>z[2]===t[2]);MAU_TR.splice(i<0?MAU_TR.length:i+1,0,t);MAU_K[t[0]]=t}});
+function mauVa2(m){let h=m.html,o=h;const W="(?:\\s|&nbsp;|<[^>]+>)*",D="(?:…|\\.){3,}";const R=(s,f)=>new RegExp(s,f||"i");
+  /* năm 2004: chỗ đã gán nhầm {{thua}}/{{to}} hoặc đang để chấm */
+  h=h.replace(R("(thửa đất số"+W+")(?:\\{\\{thua\\}\\}|"+D+")(,"+W+"tờ bản đồ số"+W+")(?:\\{\\{to\\}\\}|"+D+")(,?"+W+"theo tài liệu năm"+W+"2004)","gi"),"$1{{thua04}}$2{{to04}}$3");
+  /* năm 2025: «nay là tờ bản đồ số …» */
+  h=h.replace(R("(nay là"+W+"(?:thửa đất số"+W+")?)"+D+"(,?"+W+"tờ bản đồ số)","gi"),"$1{{thua}}$2").replace(R("(tờ bản đồ số"+W+")"+D+"("+W+"theo tài liệu năm"+W+"2025)","gi"),"$1{{to}}$2");
+  h=h.replace(R("(Bố trí tái định cư"+W+":"+W+")"+D),"$1{{tdc}}");
+  if(h!==o){m.html=h;return true}return false}
+{const _g=mauTuGan;mauTuGan=function(html){const [h,n]=_g(html);const m={html:h};mauVa2(m);return [m.html,(m.html.match(/\{\{\w+\}\}/g)||[]).length||n]}}
+{const _m=paMo;paMo=function(sc,id){let doi=0;(S.mau||[]).forEach(m=>{if(!m.va2){mauVa2(m);m.va2=paGio();doi++}});if(doi)save();return _m(sc,id)}}
+
 </script>
 </body>
 </html>
