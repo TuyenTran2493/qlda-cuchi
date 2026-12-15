@@ -1572,38 +1572,42 @@ function gpPick(inp,i,bid,nhom){gpPickClose();const q=vnz(inp.value).trim();cons
   d.onmousedown=e=>{const it=e.target.closest(".gpki");if(!it)return;e.preventDefault();gpPickClose();apGia(i,bid+"|"+it.dataset.ma)};document.body.appendChild(d);d.dataset.first=R[0]?R[0].ma:"";d.dataset.i=i;d.dataset.b=bid;inp.addEventListener("blur",()=>setTimeout(gpPickClose,150),{once:true})}
 function gpPickKey(e){const d=document.getElementById("gpk");if(e.key==="Escape")return gpPickClose();if(e.key==="Enter"&&d&&d.dataset.first){e.preventDefault();const i=d.dataset.i,b=d.dataset.b,m=d.dataset.first;gpPickClose();apGia(+i,b+"|"+m)}}
 /*NBB-BEGIN — Nhập số liệu từ biên bản kiểm kê (AI riêng của từng tổ → dán bảng → kiểm tra, dò giá → đối chiếu ảnh → xác nhận) */
-const NBB_NHOM_IN=["Cây trồng","Nhà, công trình","Vật nuôi","Mồ mả","Khác"];
-const NBB_NHOM_APP={"Cây trồng":"Tài sản khác","Nhà, công trình":"Công trình","Vật nuôi":"Tài sản khác","Mồ mả":"Tài sản khác","Khác":"Tài sản khác"};
-const NBB_PROMPT=`Bạn là người nhập liệu. Tôi đưa ảnh chụp/scan một BIÊN BẢN KIỂM KÊ tài sản trên đất (có chữ viết tay). Hãy đọc và trả về DUY NHẤT một bảng gồm đúng 7 cột, phân cách bằng ký tự Tab, mỗi tài sản một dòng:
+const NBB_NHOM_IN=["Đất","Cây trồng","Nhà, công trình","Vật nuôi","Mồ mả","Khác"];
+const NBB_NHOM_APP={"Đất":"Đất","Cây trồng":"Tài sản khác","Nhà, công trình":"Công trình","Vật nuôi":"Tài sản khác","Mồ mả":"Tài sản khác","Khác":"Tài sản khác"};
+const NBB_PROMPT=`Bạn là người nhập liệu. Tôi đưa ảnh chụp/scan một BIÊN BẢN KIỂM KÊ (có chữ viết tay), gồm phần ĐẤT (mục 1) và phần TÀI SẢN TRÊN ĐẤT (nhà, công trình, cây trồng, vật nuôi, mồ mả…). Hãy đọc cả hai phần và trả về một bảng gồm đúng 7 cột, phân cách bằng ký tự Tab, mỗi loại đất hoặc mỗi tài sản một dòng:
 
 STT | Nhóm | Tên | Quy cách | Đơn vị | Số lượng | Ghi chú
 
 Quy tắc:
 1. Dòng đầu là tiêu đề cột: STT, Nhóm, Tên, Quy cách, Đơn vị, Số lượng, Ghi chú.
-2. Cột Nhóm chỉ được là một trong 5 giá trị: Cây trồng / Nhà, công trình / Vật nuôi / Mồ mả / Khác.
-3. Tên và Quy cách: ghi NGUYÊN VĂN như trên biên bản, không tự sửa, không đổi sang tên khác. Quy cách là đường kính, chiều cao, tán, năm thứ mấy, tháng tuổi, vật liệu, kết cấu… (ví dụ: D 12cm, H 3m, năm thứ 4, 5 tháng tuổi). Không có thì để trống.
-4. Số lượng chỉ ghi SỐ (ví dụ 12 hoặc 12,5), không ghi chữ, không ghi đơn vị trong cột này. Đơn vị (cây, m², con, kg, bụi, mét dài…) ghi ở cột Đơn vị.
-5. Chữ không đọc chắc, số không chắc: vẫn ghi phần đọc được và ghi vào cột Ghi chú kèm dấu "?" (ví dụ: "số lượng có thể là 18?"). Tuyệt đối không tự đoán cho đẹp.
-6. BỎ QUA hoàn toàn họ tên chủ hộ, địa chỉ, số CCCD, số giấy tờ, chữ ký.
-7. Không viết lời giải thích, không thêm câu mở đầu hay kết luận, không bọc trong khối mã. Chỉ trả về bảng.`;
+2. Cột Nhóm chỉ được là một trong 6 giá trị: Đất / Cây trồng / Nhà, công trình / Vật nuôi / Mồ mả / Khác.
+3. PHẦN ĐẤT (mục 1 của biên bản) đặt lên đầu bảng: mỗi loại đất có ghi diện tích là một dòng, Nhóm = Đất, Tên = loại đất ghi nguyên văn như biên bản (ví dụ: Đất ở, Đất trồng cây lâu năm), Quy cách để trống, Đơn vị = m², Số lượng = diện tích của loại đất đó. Ghi chú = thời điểm sử dụng đất (chỉ mốc có đánh dấu ☑/✓/X) và nguồn gốc đất nếu biên bản có ghi. Loại đất để trống thì KHÔNG tạo dòng. KHÔNG tạo dòng cho "Diện tích đất trong ranh thu hồi" (đó là tổng).
+4. PHẦN TÀI SẢN: Tên và Quy cách ghi NGUYÊN VĂN như trên biên bản, không tự sửa, không đổi sang tên khác. Quy cách là đường kính, chiều cao, tán, năm thứ mấy, tháng tuổi, vật liệu, kết cấu… (ví dụ: D 12cm, H 3m, năm thứ 4, 5 tháng tuổi). Không có thì để trống.
+5. Số lượng chỉ ghi SỐ (ví dụ 12 hoặc 12,5), không ghi chữ, không ghi đơn vị trong cột này. Đơn vị (cây, m², con, kg, bụi, mét dài…) ghi ở cột Đơn vị. Với nhà/công trình, số lượng lấy ở cột diện tích (diện tích sử dụng; nếu cột này trống thì lấy diện tích ảnh hưởng và ghi rõ vào Ghi chú).
+6. Chữ không đọc chắc, số không chắc: vẫn ghi phần đọc được và ghi vào cột Ghi chú kèm dấu "?" (ví dụ: "số lượng có thể là 18?"). Tuyệt đối không tự đoán cho đẹp.
+7. BỎ QUA hoàn toàn họ tên chủ hộ, địa chỉ, số CCCD, số giấy tờ, chữ ký.
+8. Sau bảng, thêm ĐÚNG 1 dòng thông tin thửa, 8 cột phân cách bằng Tab: THỬA | Tờ bản đồ (tài liệu chỉnh lý 2025) | Số thửa (chỉnh lý 2025) | Tờ bản đồ (2004) | Số thửa (2004) | Tờ bản đồ (02/CT-UB) | Số thửa (02/CT-UB) | Tổng diện tích đất trong ranh thu hồi (m²). Ô nào biên bản để trống thì để trống, không đoán.
+9. Không viết lời giải thích, không thêm câu mở đầu hay kết luận, không bọc trong khối mã. Chỉ trả về bảng và dòng THỬA.`;
+const NBB_CO_BG=["Công trình","Tài sản khác","Đất"];
 const nbbNK=s=>vnz(s).replace(/[^a-z0-9\s]/g," ").replace(/\s+/g," ").trim();
 const nbbDvt=s=>{s=vnz(s).replace(/²/g,"2").replace(/[^a-z0-9]/g,"");return s==="m2"||s==="met vuong"||s==="metvuong"?"m2":s==="md"||s==="metdai"||s==="m"?"metdai":s==="cay"||s==="goc"?"cay":s};
-function nbbNhomIn(s){const k=nbbNK(s);if(!k)return "";if(/^cay|trong|cay trong|hoa mau|rau/.test(k))return "Cây trồng";if(/nha|cong trinh|vat kien truc|vkt/.test(k))return "Nhà, công trình";if(/vat nuoi|nuoi|thuy san|gia suc|gia cam/.test(k))return "Vật nuôi";if(/^mo|mo ma|mo$/.test(k))return "Mồ mả";if(/khac/.test(k))return "Khác";return ""}
+function nbbNhomIn(s){const k=nbbNK(s);if(!k)return "";if(/^dat( |$)/.test(k))return "Đất";if(/^cay|trong|cay trong|hoa mau|rau/.test(k))return "Cây trồng";if(/nha|cong trinh|vat kien truc|vkt/.test(k))return "Nhà, công trình";if(/vat nuoi|nuoi|thuy san|gia suc|gia cam/.test(k))return "Vật nuôi";if(/^mo|mo ma|mo$/.test(k))return "Mồ mả";if(/khac/.test(k))return "Khác";return ""}
 function nbbSo(s){s=String(s??"").trim().replace(/\s+/g,"");if(!s)return NaN;if(!/^[+-]?[\d.,]+$/.test(s))return NaN;
   if(/,/.test(s)){return parseFloat(s.replace(/\./g,"").replace(",","."))}
   if(/^\d{1,3}(\.\d{3})+$/.test(s))return parseFloat(s.replace(/\./g,""));return parseFloat(s)}
 /* ---- 1. tách bảng AI trả về thành các dòng thô ---- */
-function nbbParse(text){const out=[],bo=[];String(text||"").replace(/\r/g,"").split("\n").forEach(raw=>{let line=raw.replace(/\*\*/g,"").replace(/`/g,"");if(!line.trim())return;
+function nbbParse(text){const out=[],bo=[];let thua=null;String(text||"").replace(/\r/g,"").split("\n").forEach(raw=>{let line=raw.replace(/\*\*/g,"").replace(/`/g,"");if(!line.trim())return;
     if(/^\s*\|?[\s:|-]+\|?\s*$/.test(line)&&/-{2,}/.test(line))return;
     let c;if(line.includes("\t"))c=line.split("\t");else if((line.match(/\|/g)||[]).length>=5){c=line.trim().replace(/^\|/,"").replace(/\|$/,"").split("|")}else{bo.push(raw);return}
     c=c.map(s=>s.trim());
+    if(/^thua$/.test(nbbNK(c[0]))){thua=c.slice(1,8);while(thua.length<7)thua.push("");return}
     if(/^stt$/i.test(nbbNK(c[0]))||/^nhom$/i.test(nbbNK(c[1]||""))&&/^ten/.test(nbbNK(c[2]||"")))return; // dòng tiêu đề
     let cot=c.length,loi=[];
     if(c.length===6&&nbbNhomIn(c[0])&&!/^\d+$/.test(c[0])){c.unshift("");cot=7}   // thiếu cột STT
     if(c.length>7){c=[...c.slice(0,6),c.slice(6).filter(Boolean).join(" · ")]}
     if(c.length<7){loi.push("Thiếu cột: có "+cot+"/7 — kiểm tra lại dòng này");while(c.length<7)c.push("")}
     out.push({stt:c[0],nhomIn:c[1],ten:c[2],qc:c[3],dvt:c[4],slRaw:c[5],gc:c[6],loiKhuon:loi})});
-  return {rows:out,boQua:bo}}
+  return {rows:out,boQua:bo,thua}}
 /* ---- 2. chỉ mục bảng giá: tên, khoảng quy cách của từng dòng ---- */
 const NBB_IDX=new Map();
 const nbbDonVi=(v,u)=>{u=(u||"").toLowerCase();return u==="m"?v*100:u==="mm"?v/10:u==="năm"?v*12:v};
@@ -1635,14 +1639,14 @@ function nbbTrich(txt){const t=vnz(String(txt||"")).replace(/ø/g,"d").replace(/
 const nbbTrong=(x,r)=>(x>r.lo||(r.loI&&x===r.lo))&&(x<r.hi||(r.hiI&&x===r.hi));
 /* ---- 4. dò giá cho một dòng ---- */
 function nbbDo(row,bg){const kq={tt:"xanh",ghi:[],cand:[],ma:"",gia:0,dvtGia:""};const ghi=m=>kq.ghi.push(m);
-  if(!bg){kq.tt="do";ghi("Chưa có bảng giá cho nhóm này");return kq}
+  if(!bg){kq.tt="do";ghi(row.nhom==="Đất"?"Chưa có bảng giá đất — nhập giá tay (đ/m²) ở ô bên dưới":"Chưa có bảng giá cho nhóm này");return kq}
   const N0=nbbNK(row.ten).replace(/^cay /,"");if(!N0){kq.tt="do";ghi("Thiếu tên");return kq}
   const ix=nbbIdx(bg).rows.filter(e=>e.r.nhom===row.nhom);
   let ket=[],mucDo="";
-  if(row.nhom==="Công trình"){const W=nbbNK(row.ten+" "+row.qc).split(" ").filter(w=>w.length>1);
+  if(row.nhom==="Công trình"||row.nhom==="Đất"){const W=nbbNK(row.ten+" "+row.qc).split(" ").filter(w=>w.length>1);
     ket=ix.map(e=>{const s=W.filter(w=>e.full.includes(w)).length/Math.max(W.length,1);return [e,s]}).filter(a=>a[1]>=0.3).sort((a,b)=>b[1]-a[1]).slice(0,8).map(a=>a[0]);mucDo="gan";
-    if(!ket.length){kq.tt="do";ghi("Không thấy loại công trình tương tự trong bảng giá — chọn tay hoặc nhập giá");return kq}
-    kq.cand=ket.map(e=>e.r.ma);kq.tt="vang";ghi("Công trình: web chỉ gợi ý, người đối chiếu chọn loại đúng với ảnh");kq.ma=kq.cand[0];}
+    if(!ket.length){kq.tt="do";ghi("Không thấy dòng giá tương tự trong bảng giá — chọn tay hoặc nhập giá");return kq}
+    kq.cand=ket.map(e=>e.r.ma);kq.tt="vang";ghi(row.nhom==="Đất"?"Đất: giá phụ thuộc vị trí, web chỉ gợi ý — chọn dòng giá đúng":"Công trình: web chỉ gợi ý, người đối chiếu chọn loại đúng với ảnh");kq.ma=kq.cand[0];}
   else{ket=ix.filter(e=>e.items.includes(N0));mucDo="dung";
     if(!ket.length){const w=N0.split(" ");for(let n=w.length-1;n>=1&&!ket.length;n--){const p=w.slice(0,n).join(" ");ket=ix.filter(e=>e.items.includes(p))}if(ket.length)mucDo="gan"}
     if(!ket.length){const w=N0.split(" ").filter(x=>x.length>1);if(w.length&&N0.length>=3)ket=ix.filter(e=>e.items.some(it=>{const iw=it.split(" ");return w.every(x=>iw.includes(x))||it.startsWith(N0+" ")||N0.startsWith(it+" ")}));if(ket.length)mucDo="gan"}
@@ -1671,7 +1675,8 @@ function nbbKiem(row,ho){const msgs=[];let tt="xanh";const sl=nbbSo(row.slRaw);r
   if(isNaN(sl)){msgs.push(String(row.slRaw).trim()?"Số lượng «"+row.slRaw+"» không phải số":"Thiếu số lượng");tt="do"}else if(sl<=0){msgs.push("Số lượng phải lớn hơn 0");tt="do"}
   else if(/cây|bụi|con/i.test(row.dvt||"")&&sl>2000){msgs.push("Số lượng rất lớn ("+f0(sl)+") — xem lại ảnh");tt=tt==="do"?"do":"vang"}
   if(/\?/.test([row.ten,row.qc,row.dvt,row.slRaw,row.gc].join(" "))){msgs.push("AI ghi dấu «?» — chữ/số chưa chắc, xem ảnh");if(tt==="xanh")tt="vang"}
-  const bg=row.nhom==="Công trình"||row.nhom==="Tài sản khác"?nbbBg(ho,row.nhom):null;
+  if(row.nhom==="Đất"&&(ho.kk||[]).some(l=>l.nhom==="Đất")){msgs.push("Hộ đã có dòng Đất trong bảng kiểm kê — áp tiếp sẽ bị trùng, xóa dòng Đất cũ trước");if(tt==="xanh")tt="vang"}
+  const bg=NBB_CO_BG.includes(row.nhom)?nbbBg(ho,row.nhom):null;
   let d;if(row.tay&&row.ma&&bg){const s=bg.dong.find(r=>r.ma===row.ma);d={tt:"xanh",ghi:["Đã chọn tay dòng giá "+row.ma],cand:row.cand||[],ma:row.ma,gia:s?s.gia:0,dvtGia:s?s.dvt:""}}
   else if(row.giaTay!=null&&row.giaTay!==""){d={tt:"xanh",ghi:["Giá nhập tay"],cand:[],ma:"",gia:nv(row.giaTay),dvtGia:""}}
   else d=nbbDo(row,bg);
@@ -1692,7 +1697,7 @@ const NBB_MAU={xanh:["#e6f4ea","#2e8b57","Khớp giá"],vang:["#fff4d6","#b8860b
 function nbbMo(){if(!window._ho)return;const x=window._ho;if(!canHo(x)||x.buoc>=8)return toast(x.buoc>=8?"Hộ đã công khai phương án — bảng kiểm kê bị khoá":"Hộ không giao cho bạn");
   if(!x.id)return toast("Lưu hộ trước (bấm «Lưu hộ»), sau đó mới nhập biên bản");
   hoRead();const nhap=(x.bbNhap||[])[0];
-  NBB=nhap?{ho:x,rows:(nhap.rows||[]).map((r,i)=>{const o=nbbDung({stt:r.stt,nhomIn:r.nhomIn,ten:r.ten,qc:r.qc,dvt:r.dvt,slRaw:r.slRaw,gc:r.gc,loiKhuon:[]},x,i);o.bo=!!r.bo;o.ma=r.ma||"";o.tay=!!r.tay;o.giaTay=r.giaTay;return nbbKiem(o,x)}),imgs:[],ngay:nhap.ngay,to:nhap.to,txtA:"",txtB:"",anh:nhap.anh||[],pos:0,dang:true,xn:false}:{ho:x,rows:[],imgs:[],ngay:todayIso,to:ME?ME.ten:"",txtA:"",txtB:"",anh:[],pos:0,dang:false,xn:false};
+  NBB=nhap?{thua:nhap.thua||null,ho:x,rows:(nhap.rows||[]).map((r,i)=>{const o=nbbDung({stt:r.stt,nhomIn:r.nhomIn,ten:r.ten,qc:r.qc,dvt:r.dvt,slRaw:r.slRaw,gc:r.gc,loiKhuon:[]},x,i);o.bo=!!r.bo;o.ma=r.ma||"";o.tay=!!r.tay;o.giaTay=r.giaTay;return nbbKiem(o,x)}),imgs:[],ngay:nhap.ngay,to:nhap.to,txtA:"",txtB:"",anh:nhap.anh||[],pos:0,dang:true,xn:false}:{thua:null,ho:x,rows:[],imgs:[],ngay:todayIso,to:ME?ME.ten:"",txtA:"",txtB:"",anh:[],pos:0,dang:false,xn:false};
   NBB.hai=!!NBB.txtB;NBB.loc="";NBB.zoom=100;NBB.rot=0;nbbVe()}
 function nbbDong(){const o=document.getElementById("nbb");if(o)o.remove();NBB=null;if(window._ho)openHo(null,_ho)}
 function nbbTom(){const c={xanh:0,vang:0,do:0};NBB.rows.filter(r=>!r.bo).forEach(r=>c[r.tt]++);return c}
@@ -1715,12 +1720,13 @@ function nbbVe(){let o=document.getElementById("nbb");if(!o){o=document.createEl
       <div style="margin-top:6px"><button class="btn p" onclick="nbbKiemBang()">${n?"↻ Kiểm tra lại từ bảng đã dán":"Kiểm tra bảng"}</button> ${n?'<span class="small mute">Làm lại sẽ thay các dòng đang sửa bên dưới.</span>':""}</div></div>
     ${n?`<div class="nbbBuoc"><b>4.</b> Đối chiếu từng dòng với ảnh, sửa chỗ sai. <span class="small mute">Bảng giá đang dò: ${ban}</span>
       <div class="row" style="gap:6px;margin:6px 0;flex-wrap:wrap"><span class="pill ${NBB.loc===''?'on':''}" onclick="NBB.loc='';nbbBang()">Tất cả · ${n}</span>${["xanh","vang","do"].map(k=>`<span class="pill ${NBB.loc===k?'on':''}" style="border-color:${NBB_MAU[k][1]}" onclick="NBB.loc='${k}';nbbBang()"><i class="dot" style="background:${NBB_MAU[k][1]}"></i>${NBB_MAU[k][2]} · ${c[k]}</span>`).join("")}<span style="flex:1"></span><button class="btn s" onclick="nbbThemDong()">＋ Thêm dòng</button></div>
-      <div id="nbbBang" style="overflow:auto"></div></div>
+      ${nbbThuaHtml()}<div id="nbbBang" style="overflow:auto"></div></div>
     <div class="nbbBuoc nbbCuoi"><b>5.</b> <label><input type="checkbox" id="nbbXn" ${NBB.xn?'checked':''} onchange="NBB.xn=this.checked;nbbNut()"> Tôi đã xem ảnh và đối chiếu từng dòng với bảng</label>
       <div class="row" style="margin-top:6px;gap:10px"><button class="btn p" id="nbbOK" onclick="nbbXacNhan()" disabled>✓ Xác nhận và áp giá vào hộ</button><span id="nbbTong" class="small"></span></div>
       <div class="small mute" style="margin-top:4px">Chưa xác nhận thì dữ liệu chỉ nằm ở bản nháp: hộ không xuất được Word. Dòng đỏ chưa có giá vẫn được đưa vào hộ nhưng bị đánh dấu «chưa có đơn giá».</div></div>`:""}
   </div></div>`;
   if(n){nbbBang();nbbNut()}nbbAnhVe()}
+function nbbThuaHtml(){const t=NBB.thua;if(!t||!t.some(Boolean))return '<div class="small" style="color:#b8860b;margin:4px 0">⚠ Chưa có dòng THỬA (tờ, thửa, tổng diện tích thu hồi) — thông tin thửa của hộ giữ nguyên.</div>';const L=["Tờ 2025","Thửa 2025","Tờ 2004","Thửa 2004","Tờ 02/UB","Thửa 02/UB","Tổng DT thu hồi (m²)"];return '<div class="small" style="margin:4px 0;padding:6px;background:#f6f7fa;border-radius:6px"><b>Thông tin thửa đọc được</b> (sẽ điền vào hộ khi xác nhận, chỉ điền ô đang trống): '+L.map((l,i)=>t[i]?`${l}: <b>${esc(t[i])}</b>`:"").filter(Boolean).join(" · ")+"</div>"}
 function nbbDocO(){const a=document.getElementById("nbbA"),b=document.getElementById("nbbB");if(a)NBB.txtA=a.value;if(b)NBB.txtB=b.value}
 function nbbNut(){const t=nbbTom(),b=document.getElementById("nbbOK");if(!b)return;const dung=NBB.rows.some(r=>!r.bo);b.disabled=!(NBB.xn&&dung);
   const g=document.getElementById("nbbTong");if(g)g.textContent=`${NBB.rows.filter(r=>!r.bo).length} dòng · ${t.xanh} khớp · ${t.vang} cần xem · ${t.do} cần sửa · tạm tính ${f0(nbbGiaTri())} đ`}
@@ -1728,10 +1734,10 @@ function nbbKiemBang(){nbbDocO();const A=nbbParse(NBB.txtA);if(!A.rows.length)re
   let rows=A.rows.map((r,i)=>nbbDung(r,NBB.ho,i));
   if(NBB.hai&&NBB.txtB.trim()){const B=nbbParse(NBB.txtB).rows.map((r,i)=>nbbDung(r,NBB.ho,i));const them=nbbSoSanh(rows,B);them.forEach(r=>{r.bo=true});rows=rows.concat(them)}
   rows.forEach(r=>{nbbKiem(r,NBB.ho);if(r.khac&&r.khac.length){r.ghi=[...r.khac,...r.ghi];if(r.tt==="xanh")r.tt="vang"}});
-  NBB.rows=rows;NBB.xn=false;NBB.loc="";nbbVe();toast(`Đã đọc ${A.rows.length} dòng${A.boQua.length?`, bỏ qua ${A.boQua.length} dòng không đúng khuôn`:""}`)}
+  if(A.thua)NBB.thua=A.thua;NBB.rows=rows;NBB.xn=false;NBB.loc="";nbbVe();toast(`Đã đọc ${A.rows.length} dòng${A.boQua.length?`, bỏ qua ${A.boQua.length} dòng không đúng khuôn`:""}`)}
 function nbbBang(){const el=document.getElementById("nbbBang");if(!el)return;const L=NBB.rows.map((r,i)=>[r,i]).filter(([r])=>!NBB.loc||r.tt===NBB.loc);
   el.innerHTML=`<table class="nbbT"><thead><tr><th style="width:30px">STT</th><th style="width:112px">Nhóm</th><th style="width:150px">Tên</th><th style="width:150px">Quy cách</th><th style="width:56px">ĐVT</th><th style="width:70px">Số lượng</th><th style="width:100px">Ghi chú</th><th style="width:250px">Dòng giá dò được</th><th style="width:26px"></th></tr></thead><tbody>
-  ${L.map(([r,i])=>{const m=NBB_MAU[r.tt];const bg=r.nhom==="Công trình"||r.nhom==="Tài sản khác"?nbbBg(NBB.ho,r.nhom):null;const s=bg&&r.ma&&bg.dong.find(d=>d.ma===r.ma);
+  ${L.map(([r,i])=>{const m=NBB_MAU[r.tt];const bg=NBB_CO_BG.includes(r.nhom)?nbbBg(NBB.ho,r.nhom):null;const s=bg&&r.ma&&bg.dong.find(d=>d.ma===r.ma);
    return `<tr style="background:${r.bo?'#f1f1f1':m[0]};${r.bo?'opacity:.55':''}"><td class="mute">${esc(r.stt)}</td>
    <td><select class="fl" onchange="nbbSua(${i},'nhomIn',this.value)">${NBB_NHOM_IN.map(g=>`<option ${g===r.nhomIn?'selected':''}>${g}</option>`).join("")}${NBB_NHOM_IN.includes(r.nhomIn)?"":`<option selected>${esc(r.nhomIn)}</option>`}</select></td>
    <td><input class="fl" value="${esc(r.ten)}" onchange="nbbSua(${i},'ten',this.value)"></td><td><input class="fl" value="${esc(r.qc)}" onchange="nbbSua(${i},'qc',this.value)"></td>
@@ -1768,14 +1774,16 @@ async function nbbLuuDrive(){if(!NBB.imgs.length)return;if(!NBB.ho.id)return toa
   catch(e){nbbVe();toast(/Hàm không tồn tại|không hỗ trợ|unknown|fn/i.test(e.message)?"Máy chủ chưa có chức năng lưu ảnh (cần thêm hàm luuAnh vào Apps Script). Ảnh vẫn xem tạm được trên máy.":"Chưa lưu được ảnh: "+e.message,7000)}}
 /* nháp & xác nhận */
 function nbbLuuNhap(){nbbDocO();const x=NBB.ho;if(!NBB.rows.length)return toast("Chưa có dòng nào để lưu — dán bảng và bấm «Kiểm tra bảng» trước");
-  const b={id:"bb"+Date.now().toString(36),ngay:NBB.ngay,to:NBB.to,by:ME?ME.ten:"",at:new Date().toISOString().slice(0,16),rows:NBB.rows.map(r=>{const o={stt:r.stt,nhomIn:r.nhomIn,ten:r.ten,qc:r.qc,dvt:r.dvt,slRaw:r.slRaw,gc:r.gc};if(r.bo)o.bo=1;if(r.tay)o.tay=1;if(r.ma&&r.tay)o.ma=r.ma;if(r.giaTay)o.giaTay=r.giaTay;return o}),anh:NBB.anh||[]};
+  const b={id:"bb"+Date.now().toString(36),ngay:NBB.ngay,to:NBB.to,by:ME?ME.ten:"",at:new Date().toISOString().slice(0,16),rows:NBB.rows.map(r=>{const o={stt:r.stt,nhomIn:r.nhomIn,ten:r.ten,qc:r.qc,dvt:r.dvt,slRaw:r.slRaw,gc:r.gc};if(r.bo)o.bo=1;if(r.tay)o.tay=1;if(r.ma&&r.tay)o.ma=r.ma;if(r.giaTay)o.giaTay=r.giaTay;return o}),anh:NBB.anh||[],thua:NBB.thua||null};
   _ho.bbNhap=[b];saveHo(true);toast("Đã lưu nháp — chưa áp vào hộ, chưa xuất được Word")}
 function nbbXacNhan(){if(!NBB.xn)return;const x=_ho,L=NBB.rows.filter(r=>!r.bo);if(!L.length)return toast("Không có dòng nào để áp");
   const loi=L.filter(r=>isNaN(r.sl)||r.sl<=0||!String(r.ten).trim());if(loi.length)return toast(loi.length+" dòng còn thiếu tên hoặc số lượng không hợp lệ — sửa hoặc bỏ dòng rồi xác nhận",6000);
   const nguon={bb:"bb"+Date.now().toString(36),ngay:NBB.ngay,to:NBB.to,by:ME?ME.ten:"",at:new Date().toISOString().slice(0,16)};let cg=0;const nb=nguon.bb;
-  L.forEach(r=>{const bg=r.nhom==="Công trình"||r.nhom==="Tài sản khác"?nbbBg(x,r.nhom):null;const s=bg&&r.ma?bg.dong.find(d=>d.ma===r.ma):null;const qcG=r.qc||(s&&s.ten.includes(" — ")?s.ten.slice(s.ten.indexOf(" — ")+3):"");
-    const l={nhom:r.nhom,ten:String(r.ten).trim()+(qcG?" — "+qcG:""),kl:r.sl,dvt:(r.dvt||(s&&s.dvt)||"").trim(),gia:+r.gia||0,hs:100,tl:100,csl:s?"Theo bảng giá":(r.gia?"Nhập tay":""),nb};
-    if(s){l.src=bg.id+"|"+s.ma;if(/^Q60-[CL]/.test(s.ma))l.tl=x.vuon||100}if(!l.gia)cg++;if(r.gc&&String(r.gc).trim())l.gc=String(r.gc).trim();x.kk.push(l)});
+  L.forEach(r=>{const bg=NBB_CO_BG.includes(r.nhom)?nbbBg(x,r.nhom):null;const s=bg&&r.ma?bg.dong.find(d=>d.ma===r.ma):null;const dat=r.nhom==="Đất";const qcG=dat?"":(r.qc||(s&&s.ten.includes(" — ")?s.ten.slice(s.ten.indexOf(" — ")+3):""));
+    const l={nhom:r.nhom,ten:String(r.ten).trim()+(qcG?" — "+qcG:""),kl:r.sl,dvt:dat?"m²":(r.dvt||(s&&s.dvt)||"").trim(),gia:+r.gia||0,hs:100,tl:100,csl:s?"Theo bảng giá":(r.gia?"Nhập tay":""),nb};
+    if(s){l.src=bg.id+"|"+s.ma;if(/^Q60-[CL]/.test(s.ma))l.tl=x.vuon||100}if(!l.gia)cg++;const gcs=[dat?r.qc:"",r.gc].map(v=>String(v||"").trim()).filter(Boolean).join("; ");if(gcs)l.gc=gcs;x.kk.push(l)});
+  const T=NBB.thua;if(T){[["to",1],["thua",2],["to04",3],["thua04",4],["toUB",5],["thuaUB",6]].forEach(([f,k])=>{const v=String(T[k-1]||"").trim();if(v&&!String(x[f]||"").trim())x[f]=v});const tong=nbbSo(T[6]);if(!isNaN(tong)&&tong>0&&!(+x.dt))x.dt=tong}
+  if(L.some(r=>r.nhom==="Đất")&&!String(x.loaiDat||"").trim())x.loaiDat=L.filter(r=>r.nhom==="Đất").map(r=>String(r.ten).trim()).join("; ");
   x.bbXn=(x.bbXn||[]);x.bbXn.push({id:nguon.bb,ngay:NBB.ngay,to:NBB.to,by:nguon.by,at:nguon.at,soDong:L.length,anh:NBB.anh||[]});x.bbNhap=[];
   x.apBy=nguon.by;x.apAt=new Date().toLocaleString("vi-VN",{hour:"2-digit",minute:"2-digit",day:"2-digit",month:"2-digit"});
   const n=L.length;nbbDong0();saveHo(true);openHo(null,x);toast(`Đã xác nhận: áp ${n} dòng vào hộ${cg?`, ${cg} dòng chưa có đơn giá`:""}. Có thể xuất Word.`,6000)}
