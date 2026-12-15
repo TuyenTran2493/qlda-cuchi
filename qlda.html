@@ -2181,7 +2181,7 @@ function paXuat(ca){const L=ca?PA.ids.map(id=>S.gp.ho.find(h=>h.id===id)).filter
   else ok.forEach((x,i)=>setTimeout(()=>dl(ten(x)+".doc",paDoc(paNoiDung(x)),"application/msword"),i*400));
   toast(`Đã xuất ${ok.length} phương án${bo?` · bỏ qua ${bo} hộ`:""}${loi?` · lưu ý ${loi} hộ còn lỗi hồ sơ`:""}`,5000)}
 function paGhi(x,patch){Object.assign(x,{pa:Object.assign({},x.pa||{},patch)});save()}
-function paTrinh(){const x=paHo();if(!canHo(x))return toast("Hộ không giao cho bạn");const v=paViec(x).filter(([k])=>k!=="gia");if(v.length)return toast("Chưa trình được — còn "+v.length+" việc: "+v[0][1],6000);
+function paTrinh(){const x=paHo();if(!canHo(x))return toast("Hộ không giao cho bạn");const v=paViec(x).filter(([k])=>k!=="gia"&&k!=="mau");if(v.length)return toast("Chưa trình được — còn "+v.length+" việc: "+v[0][1],6000);
   const ln=(document.getElementById("paLN")||{}).value||"";const sua=paLayNhap(x.id);const room=45000-JSON.stringify(x).length;const html=sua&&sua.length<room?sua:"";
   if(sua&&!html)toast("Bản sửa quá dài để lưu lên máy chủ — người duyệt sẽ xem bản tự động",6000);
   paGhi(x,{tt:"trinh",trinhBy:ME?ME.ten:"",trinhAt:paGio(),loiNhan:ln,tien:Math.round(hoTien(x)),html,ghiTra:""});PA.ln=undefined;paVe();toast("Đã chốt trình phương án hộ "+x.ma)}
@@ -2348,7 +2348,7 @@ function mauSoBlock(x){const L=mauDS(x.da),cur=paMauCua(x),q=vnz(PA.qm||"");
    ${L.length>3?`<input class="fl" placeholder="Tìm mẫu theo tên…" value="${esc(PA.qm||"")}" oninput="PA.qm=this.value;paVe()" style="width:100%;margin-bottom:4px">`:""}
    <div class="maus">${it("","Mẫu hệ thống (tự động)","Phương án chi tiết dựng sẵn trong app",!cur)}
    ${L.filter(m=>!q||vnz(m.ten).includes(q)).map(m=>it(m._id,m.ten,`${m.da?(m.da===x.da?"Riêng dự án này":"Riêng dự án "+esc(((DA(m.da)||{}).ten||"khác").slice(0,24))):"Mẫu chung"} · ${mauKhoa(m.html).length} trường · ${esc(m.by||"")}`,cur&&cur._id===m._id,`<span class="mact"><a href="#" title="Sửa mẫu" onclick="event.stopPropagation();PA.mau='${m._id}';PA.suaMau=true;PA.tab='vb';paVe();return false">✎</a><a href="#" title="Xóa mẫu" onclick="event.stopPropagation();mauXoa('${m._id}');return false">🗑</a></span>`)).join("")}</div>
-   <div class="small mute" style="margin:4px 0 10px">Mẫu chọn ở đây là mẫu mặc định của dự án cho mọi người.</div>`}
+   <div class="small mute" style="margin:4px 0 10px">Mẫu chọn ở đây là mẫu mặc định của dự án cho mọi người. <a href="#" onclick="mauTenTruong();return false">Tên trường gõ sẵn trong Word</a></div>`}
 {const st=document.createElement("style");st.textContent=`.maus{border:1px solid #eef0f4;border-radius:6px;max-height:220px;overflow:auto}.mau{display:flex;gap:6px;align-items:center;padding:6px 8px;border-bottom:1px solid #f1f2f4;cursor:pointer;font-size:12px}.mau>div{flex:1;min-width:0}.mau.on{background:#eef4ff;border-left:3px solid #1f3d6e}.mact a{margin-left:6px;text-decoration:none}
 .mtk{background:#dff3e6;color:#1d6b3a;border:1px solid #9fd5b3;border-radius:4px;padding:0 3px;font-family:Arial,sans-serif;font-size:10pt;white-space:nowrap;user-select:all}.mtk.mtb{display:inline-block;background:#e6eefb;color:#1f3d6e;border-color:#b5c8ea;padding:6px 10px;margin:4px 0}`;document.head.appendChild(st)}
 
@@ -2410,6 +2410,44 @@ function mauVa2(m){let h=m.html,o=h;const W="(?:\\s|&nbsp;|<[^>]+>)*",D="(?:…|
   if(h!==o){m.html=h;return true}return false}
 {const _g=mauTuGan;mauTuGan=function(html){const [h,n]=_g(html);const m={html:h};mauVa2(m);return [m.html,(m.html.match(/\{\{\w+\}\}/g)||[]).length||n]}}
 {const _m=paMo;paMo=function(sc,id){let doi=0;(S.mau||[]).forEach(m=>{if(!m.va2){mauVa2(m);m.va2=paGio();doi++}});if(doi)save();return _m(sc,id)}}
+
+/* ---- mẫu nạp: thêm «thửa đất số …» sau «nay là» (như mẫu hệ thống), sửa «xã xã»; báo trường hộ đã có mà mẫu chưa có chỗ điền ---- */
+function mauVa3(m){let h=m.html,o=h;const W="(?:\\s|&nbsp;|<[^>]+>)*";const R=(s,f)=>new RegExp(s,f||"i");
+  if(!/\{\{thua\}\}/.test(h))h=h.replace(R("(nay là"+W+")(tờ bản đồ số"+W+"\\{\\{to\\}\\})"),"$1thửa đất số {{thua}}, $2");
+  h=h.replace(/xã(\s|&nbsp;)+xã(\s|&nbsp;)+Củ Chi/g,"xã Củ Chi");if(h!==o){m.html=h;return true}return false}
+{const _g=mauTuGan;mauTuGan=function(html){const [h,n]=_g(html);const m={html:h};mauVa3(m);return [m.html,(m.html.match(/\{\{\w+\}\}/g)||[]).length||n]}}
+{const _m=paMo;paMo=function(sc,id){let doi=0;(S.mau||[]).forEach(m=>{if(!m.va3){mauVa3(m);m.va3=paGio();doi++}});if(doi)save();return _m(sc,id)}}
+const MAU_GOI=["chuHo","cccd","dc","sdt","maHo","to","thua","toUB","thuaUB","to04","thua04","dt","loaiDat","gcn","tranhChap","tbTH","ngayBB","gxnPL","gxnNN","bdHT","ngayBDHT","tdc","duAn","paTTSo","paTTNgay","qdPD","qdPDNgay"];
+function mauThieuCho(x){const m=paMauCua(x);if(!m)return [];const ks=new Set(mauKhoa(m.html));const d=DA(x.da)||{};
+  if(ks.has("chuHoHoa"))ks.add("chuHo");if(ks.has("duAnHoa"))ks.add("duAn");
+  return MAU_GOI.filter(k=>!ks.has(k)&&MAU_K[k]&&String(MAU_K[k][3](x,d)??"").trim()).map(k=>MAU_K[k][1])}
+{const _v=paViec;paViec=function(x){const v=_v(x);const t=mauThieuCho(x);if(t.length)v.push(["mau","Mẫu đang dùng chưa có chỗ điền: "+t.join(", ")+" — bấm «✎ Sửa mẫu» để chèn"]);return v}}
+
+
+/* ---- nhận trường gõ sẵn trong Word: «Tên trường» / [Tên trường] / {{khoa}} — chắc chắn, không phụ thuộc đoán nhãn ---- */
+const MAU_ALIAS={chuHo:["chu ho","ho va ten","ho ten","ten chu ho","ong ba","nguoi co dat"],chuHoHoa:["chu ho in hoa","ten chu ho in hoa"],cccd:["cccd","can cuoc","can cuoc cong dan","so cccd","cmnd"],dc:["dia chi","dia chi thuong tru","thuong tru"],dcLienLac:["dia chi lien lac"],dcGiay:["dia chi theo giay","dia chi giay dat"],sdt:["sdt","dien thoai","so dien thoai"],maHo:["ma ho","ma ho so","ma hs"],
+ thua:["so thua","thua","thua 2025","so thua 2025","thua dat 2025"],to:["to","to ban do","so to","to 2025","to ban do 2025"],thuaUB:["thua 02","thua 02/ub","thua 02/ct-ub","thua ub"],toUB:["to 02","to 02/ub","to 02/ct-ub","to ub"],thua04:["thua 2004","so thua 2004"],to04:["to 2004","to ban do 2004"],
+ dt:["dien tich","dien tich thu hoi","dt thu hoi"],loaiDat:["loai dat","loai dat thu hoi"],gcn:["gcn","giay chung nhan","so gcn"],anhHuong:["anh huong"],tranhChap:["tranh chap","tinh trang tranh chap"],tbTH:["thong bao thu hoi","so thong bao thu hoi","tb thu hoi"],ngayBB:["ngay bien ban","ngay kiem dem","ngay bien ban kiem dem"],gxnPL:["giay xac nhan phap ly"],gxnNN:["giay xac nhan nong nghiep"],bdHT:["ban do hien trang"],ngayBDHT:["ngay ban do hien trang"],tdc:["tai dinh cu","bo tri tai dinh cu"],
+ duAn:["du an","ten du an"],duAnHoa:["du an in hoa","ten du an in hoa"],maDuAn:["ma du an"],qdThuHoi:["qd thu hoi","quyet dinh thu hoi"],paTTSo:["phuong an tong the","so phuong an tong the","pa tong the"],paTTNgay:["ngay phuong an tong the","ngay pa tong the"],qdPD:["quyet dinh phe duyet","so quyet dinh phe duyet","qd phe duyet"],qdPDNgay:["ngay quyet dinh phe duyet","ngay qd phe duyet"],
+ tienDat:["tien dat"],tienCT:["tien cong trinh"],tienTS:["tien tai san","tien cay trong"],tienHT:["tien ho tro"],tong:["tong","tong tien","tong so tien"],tongChu:["bang chu","tong tien bang chu","so tien bang chu"],
+ bangTatCa:["bang","bang tat ca","bang boi thuong","bang ap gia"],bangDat:["bang dat"],bangCT:["bang cong trinh","bang vat kien truc"],bangTS:["bang tai san","bang cay trong","bang tai san khac"],bangHT:["bang ho tro"],
+ soPA:["so phuong an","so pa"],ngayKy:["ngay ky"],ngayKyChu:["ngay thang nam ky","ngay ky chu"],homNay:["hom nay","ngay xuat"],nguoiLap:["nguoi lap"]};
+const MAU_AL=(()=>{const m={};MAU_TR.forEach(t=>{m[vnz(t[1]).replace(/\(.*?\)/g,"").replace(/[^a-z0-9/ ]/g," ").replace(/\s+/g," ").trim()]=t[0];m[t[0].toLowerCase()]=t[0]});Object.entries(MAU_ALIAS).forEach(([k,a])=>a.forEach(s=>m[s]=k));return m})();
+function mauTimKhoa(s){const n=vnz(String(s).replace(/<[^>]+>/g,"")).replace(/[^a-z0-9/ ]/g," ").replace(/\s+/g," ").trim();return MAU_AL[n]||MAU_AL[n.replace(/^(so|ngay) /,"$1 ")]||null}
+function mauNgoac(html){let n=0;const h=html.replace(/(?:«|&laquo;|\[|\{\{?)((?:[^»\]}<]|<[^>]+>){1,140}?)(?:»|&raquo;|\]|\}\}?)/g,(m,a)=>{const k=mauTimKhoa(a);if(!k||!MAU_K[k])return m;n++;const tags=(a.match(/<[^>]+>/g)||[]).join("");return mauTok(k)+tags});return [h,n]}
+{const _g=mauTuGan;mauTuGan=function(html){const [h0,n0]=mauNgoac(html);const [h,n]=_g(h0);return [h,(h.match(/\{\{\w+\}\}/g)||[]).length||n+n0]}}
+/* báo kết quả ngay sau khi nạp: đã nhận trường nào, thông tin hộ nào chưa có chỗ */
+function mauBaoNap(m){const x=paHo();const ks=mauKhoa(m.html);const thieu=x?mauThieuCho(x):[];const bang=[...new DOMParser().parseFromString(m.html,"text/html").querySelectorAll("table")].map(mauNhomBang).filter(Boolean);
+  hdHop("napBox",`<h3 style="margin-top:0">📄 Đã nạp mẫu «${esc(m.ten)}»</h3>
+   <div class="small"><b style="color:#2e7d43">✓ Nhận được ${ks.length} trường:</b> ${ks.map(k=>esc(MAU_K[k][1])).join(", ")||"—"}</div>
+   ${bang.length?`<div class="small" style="margin-top:6px"><b style="color:#2e7d43">✓ ${bang.length} bảng tiền sẽ tự điền:</b> ${bang.join(", ")}</div>`:""}
+   ${thieu.length?`<div class="small" style="margin-top:6px;background:#fff7ed;border-radius:6px;padding:6px 8px"><b style="color:#9a5512">⚠ Hộ đang xem có thông tin nhưng mẫu chưa có chỗ điền:</b> ${thieu.map(esc).join(", ")}.<br>Bấm «Sửa mẫu» rồi chèn vào đúng chỗ — hoặc lần sau gõ sẵn trong Word, ví dụ «Số thửa».</div>`:`<div class="small" style="margin-top:6px;color:#2e7d43">✓ Mọi thông tin của hộ đang xem đều có chỗ điền.</div>`}
+   <div class="row" style="margin-top:10px;gap:8px"><a href="#" class="small" onclick="mauTenTruong();return false">Xem tên trường để gõ trong Word</a><span style="flex:1"></span><button class="btn" onclick="document.getElementById('napBox').remove()">Xem trên giấy</button><button class="btn p" onclick="document.getElementById('napBox').remove();PA.suaMau=true;paVe()">✎ Sửa mẫu</button></div>`,620)}
+function mauTenTruong(){const gs=[...new Set(MAU_TR.map(t=>t[2]))];
+  hdHop("ttBox",`<div class="row"><h3 style="margin:0">Tên trường gõ trong file Word</h3><span style="flex:1"></span><button class="btn s" onclick="document.getElementById('ttBox').remove()">✕</button></div>
+   <div class="small mute" style="margin:6px 0 10px">Trong file Word mẫu, chỗ nào cần điền thì gõ tên trường trong ngoặc «» (hoặc []), ví dụ: <b>Họ và tên: «Chủ hộ»</b>, <b>thửa đất số «Số thửa», tờ bản đồ số «Tờ bản đồ»</b>. Bảng tiền: gõ «Bảng đất» / «Bảng công trình» / «Bảng tài sản» / «Bảng hỗ trợ» / «Bảng» (tất cả) ở một dòng riêng — hoặc giữ bảng có sẵn trong mẫu (có cột STT và Thành tiền), app tự điền dòng. Nạp lên là app tự nhận, không phải gán lại.</div>
+   <div style="max-height:55vh;overflow:auto">${gs.map(g=>`<div class="small mute" style="font-weight:700;margin:8px 0 3px">${esc(g)}</div><table class="hdt"><tbody>${MAU_TR.filter(t=>t[2]===g).map(t=>{const al=(MAU_ALIAS[t[0]]||[]).slice(0,1)[0];return `<tr><td style="width:55%">${esc(t[1])}</td><td><code>«${esc(t[1].replace(/\s*\(.*?\)/g,""))}»</code>${al?` <span class="mute">hoặc «${esc(al)}»</span>`:""}</td></tr>`}).join("")}</tbody></table>`).join("")}</div>`,720)}
+{const _n=mauNap;mauNap=function(){const n0=S.mau.length;_n();const t=setInterval(()=>{if(S.mau.length>n0&&PA){clearInterval(t);const m=S.mau[S.mau.length-1];PA.suaMau=false;paVe();mauBaoNap(m)}},400);setTimeout(()=>clearInterval(t),120000)}}
 
 </script>
 </body>
