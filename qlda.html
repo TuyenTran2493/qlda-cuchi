@@ -2098,7 +2098,7 @@ function agLuu(){const T=agTinh(),ap=T.ok.concat(T.ck.filter(r=>AG.ck.has(r.x.id
 
 /* ---------- MÀN XUẤT PHƯƠNG ÁN CHI TIẾT ---------- */
 let PA=null;
-const paKey=id=>"paSua:"+id;
+const paKey=id=>{const x=S.gp.ho.find(h=>h.id===id);const m=x&&typeof paMauCua==="function"?paMauCua(x):null;return "paSua:"+id+(m?":"+m._id:"")};
 function paLayNhap(id){try{return localStorage.getItem(paKey(id))||""}catch(e){return ""}}
 function paGhiNhap(id,h){try{if(h)localStorage.setItem(paKey(id),h);else localStorage.removeItem(paKey(id))}catch(e){}}
 function paScope(sc){const L=sc==="chon"?hdSelList():sc==="tat"?hdLoc(hdBase()):[];return L.sort((a,b)=>String(a.ma).localeCompare(String(b.ma),"vi",{numeric:true}))}
@@ -2131,7 +2131,7 @@ function paVe(){if(!PA)return;const x=paHo();if(!x)return paDong();const d=DA(x.
     duyet:`Đã duyệt bởi ${esc(p.duyetBy||"")} lúc ${esc(String(p.duyetAt||"").replace("T"," "))} · Số ${esc(p.so||"")} ngày ${dvn(p.ngay)}. Hộ khoá — muốn sửa thì Quản trị mở khoá.`,
     tra:`Bị trả lại bởi ${esc(p.traBy||"")} lúc ${esc(String(p.traAt||"").replace("T"," "))}${p.ghiTra?`: <b>«${esc(p.ghiTra)}»</b>`:""}. Sửa xong thì Chốt trình lại.`}[tt];
   const vb=`<div class="patool"><button class="btn s" onclick="PA.zoom=Math.max(50,PA.zoom-10);paVe()">−</button><span class="small">${PA.zoom}%</span><button class="btn s" onclick="PA.zoom=Math.min(160,PA.zoom+10);paVe()">＋</button>
-     <span class="pill ${PA.hl?'on':''}" onclick="PA.hl=!PA.hl;paVe()">Tô nền chỗ điền</span>${sua?`<span class="pill" onclick="paBoSua()" title="Bỏ các chỗ đã sửa tay, lấy lại văn bản tự động từ dữ liệu hộ">↺ Bỏ bản sửa</span>`:""}
+     <span class="pill ${PA.hl?'on':''}" onclick="PA.hl=!PA.hl;paVe()">Tô nền chỗ điền</span>${paMauCua(x)?`<span class="pill" onclick="PA.suaMau=true;paVe()" title="Sửa mẫu «${esc(paMauCua(x).ten)}»: gán trường, sửa chữ">✎ Sửa mẫu</span>`:""}${sua?`<span class="pill" onclick="paBoSua()" title="Bỏ các chỗ đã sửa tay, lấy lại văn bản tự động từ dữ liệu hộ">↺ Bỏ bản sửa</span>`:""}
      <span style="flex:1"></span><span class="small mute">${edit?"Bấm vào giấy để sửa trực tiếp":"Chỉ xem"+(khoa?" — hộ đang khoá":"")}</span>
      <button class="btn s" onclick="paXuat(false)">⇩ Word hộ này</button>${PA.ids.length>1?`<button class="btn s" onclick="paXuat(true)">⇩ Word ${PA.ids.length} hộ</button><label class="small" style="display:inline-flex;gap:4px;align-items:center"><input type="checkbox" ${PA.moiHo?'checked':''} onchange="PA.moiHo=this.checked">Mỗi hộ một file</label>`:""}</div>
      <div class="pawrap"><div class="papage" id="paPage" style="zoom:${PA.zoom/100}" ${edit?'contenteditable="true" spellcheck="false"':""} oninput="paSuaGo()">${paNoiDung(x)}</div></div>`;
@@ -2148,7 +2148,7 @@ function paVe(){if(!PA)return;const x=paHo();if(!x)return paDong();const d=DA(x.
    <div class="pasub"><div style="flex:1"><span class="small" style="background:#f1f2f4;border-radius:4px;padding:1px 6px">${tl}</span> <span class="small mute">Người duyệt: ${esc(p.duyetBy||"Quản trị / Trưởng ban")}</span><div class="small" style="margin-top:3px">${moTa}</div></div>
      <div style="width:38%"><div class="small mute">Lời nhắn cho người duyệt (không bắt buộc)</div><textarea id="paLN" rows="2" class="fl" style="width:100%" ${tt==="nhap"||tt==="tra"?"":"disabled"} placeholder="Đã sửa gì…" onchange="PA.ln=this.value">${esc(PA.ln??p.loiNhan??"")}</textarea></div></div>
    <div class="pabody"><div class="paL">
-     <div class="small mute" style="font-weight:700;margin-bottom:4px">PHẠM VI</div>
+     ${mauSoBlock(x)}<div class="small mute" style="font-weight:700;margin-bottom:4px">PHẠM VI</div>
      <div class="seg" style="display:flex">${[["mot","Một hộ"],["chon","Đã chọn · "+gpSel.size],["tat","Tất cả · "+hdLoc(hdBase()).length]].map(([k,l])=>`<b class="${PA.sc===k?'on':''}" style="flex:1;text-align:center" onclick="${k==='chon'&&!gpSel.size?"toast('Chưa chọn hộ nào ở danh sách')":`paMo('${k}','${x.id}')`}">${l}</b>`).join("")}</div>
      <div class="small mute" style="margin:6px 0">${PA.sc==="mot"?"Xuất riêng hộ đang xem.":PA.sc==="chon"?"Xuất các hộ đã chọn ở danh sách.":"Xuất mọi hộ đang lọc ở danh sách."}</div>
      <div class="pacur"><button class="btn s" ${PA.i?"":"disabled"} onclick="paDi(-1)">‹</button><div style="flex:1;text-align:center"><div class="small mute">ĐANG XEM · HỘ ${PA.i+1}/${PA.ids.length}</div><b class="small">${esc(x.ma)} · ${esc(x.ten||"")}</b></div><button class="btn s" ${PA.i<PA.ids.length-1?"":"disabled"} onclick="paDi(1)">›</button></div>
@@ -2157,14 +2157,14 @@ function paVe(){if(!PA)return;const x=paHo();if(!x)return paDong();const d=DA(x.
      <div class="small" style="margin-top:6px;background:#fde9d6;border-radius:6px;padding:5px 8px;color:#9a5512">${L.filter(h=>hoLuat(h).length).length} hộ chưa qua 7 luật · ${L.filter(h=>paTT(h)==="duyet").length} hộ đã duyệt</div>`:""}
    </div>
    <div class="paC"><div class="patabs"><b class="${PA.tab==='vb'?'on':''}" onclick="PA.tab='vb';paVe()">Văn bản</b><b class="${PA.tab==='bang'?'on':''}" onclick="PA.tab='bang';paVe()">Bảng bồi thường, hỗ trợ <span class="small mute">${(x.kk||[]).length} dòng · ${f0(hoTien(x))}</span></b></div>
-     <div class="paCin">${PA.tab==="vb"?vb:bang}</div></div>
+     <div class="paCin">${PA.tab==="vb"?(PA.suaMau&&paMauCua(x)?mauKhung(x):vb):bang}</div></div>
    <div class="paR"><b>Trường &amp; giá trị · hộ ${esc(x.ma)}</b>
      <div style="margin:6px 0"><span class="tg" style="color:#b03a2e;background:#fde4e2">⚠ Thiếu ${thieu}</span> <span class="tg" style="color:#9a5512;background:#fde9d6">⏳ Điền khi duyệt 2</span> <span class="tg" style="color:#2e7d43;background:#e3f3e7">✓ Đã điền ${dien}</span></div>
      <div class="paviec"><b style="font-size:20px">${viec.length}</b> <span class="small">việc còn phải xử lý trước khi ký</span>${viec.length?`<ul>${viec.map(([k,t])=>`<li>${esc(t)}</li>`).join("")}</ul>`:'<div class="small" style="color:#2e7d43">✓ Không còn việc nào — trình được.</div>'}</div>
      ${TR.map(([g,F])=>`<div class="small mute" style="font-weight:700;margin:10px 0 4px">${esc(g)}</div>${F.map(([l,v,k,che])=>{const has=String(v??"").trim();const show=has?(che?"•••••"+esc(String(v).slice(-3)):esc(String(v))):"";
        return `<div class="pafl ${has?'':'miss'}" ${has&&!che?`onclick="paTim(${JSON.stringify(String(v)).replace(/"/g,"&quot;")})" title="Bấm để tìm trên giấy"`:""}><span class="k">${esc(l)}</span><span class="v">${has?show:k==="duyet"?'<i class="mute">điền khi duyệt</i>':'<b style="color:#c0392b">⚠ thiếu</b>'}</span>${!has&&k!=="duyet"?`<a href="#" class="small" onclick="event.stopPropagation();${k==='da'?"paSuaDA()":"paSuaHo()"};return false">Sửa</a>`:has?'<span class="ok">✓</span>':""}</div>`}).join("")}`).join("")}
      <div class="small mute" style="margin-top:10px">Bấm một trường đã điền để tìm chỗ đó trên giấy. Trường thiếu: bấm «Sửa» để mở nơi nhập. Sửa tay trên giấy chỉ áp cho bản này, không đổi dữ liệu hộ.</div></div></div>`;
-  if(PA.hl)paTo();}
+  if(PA.hl)paTo();if(PA.suaMau)mauDem();}
 function paTo(){const pg=document.getElementById("paPage");if(!pg)return;const w=document.createTreeWalker(pg,NodeFilter.SHOW_TEXT),ns=[];while(w.nextNode())if(/…{2,}|\.{4,}/.test(w.currentNode.nodeValue))ns.push(w.currentNode);
   ns.forEach(t=>{const f=document.createDocumentFragment();t.nodeValue.split(/(…{2,}|\.{4,})/).forEach((s,i)=>{if(!s)return;if(i%2){const m=document.createElement("span");m.className="padot";m.dataset.hl="1";m.textContent=s;f.appendChild(m)}else f.appendChild(document.createTextNode(s))});t.parentNode.replaceChild(f,t)})}
 function paSach(){const pg=document.getElementById("paPage");if(!pg)return "";const c=pg.cloneNode(true);c.querySelectorAll("[data-hl]").forEach(m=>m.replaceWith(document.createTextNode(m.textContent)));c.querySelectorAll(".pafl-hit").forEach(m=>m.classList.remove("pafl-hit"));return c.innerHTML}
@@ -2226,7 +2226,7 @@ table.hdt .stp{font-size:11px}table.hdt .ph{white-space:nowrap}.paL .seg b{font-
 .patool{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding-bottom:8px;border-bottom:1px solid #eef0f4;margin-bottom:10px}
 .pawrap{background:#e9ecf1;padding:18px;border-radius:6px;overflow:auto}.papage{background:#fff;width:21cm;min-height:29.7cm;margin:0 auto;padding:2cm 1.5cm 2cm 3cm;box-shadow:0 2px 10px rgba(0,0,0,.15);font-family:'Times New Roman',serif;font-size:13pt;color:#000;box-sizing:border-box;outline:none;line-height:1.3}
 .papage p{margin:3pt 0}.papage table{font-family:'Times New Roman',serif}.papage[contenteditable]:focus{box-shadow:0 0 0 2px #b8893b,0 2px 10px rgba(0,0,0,.15)}
-.padot{background:#fde9d6;color:#9a5512;border-radius:2px}
+.padot{background:#fde9d6;color:#9a5512;border-radius:2px}.papage td,.papage th{border-bottom:none;padding:0 2px;background:none;font-size:inherit}.papage tr:hover td{background:none}
 .paviec{background:#fff7ed;border:1px solid #fde1c4;border-radius:8px;padding:8px 10px;margin:6px 0}.paviec ul{margin:4px 0 0 16px;padding:0;font-size:12px;color:#9a5512}
 .pafl{display:flex;gap:6px;align-items:center;border:1px solid #eef0f4;border-radius:6px;padding:5px 8px;margin-bottom:4px;font-size:12px;cursor:pointer}.pafl:hover{background:#f7f9fc}.pafl .k{color:#6b7280;width:118px;flex:none}.pafl .v{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pafl .ok{color:#2e7d43}.pafl.miss{border-color:#f6c9c3;background:#fff8f7;cursor:default}
 @media(max-width:1200px){.hdkpis{grid-template-columns:repeat(3,1fr)}.paR{width:240px}.paL{width:200px}}
@@ -2251,6 +2251,106 @@ function hoXoaLam(ids){const cu=S.gp.ho.filter(h=>ids.includes(h.id)).map(h=>{co
   u.querySelector("button").onclick=()=>{cu.forEach(x=>{if(!S.gp.ho.some(h=>h.id===x.id))S.gp.ho.push(x)});save();u.remove();render();toast("Đã khôi phục "+cu.length+" hộ")};
   document.body.appendChild(u);setTimeout(()=>u.remove(),30000)}
 delHo=function(id){hoXoa([id])};
+
+
+/* =====================================================================
+   SỔ MẪU / NẠP MẪU phương án: nạp file Word (.docx) → HTML, gán trường {{khoa}},
+   lưu dùng chung (DuLieu loai "mau"), chọn mẫu theo dự án
+   ===================================================================== */
+ARR.push("mau");S.mau=S.mau||[];
+const m2s=n=>(Math.round((+n||0)*100)/100).toLocaleString("vi-VN");
+function mauBang(x,ns){const kk=x.kk||[],B="border:1px solid #000;padding:3px 4px;vertical-align:top",R="text-align:right";let out="";
+  (ns||NHOM).forEach((n,k)=>{const L=kk.filter(l=>l.nhom===n);if(!L.length&&ns&&ns.length>1)return;const ct=n==="Công trình";
+    const head=["STT",n==="Đất"?"Loại đất":"Loại tài sản",n==="Đất"?"Diện tích (m²)":"Số lượng","ĐVT","Đơn giá (đồng/ĐVT)",...(ct?["Chỉ số giá XD công (%)"]:[]),"Tỷ lệ (%)","Thành tiền (đồng)","Cơ sở pháp lý"];
+    out+=(ns&&ns.length>1?`<p style="margin:8pt 0 3pt"><b>${k+1}. ${esc(NHOM_TEN[n]||n)}</b></p>`:"")+`<table style="width:100%;border-collapse:collapse;font-size:11.5pt"><tr>${head.map(h=>`<td style="${B};font-weight:bold;text-align:center;vertical-align:middle">${h}</td>`).join("")}</tr>
+      ${L.map((l,i)=>`<tr><td style="${B};text-align:center">${i+1}</td><td style="${B}">${esc(l.ten||"")}</td><td style="${B};${R}">${m2s(l.kl)}</td><td style="${B};text-align:center">${esc(l.dvt||(n==="Đất"?"m²":""))}</td><td style="${B};${R}">${f0(l.gia)}</td>${ct?`<td style="${B};${R}">${l.hs??100}</td>`:""}<td style="${B};${R}">${l.tl??100}</td><td style="${B};${R}">${f0(ltt(l))}</td><td style="${B};font-size:10.5pt">${esc(l.csl||"")}</td></tr>`).join("")||`<tr>${head.map(()=>`<td style="${B}">&nbsp;</td>`).join("")}</tr>`}
+      <tr><td colspan="${ct?7:6}" style="${B};text-align:center"><b>TỔNG</b></td><td style="${B};${R}"><b>${f0(hoNhom(x,n))}</b></td><td style="${B}"></td></tr></table>`});
+  if(ns&&ns.length>1)out+=`<p style="margin:8pt 0"><b>TỔNG CỘNG: ${f0(hoTien(x))} đồng</b> <i>(Bằng chữ: ${esc(docSo(Math.round(hoTien(x))))})</i></p>`;return out}
+/* [khoá, nhãn, nhóm, hàm lấy giá trị (html), là bảng] */
+const MAU_TR=[
+ ["duAn","Tên dự án","Dự án",(x,d)=>d.ten],["duAnHoa","Tên dự án (CHỮ IN HOA)","Dự án",(x,d)=>d.ten&&String(d.ten).toUpperCase()],["maDuAn","Mã / công trình gắn với dự án","Dự án",(x,d)=>d.ma],
+ ["qdThuHoi","Căn cứ / QĐ thu hồi","Dự án",(x,d)=>d.qd],["paTTSo","Phương án tổng thể số","Dự án",(x,d)=>d.paSo],["paTTNgay","Ngày phương án tổng thể","Dự án",(x,d)=>d.paNgay&&dvn(d.paNgay)],
+ ["qdPD","Quyết định phê duyệt số","Dự án",(x,d)=>d.qdPD],["qdPDNgay","Ngày quyết định phê duyệt","Dự án",(x,d)=>d.qdNgay&&dvn(d.qdNgay)],
+ ["maHo","Mã hồ sơ hộ","Hộ",x=>x.ma],["chuHo","Họ và tên chủ hộ","Hộ",x=>x.ten],["chuHoHoa","Họ tên chủ hộ (IN HOA)","Hộ",x=>x.ten&&String(x.ten).toUpperCase()],["cccd","Căn cước công dân","Hộ",x=>x.cccd],["dc","Địa chỉ thường trú","Hộ",x=>x.dc],["dcLienLac","Địa chỉ liên lạc","Hộ",x=>x.lienlac],["dcGiay","Địa chỉ theo giấy đất","Hộ",x=>x.dcGiay],["sdt","Số điện thoại","Hộ",x=>x.sdt],
+ ["to","Tờ bản đồ (chỉnh lý 2025)","Thửa đất",x=>x.to],["thua","Số thửa (chỉnh lý 2025)","Thửa đất",x=>x.thua],["toUB","Tờ bản đồ 02/UB","Thửa đất",x=>x.toUB],["thuaUB","Thửa 02/UB","Thửa đất",x=>x.thuaUB],["dt","Diện tích thu hồi (m²)","Thửa đất",x=>+x.dt?m2s(x.dt):""],["loaiDat","Loại đất thu hồi","Thửa đất",x=>x.loaiDat],["gcn","Giấy chứng nhận QSDĐ","Thửa đất",x=>x.gcn],["anhHuong","Ảnh hưởng","Thửa đất",x=>x.anhHuong],["tranhChap","Tình trạng tranh chấp","Thửa đất",x=>x.tranhchap],
+ ["tbTH","Thông báo thu hồi đất","Hồ sơ",x=>x.tbTH],["ngayBB","Ngày biên bản kiểm đếm","Hồ sơ",x=>x.ngayBB&&dvn(x.ngayBB)],["gxnPL","Giấy xác nhận pháp lý, nguồn gốc đất","Hồ sơ",x=>x.gxnPL],["gxnNN","Giấy xác nhận sử dụng đất NN","Hồ sơ",x=>x.gxnNN],["bdHT","Bản đồ hiện trạng vị trí","Hồ sơ",x=>x.bdHT],
+ ["tienDat","Tiền bồi thường đất","Số tiền",x=>f0(hoNhom(x,"Đất"))],["tienCT","Tiền công trình, vật kiến trúc","Số tiền",x=>f0(hoNhom(x,"Công trình"))],["tienTS","Tiền cây trồng, tài sản khác","Số tiền",x=>f0(hoNhom(x,"Tài sản khác"))],["tienHT","Tiền hỗ trợ","Số tiền",x=>f0(hoNhom(x,"Hỗ trợ"))],["tong","Tổng tiền (số)","Số tiền",x=>f0(hoTien(x))],["tongChu","Tổng tiền (bằng chữ)","Số tiền",x=>docSo(Math.round(hoTien(x)))],
+ ["bangTatCa","BẢNG đầy đủ các nhóm + tổng cộng","Bảng đã áp giá",x=>mauBang(x,NHOM),1],["bangDat","BẢNG bồi thường đất","Bảng đã áp giá",x=>mauBang(x,["Đất"]),1],["bangCT","BẢNG công trình, vật kiến trúc","Bảng đã áp giá",x=>mauBang(x,["Công trình"]),1],["bangTS","BẢNG cây trồng, tài sản khác","Bảng đã áp giá",x=>mauBang(x,["Tài sản khác"]),1],["bangHT","BẢNG các khoản hỗ trợ","Bảng đã áp giá",x=>mauBang(x,["Hỗ trợ"]),1],
+ ["soPA","Số phương án (cấp khi duyệt)","Điền khi duyệt",x=>x.pa&&x.pa.so],["ngayKy","Ngày ký (dd/mm/yyyy, khi duyệt)","Điền khi duyệt",x=>x.pa&&x.pa.ngay&&dvn(x.pa.ngay)],["ngayKyChu","«ngày … tháng … năm …» khi duyệt","Điền khi duyệt",x=>{const n=tbNgay(x.pa&&x.pa.ngay);return n?`ngày ${n.d} tháng ${n.m} năm ${n.y}`:""}],
+ ["homNay","Ngày xuất (hôm nay)","Khác",()=>dvn(todayIso)],["nguoiLap","Người lập (tài khoản đang dùng)","Khác",()=>ME&&ME.ten]];
+const MAU_K=Object.fromEntries(MAU_TR.map(t=>[t[0],t]));
+const mauTok=k=>"{{"+k+"}}";
+function mauKhoa(html){return [...new Set([...String(html||"").matchAll(/\{\{(\w+)\}\}/g)].map(m=>m[1]))].filter(k=>MAU_K[k])}
+function mauRender(m,x){const d=DA(x.da)||{};return String(m.html||"").replace(/\{\{(\w+)\}\}/g,(s,k)=>{const t=MAU_K[k];if(!t)return s;const v=t[3](x,d);if(v===undefined||v===null||String(v).trim()==="")return t[4]?"":"…………";return t[4]?v:esc(String(v))})}
+function paMauCua(x){const d=DA(x.da)||{};const id=(PA&&PA.mau!==undefined)?PA.mau:(d.mauPA||"");return id?S.mau.find(m=>m._id===id)||null:null}
+function mauDS(da){return S.mau.filter(m=>(m.loai||"pa")==="pa"&&(!m.da||m.da===da))}
+/* --- bản sau ghi đè hàm cũ: văn bản theo mẫu đang dùng --- */
+{const _t=paTao;paTao=function(x){const m=paMauCua(x);return m?mauRender(m,x):_t(x)}}
+{const _tr=paTruong;paTruong=function(x){const m=paMauCua(x);if(!m)return _tr(x);const ks=mauKhoa(m.html);const d=DA(x.da)||{};const g={};
+  ks.forEach(k=>{const t=MAU_K[k];if(t[4])return;(g[t[2]]=g[t[2]]||[]).push([t[1],t[3](x,d),t[2]==="Dự án"?"da":t[2]==="Điền khi duyệt"?"duyet":"",k==="cccd"||k==="sdt"?"che":""])});
+  const o=Object.entries(g).filter(([n])=>n!=="Điền khi duyệt");if(g["Điền khi duyệt"])o.push(["Điền khi duyệt",g["Điền khi duyệt"]]);if(!o.length||o[0][0]==="Điền khi duyệt")o.unshift(["Mẫu chưa gán trường nào",[]]);return o}}
+
+/* --- nạp file Word --- */
+const loadJs=u=>new Promise((ok,no)=>{if(document.querySelector(`script[src="${u}"]`))return ok();const s=document.createElement("script");s.src=u;s.onload=ok;s.onerror=()=>no(new Error("Không tải được thư viện đọc Word"));document.head.appendChild(s)});
+async function mauTuDocx(buf){await loadJs("https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js");await loadJs("https://cdn.jsdelivr.net/npm/docx-preview@0.4.1/dist/docx-preview.min.js");
+  const box=document.createElement("div");box.style.cssText="position:fixed;left:-99999px;top:0;width:900px";const sty=document.createElement("div");document.body.append(box,sty);
+  try{await docx.renderAsync(buf,box,sty,{inWrapper:false,ignoreWidth:false,ignoreHeight:true,breakPages:false,renderHeaders:false,renderFooters:false,renderFootnotes:false,renderEndnotes:false,useBase64URL:true,ignoreLastRenderedPageBreak:true,experimental:false});
+    const sec=box.querySelector("section")||box;const root=sec.querySelector("article")||sec;
+    const INH=["font-weight","font-style","text-decoration-line","text-align","font-size","text-indent","line-height","color"],NON=["margin-top","margin-bottom","margin-left","margin-right","padding-left","padding-right","padding-top","padding-bottom","vertical-align","border-top","border-bottom","border-left","border-right","width","border-collapse"];
+    const walk=(el,pcs)=>{const cs=getComputedStyle(el),st=[];const tag=el.tagName;
+      INH.forEach(p=>{let v=cs.getPropertyValue(p);if(v!==pcs.getPropertyValue(p)||el===root){if(p==="font-size")v=(Math.round(parseFloat(v)*0.75*2)/2)+"pt";if(p==="text-decoration-line"){if(v!=="none")st.push("text-decoration:"+v);return}if(p==="color"&&/rgb\(0, 0, 0\)/.test(v))return;st.push(p+":"+v)}});
+      NON.forEach(p=>{const v=cs.getPropertyValue(p);if(!v||/^[01]px$|^auto$|^baseline$|^none$|^separate$/.test(v)||/^0px none/.test(v)||/none/.test(v)&&/^border/.test(p))return;if(p==="border-collapse"&&tag!=="TABLE")return;if(p==="vertical-align"&&!/^(TD|TH)$/.test(tag))return;
+        if(p==="width"&&!/^(TABLE|TD|TH)$/.test(tag))return;if(p==="width"&&tag==="TABLE"){st.push("width:100%");return}if(/^margin/.test(p)&&!/^(P|TABLE|LI|H\d)$/.test(tag))return;if(/^padding/.test(p)&&!/^(TD|TH)$/.test(tag))return;
+        st.push(p+":"+(p==="width"&&/px$/.test(v)?(Math.round(parseFloat(v)*0.75))+"pt":v))});
+      [...el.children].forEach(k=>walk(k,cs));el.removeAttribute("class");if(st.length)el.setAttribute("style",st.join(";"));else el.removeAttribute("style")};
+    walk(root,getComputedStyle(box));
+    root.querySelectorAll("svg").forEach(g=>{const l=g.querySelector("line");const w=l?Math.abs(parseFloat(l.getAttribute("x2"))-parseFloat(l.getAttribute("x1"))):60;const t=document.createTextNode("─".repeat(Math.max(4,Math.round(w/9))));const d=g.closest("div")||g;(d.parentNode&&d.parentNode.tagName==="SUP"?d.parentNode:d).replaceWith(t)});
+    root.querySelectorAll("img").forEach(i=>{if((i.getAttribute("src")||"").length>60000)i.remove()});
+    root.querySelectorAll("colgroup").forEach(c=>c.remove());
+    root.querySelectorAll("span:not([style])").forEach(s=>s.replaceWith(...s.childNodes));
+    root.querySelectorAll("span[style]").forEach(s=>{let n=s.nextSibling;while(n&&n.nodeType===1&&n.tagName==="SPAN"&&n.getAttribute("style")===s.getAttribute("style")){s.append(...n.childNodes);const m=n.nextSibling;n.remove();n=m}});
+    root.normalize();return root.innerHTML.replace(/<!--[\s\S]*?-->/g,"")}finally{box.remove();sty.remove()}}
+/* tự gán trường cho các chỗ chấm sau nhãn quen thuộc */
+const MAU_TU=[[/(họ và tên(?: chủ hộ)?\s*:?\s*)/i,"chuHo"],[/((?:ông|bà|ông\s*\(bà\))\s*)/i,"chuHo"],[/(căn cước công dân(?: số)?\s*:?\s*|cccd\s*(?:số)?\s*:?\s*)/i,"cccd"],[/(địa chỉ thường trú\s*:?\s*|địa chỉ tại\s*:?\s*)/i,"dc"],[/(địa chỉ liên lạc\s*:?\s*)/i,"dcLienLac"],[/(điện thoại(?: liên lạc)?\s*:?\s*)/i,"sdt"],[/(mã hồ sơ\s*:?\s*)/i,"maHo"],
+  [/(thửa đất số\s*|thửa số\s*)/i,"thua"],[/(tờ bản đồ số\s*)/i,"to"],[/(diện tích[^.:]{0,40}?(?:khoảng|thu hồi)\s*:?\s*)/i,"dt"],[/(loại đất(?: thu hồi)?\s*:?\s*)/i,"loaiDat"],[/((?:dự án|Dự án)\s*)/,"duAn"]];
+function mauTuGan(html){const box=document.createElement("div");box.innerHTML=html;let n=0;const w=document.createTreeWalker(box,NodeFilter.SHOW_TEXT),L=[];while(w.nextNode())L.push(w.currentNode);
+  L.forEach(t=>{let s=t.nodeValue,ch=false;MAU_TU.forEach(([re,k])=>{const R=new RegExp(re.source+"((?:…|\\.\\.\\.)(?:…|\\.)*)",re.flags.includes("i")?"gi":"g");s=s.replace(R,(m,a,dots)=>{ch=true;n++;return a+mauTok(k)})});if(ch)t.nodeValue=s});
+  return [box.innerHTML,n]}
+function mauNap(){if(!PA)return;const i=document.createElement("input");i.type="file";i.accept=".docx";i.onchange=async()=>{const f=i.files[0];if(!f)return;if(!/\.docx$/i.test(f.name))return toast("Chọn file Word dạng .docx (file .doc cũ thì mở bằng Word rồi Lưu thành .docx)",7000);
+  toast("Đang đọc file mẫu…",8000);try{const h0=await mauTuDocx(await f.arrayBuffer());const [h,n]=mauTuGan(h0);if(h.length>200000)return toast("Mẫu quá lớn (có nhiều ảnh?) — bỏ bớt ảnh rồi nạp lại",7000);
+    const x=paHo();const m={ten:f.name.replace(/\.docx$/i,""),loai:"pa",da:x?x.da:"",html:h,by:ME?ME.ten:"",at:paGio(),file:f.name};m._id=newId("mau");S.mau.push(m);
+    const d=DA(x&&x.da);if(d){d.mauPA=m._id}PA.mau=m._id;PA.suaMau=true;PA.tab="vb";save();paVe();toast(`Đã nạp mẫu «${m.ten}» — tự gán ${n} chỗ trống. Kiểm tra, gán thêm trường rồi bấm «Lưu mẫu».`,8000)}
+  catch(e){toast("Không đọc được file: "+e.message,7000)}};i.click()}
+function mauChon(id){const x=paHo();PA.mau=id;PA.suaMau=false;const d=DA(x&&x.da);if(d&&d.mauPA!==id){d.mauPA=id;save()}paVe()}
+function mauXoa(id){const m=S.mau.find(z=>z._id===id);if(!m)return;if(!isQT()&&m.by!==(ME&&ME.ten))return toast("Chỉ người nạp mẫu hoặc Quản trị mới xóa được");if(!confirm("Xóa mẫu «"+m.ten+"»?"))return;
+  S.mau=S.mau.filter(z=>z._id!==id);S.gp.duan.forEach(d=>{if(d.mauPA===id)d.mauPA=""});if(PA&&PA.mau===id)PA.mau="";PA.suaMau=false;save();paVe()}
+/* --- chế độ sửa mẫu: trường hiện thành nhãn, chèn / gán trường --- */
+function mauHienChip(html){return String(html).replace(/\{\{(\w+)\}\}/g,(s,k)=>{const t=MAU_K[k];return t?`<span class="mtk${t[4]?" mtb":""}" contenteditable="false" data-k="${k}">«${esc(t[1])}»</span>`:s})}
+function mauTuChip(el){const c=el.cloneNode(true);c.querySelectorAll(".mtk").forEach(s=>s.replaceWith(document.createTextNode(mauTok(s.dataset.k))));c.querySelectorAll("[data-hl]").forEach(m=>m.replaceWith(document.createTextNode(m.textContent)));return c.innerHTML}
+function mauChen(k){if(!k)return;const pg=document.getElementById("paPage");const sel=getSelection();let r=sel.rangeCount?sel.getRangeAt(0):null;
+  if(!r||!pg.contains(r.commonAncestorContainer))return toast("Bấm vào chỗ cần chèn trên giấy trước (hoặc bôi đen chữ «……» cần thay)",6000);
+  const t=MAU_K[k];const s=document.createElement("span");s.className="mtk"+(t[4]?" mtb":"");s.contentEditable="false";s.dataset.k=k;s.textContent="«"+t[1]+"»";
+  r.deleteContents();r.insertNode(s);r.setStartAfter(s);r.collapse(true);sel.removeAllRanges();sel.addRange(r);PA.mauDoi=true;mauDem()}
+function mauDem(){const pg=document.getElementById("paPage"),e=document.getElementById("mauDem");if(pg&&e)e.textContent=pg.querySelectorAll(".mtk").length+" chỗ đã gán trường · "+(pg.textContent.match(/…{2,}|\.{4,}/g)||[]).length+" chỗ chấm còn lại"}
+function mauLuu(){const m=S.mau.find(z=>z._id===PA.mau);const pg=document.getElementById("paPage");if(!m||!pg)return;
+  m.html=mauTuChip(pg);const t=document.getElementById("mauTen");if(t&&t.value.trim())m.ten=t.value.trim();const p=document.getElementById("mauPV");if(p)m.da=p.value;m.sua=paGio();m.suaBy=ME?ME.ten:"";
+  PA.suaMau=false;PA.mauDoi=false;save();paVe();toast("Đã lưu mẫu «"+m.ten+"» — "+mauKhoa(m.html).length+" trường")}
+function mauKhung(x){const m=S.mau.find(z=>z._id===PA.mau);if(!m)return "";const opt=g=>MAU_TR.filter(t=>t[2]===g).map(t=>`<option value="${t[0]}">${esc(t[1])}</option>`).join("");const gs=[...new Set(MAU_TR.map(t=>t[2]))];
+  return `<div class="patool" style="background:#fff8e8;border:1px solid #f0dcb0;border-radius:8px;padding:8px"><b>✎ Sửa mẫu</b><input id="mauTen" class="fl" style="width:220px" value="${esc(m.ten)}">
+    <select id="mauPV" class="fl"><option value="">Mẫu chung mọi dự án</option><option value="${esc(x.da)}" ${m.da===x.da?"selected":""}>Riêng dự án này</option></select>
+    <select class="fl" onchange="mauChen(this.value);this.value=''"><option value="">＋ Chèn / gán trường…</option>${gs.map(g=>`<optgroup label="${esc(g)}">${opt(g)}</optgroup>`).join("")}</select>
+    <span class="small mute" id="mauDem"></span><span style="flex:1"></span><button class="btn s" onclick="if(!PA.mauDoi||confirm('Bỏ các chỗ sửa mẫu chưa lưu?')){PA.suaMau=false;PA.mauDoi=false;paVe()}">Thoát</button><button class="btn p s" onclick="mauLuu()">Lưu mẫu</button>
+    <div class="small mute" style="width:100%">Bôi đen chỗ «……» trên giấy rồi chọn trường để gán; hoặc bấm vào một chỗ rồi chọn trường để chèn. Có thể gõ sửa chữ như trong Word. Ô màu xanh là trường — khi xuất sẽ tự điền theo từng hộ.</div></div>
+    <div class="pawrap"><div class="papage" id="paPage" style="zoom:${PA.zoom/100}" contenteditable="true" spellcheck="false" oninput="PA.mauDoi=true;mauDem()">${mauHienChip(m.html)}</div></div>`}
+function mauSoBlock(x){const L=mauDS(x.da),cur=paMauCua(x),q=vnz(PA.qm||"");
+  const it=(id,ten,sub,on,act)=>`<div class="mau ${on?'on':''}" onclick="mauChon('${id}')"><div><b>${esc(ten)}</b><div class="small mute">${sub}</div></div>${on?'<span class="tg" style="color:#1f3d6e;background:#e6eefb">Đang dùng</span>':""}${act||""}</div>`;
+  return `<div class="row" style="margin-bottom:4px"><b>Sổ mẫu · ${L.length+1}</b><span style="flex:1"></span><button class="btn s" onclick="mauNap()" title="Nạp file Word (.docx) làm mẫu phương án">＋ Nạp mẫu</button></div>
+   ${L.length>3?`<input class="fl" placeholder="Tìm mẫu theo tên…" value="${esc(PA.qm||"")}" oninput="PA.qm=this.value;paVe()" style="width:100%;margin-bottom:4px">`:""}
+   <div class="maus">${it("","Mẫu hệ thống (tự động)","Phương án chi tiết dựng sẵn trong app",!cur)}
+   ${L.filter(m=>!q||vnz(m.ten).includes(q)).map(m=>it(m._id,m.ten,`${m.da?"Riêng dự án":"Mẫu chung"} · ${mauKhoa(m.html).length} trường · ${esc(m.by||"")}`,cur&&cur._id===m._id,`<span class="mact"><a href="#" title="Sửa mẫu" onclick="event.stopPropagation();PA.mau='${m._id}';PA.suaMau=true;PA.tab='vb';paVe();return false">✎</a><a href="#" title="Xóa mẫu" onclick="event.stopPropagation();mauXoa('${m._id}');return false">🗑</a></span>`)).join("")}</div>
+   <div class="small mute" style="margin:4px 0 10px">Mẫu chọn ở đây là mẫu mặc định của dự án cho mọi người.</div>`}
+{const st=document.createElement("style");st.textContent=`.maus{border:1px solid #eef0f4;border-radius:6px;max-height:220px;overflow:auto}.mau{display:flex;gap:6px;align-items:center;padding:6px 8px;border-bottom:1px solid #f1f2f4;cursor:pointer;font-size:12px}.mau>div{flex:1;min-width:0}.mau.on{background:#eef4ff;border-left:3px solid #1f3d6e}.mact a{margin-left:6px;text-decoration:none}
+.mtk{background:#dff3e6;color:#1d6b3a;border:1px solid #9fd5b3;border-radius:4px;padding:0 3px;font-family:Arial,sans-serif;font-size:10pt;white-space:nowrap;user-select:all}.mtk.mtb{display:inline-block;background:#e6eefb;color:#1f3d6e;border-color:#b5c8ea;padding:6px 10px;margin:4px 0}`;document.head.appendChild(st)}
 
 </script>
 </body>
