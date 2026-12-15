@@ -2283,7 +2283,7 @@ const mauTok=k=>"{{"+k+"}}";
 function mauKhoa(html){return [...new Set([...String(html||"").matchAll(/\{\{(\w+)\}\}/g)].map(m=>m[1]))].filter(k=>MAU_K[k])}
 function mauRender(m,x){const d=DA(x.da)||{};return String(m.html||"").replace(/\{\{(\w+)\}\}/g,(s,k)=>{const t=MAU_K[k];if(!t)return s;const v=t[3](x,d);if(v===undefined||v===null||String(v).trim()==="")return t[4]?"":"…………";return t[4]?v:esc(String(v))})}
 function paMauCua(x){const d=DA(x.da)||{};const id=(PA&&PA.mau!==undefined)?PA.mau:(d.mauPA||"");return id?S.mau.find(m=>m._id===id)||null:null}
-function mauDS(da){return S.mau.filter(m=>(m.loai||"pa")==="pa"&&(!m.da||m.da===da))}
+function mauDS(da){return S.mau.filter(m=>(m.loai||"pa")==="pa").sort((a,b)=>(a.da===da?0:!a.da?1:2)-(b.da===da?0:!b.da?1:2))}
 /* --- bản sau ghi đè hàm cũ: văn bản theo mẫu đang dùng --- */
 {const _t=paTao;paTao=function(x){const m=paMauCua(x);return m?mauRender(m,x):_t(x)}}
 {const _tr=paTruong;paTruong=function(x){const m=paMauCua(x);if(!m)return _tr(x);const ks=mauKhoa(m.html);const d=DA(x.da)||{};const g={};
@@ -2318,7 +2318,7 @@ function mauTuGan(html){const box=document.createElement("div");box.innerHTML=ht
   return [box.innerHTML,n]}
 function mauNap(){if(!PA)return;const i=document.createElement("input");i.type="file";i.accept=".docx";i.onchange=async()=>{const f=i.files[0];if(!f)return;if(!/\.docx$/i.test(f.name))return toast("Chọn file Word dạng .docx (file .doc cũ thì mở bằng Word rồi Lưu thành .docx)",7000);
   toast("Đang đọc file mẫu…",8000);try{const h0=await mauTuDocx(await f.arrayBuffer());const [h,n]=mauTuGan(h0);if(h.length>200000)return toast("Mẫu quá lớn (có nhiều ảnh?) — bỏ bớt ảnh rồi nạp lại",7000);
-    const x=paHo();const m={ten:f.name.replace(/\.docx$/i,""),loai:"pa",da:x?x.da:"",html:h,by:ME?ME.ten:"",at:paGio(),file:f.name};m._id=newId("mau");S.mau.push(m);
+    const x=paHo();const m={ten:f.name.replace(/\.docx$/i,""),loai:"pa",da:"",html:h,by:ME?ME.ten:"",at:paGio(),file:f.name};m._id=newId("mau");S.mau.push(m);
     const d=DA(x&&x.da);if(d){d.mauPA=m._id}PA.mau=m._id;PA.suaMau=true;PA.tab="vb";save();paVe();toast(`Đã nạp mẫu «${m.ten}» — tự gán ${n} chỗ trống. Kiểm tra, gán thêm trường rồi bấm «Lưu mẫu».`,8000)}
   catch(e){toast("Không đọc được file: "+e.message,7000)}};i.click()}
 function mauChon(id){const x=paHo();PA.mau=id;PA.suaMau=false;const d=DA(x&&x.da);if(d&&d.mauPA!==id){d.mauPA=id;save()}paVe()}
@@ -2347,10 +2347,56 @@ function mauSoBlock(x){const L=mauDS(x.da),cur=paMauCua(x),q=vnz(PA.qm||"");
   return `<div class="row" style="margin-bottom:4px"><b>Sổ mẫu · ${L.length+1}</b><span style="flex:1"></span><button class="btn s" onclick="mauNap()" title="Nạp file Word (.docx) làm mẫu phương án">＋ Nạp mẫu</button></div>
    ${L.length>3?`<input class="fl" placeholder="Tìm mẫu theo tên…" value="${esc(PA.qm||"")}" oninput="PA.qm=this.value;paVe()" style="width:100%;margin-bottom:4px">`:""}
    <div class="maus">${it("","Mẫu hệ thống (tự động)","Phương án chi tiết dựng sẵn trong app",!cur)}
-   ${L.filter(m=>!q||vnz(m.ten).includes(q)).map(m=>it(m._id,m.ten,`${m.da?"Riêng dự án":"Mẫu chung"} · ${mauKhoa(m.html).length} trường · ${esc(m.by||"")}`,cur&&cur._id===m._id,`<span class="mact"><a href="#" title="Sửa mẫu" onclick="event.stopPropagation();PA.mau='${m._id}';PA.suaMau=true;PA.tab='vb';paVe();return false">✎</a><a href="#" title="Xóa mẫu" onclick="event.stopPropagation();mauXoa('${m._id}');return false">🗑</a></span>`)).join("")}</div>
+   ${L.filter(m=>!q||vnz(m.ten).includes(q)).map(m=>it(m._id,m.ten,`${m.da?(m.da===x.da?"Riêng dự án này":"Riêng dự án "+esc(((DA(m.da)||{}).ten||"khác").slice(0,24))):"Mẫu chung"} · ${mauKhoa(m.html).length} trường · ${esc(m.by||"")}`,cur&&cur._id===m._id,`<span class="mact"><a href="#" title="Sửa mẫu" onclick="event.stopPropagation();PA.mau='${m._id}';PA.suaMau=true;PA.tab='vb';paVe();return false">✎</a><a href="#" title="Xóa mẫu" onclick="event.stopPropagation();mauXoa('${m._id}');return false">🗑</a></span>`)).join("")}</div>
    <div class="small mute" style="margin:4px 0 10px">Mẫu chọn ở đây là mẫu mặc định của dự án cho mọi người.</div>`}
 {const st=document.createElement("style");st.textContent=`.maus{border:1px solid #eef0f4;border-radius:6px;max-height:220px;overflow:auto}.mau{display:flex;gap:6px;align-items:center;padding:6px 8px;border-bottom:1px solid #f1f2f4;cursor:pointer;font-size:12px}.mau>div{flex:1;min-width:0}.mau.on{background:#eef4ff;border-left:3px solid #1f3d6e}.mact a{margin-left:6px;text-decoration:none}
 .mtk{background:#dff3e6;color:#1d6b3a;border:1px solid #9fd5b3;border-radius:4px;padding:0 3px;font-family:Arial,sans-serif;font-size:10pt;white-space:nowrap;user-select:all}.mtk.mtb{display:inline-block;background:#e6eefb;color:#1f3d6e;border-color:#b5c8ea;padding:6px 10px;margin:4px 0}`;document.head.appendChild(st)}
+
+
+/* ---- mẫu Word: tự điền các bảng tiền có sẵn trong mẫu, thêm luật tự gán, giá trị trống hợp lý ---- */
+const mauColKey=t=>{t=vnz(t||"").trim();if(!t)return "";if(/^stt/.test(t))return "stt";if(/thanh tien/.test(t))return "tien";if(/don gia/.test(t))return "gia";if(/chi so gia/.test(t))return "hs";if(/ty le|muc ho tro|he so/.test(t))return "tl";
+  if(/don vi|dvt/.test(t))return "dvt";if(/dien tich|so luong|khoi luong/.test(t))return "kl";if(/co so phap ly|can cu/.test(t))return "csl";if(/ghi chu/.test(t))return "gc";if(/loai|ten |^ten|hang muc|noi dung|tai san|cay/.test(t))return "ten";return ""};
+function mauNhomBang(tb){const rows=[...tb.rows];const hdr=rows.find(r=>[...r.cells].some(c=>/^stt\.?$/i.test(c.textContent.trim())));
+  if(!hdr||!rows.some(r=>[...r.cells].some(c=>/thành tiền/i.test(c.textContent))))return null;
+  let p=tb.previousElementSibling,t="";for(let k=0;k<3&&p;k++,p=p.previousElementSibling){if(p.tagName==="TABLE")break;t=p.textContent+" "+t}
+  const h=vnz(hdr.textContent),s=vnz(t);
+  if(/tai san khac|cay trong|vat nuoi|cay coi/.test(s))return "Tài sản khác";if(/cong trinh|vat kien truc|nha o|cau truc|nha cua/.test(s))return "Công trình";
+  if(/loai ho tro/.test(h)||/ho tro khac|cac khoan ho tro/.test(s))return "Hỗ trợ";if(/ve dat|dat dai/.test(s)||/loai dat|dien tich dat/.test(h))return "Đất";if(/ho tro/.test(s))return "Hỗ trợ";return null}
+function mauBangCau(tb){const rows=[...tb.rows],hi=rows.findIndex(r=>[...r.cells].some(c=>/^stt\.?$/i.test(c.textContent.trim())));const hdr=rows[hi];
+  const isNum=r=>{const c=[...r.cells].map(c=>c.textContent.trim()).filter(Boolean);return c.length>1&&c.every(t=>/^\(\d+\)/.test(t))};
+  const ni=rows.findIndex((r,i)=>i>hi&&isNum(r)),ti=rows.findIndex((r,i)=>i>hi&&/^t[ổo]ng/i.test(((r.cells[0]||{}).textContent||"").trim()));
+  const keys=[];let col=0;[...hdr.cells].forEach(c=>{const k=mauColKey(c.textContent);for(let j=0;j<(c.colSpan||1);j++)keys[col++]=j?"":k});
+  const start=(ni>=0?ni:hi)+1,end=ti>=0?ti:rows.length;return {rows,hi,ni,ti,keys,data:rows.slice(start,end),start,end}}
+function mauO(c,v){const p=c.querySelector("p");const sp=c.querySelector("span[style]");[...c.querySelectorAll("p")].slice(1).forEach(e=>e.remove());const host=p||c;const st=sp?sp.getAttribute("style"):"";host.innerHTML="";
+  if(st){const s=document.createElement("span");s.setAttribute("style",st.replace(/font-weight:\s*\d+;?/,""));s.textContent=v;host.appendChild(s)}else host.textContent=v}
+function mauDienBang(html,x){const box=document.createElement("div");box.innerHTML=html;
+  box.querySelectorAll("table").forEach(tb=>{const n=mauNhomBang(tb);if(!n)return;const B=mauBangCau(tb);const L=(x.kk||[]).filter(l=>l.nhom===n);
+    const mau=B.data[0]||B.rows[B.hi];const truoc=B.ti>=0?B.rows[B.ti]:null;B.data.forEach(r=>r.remove());
+    const val=(k,l,i)=>({stt:String(i+1),ten:l.ten||"",kl:m2s(l.kl),dvt:l.dvt||(n==="Đất"?"m²":""),gia:f0(l.gia),hs:String(l.hs??100),tl:String(l.tl??100),tien:f0(ltt(l)),csl:l.csl||"",gc:""}[k]??"");
+    (L.length?L:[null]).forEach((l,i)=>{const r=mau.cloneNode(true);let col=0;[...r.cells].forEach(c=>{const k=B.keys[col]||"";col+=c.colSpan||1;mauO(c,l?val(k,l,i):"")});
+      if(truoc)truoc.parentNode.insertBefore(r,truoc);else (tb.tBodies[0]||tb).appendChild(r)});
+    if(truoc){const ti=B.keys.indexOf("tien"),C=[...truoc.cells];let col=0,dich=null;const pos=C.map(c=>{const a=col;col+=c.colSpan||1;return [a,col-1]});
+      C.forEach((c,j)=>{if(j&&!dich&&ti>=pos[j][0]&&ti<=pos[j][1])dich=c});const so=c=>/^[\d.,\s]+$/.test(c.textContent.trim())&&c.textContent.trim();
+      if(!dich)dich=C.find((c,j)=>j&&so(c))||C[1]||null;C.forEach((c,j)=>{if(j&&c!==dich&&so(c))mauO(c,"")});if(dich)mauO(dich,f0(hoNhom(x,n)))}});
+  return box.innerHTML}
+const MAU_TRONG={soPA:()=>"&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;/PACT-CC-BQL",ngayKyChu:()=>"ngày &nbsp;&nbsp;&nbsp;&nbsp; tháng &nbsp;&nbsp;&nbsp;&nbsp; năm "+new Date().getFullYear()};
+mauRender=function(m,x){const d=DA(x.da)||{};const h=String(m.html||"").replace(/\{\{(\w+)\}\}/g,(s,k)=>{const t=MAU_K[k];if(!t)return s;const v=t[3](x,d);
+    if(v===undefined||v===null||String(v).trim()==="")return t[4]?"":MAU_TRONG[k]?MAU_TRONG[k]():"…………";return t[4]?v:esc(String(v))});return mauDienBang(h,x)};
+/* luật tự gán thêm (chạy trên HTML, chịu được thẻ chen giữa): tờ thửa 02/CT-UB, tổng tiền, bằng chữ, tranh chấp, số và ngày ký */
+function mauVa(m){let h=m.html,o=h;const W="(?:\\s|&nbsp;|<[^>]+>)*",D="((?:…|\\.){3,})";const R=(s,f)=>new RegExp(s,f||"i");const tg=s=>(String(s).match(/<[^>]+>/g)||[]).join("");
+  h=h.replace(R("thửa"+W+"(?:đất"+W+")?(?:số"+W+")?\\{\\{thua\\}\\},"+W+"tờ bản đồ số"+W+"\\{\\{to\\}\\}"+W+"theo tài liệu"+W+"02\\/(?:CT-)?UB","gi"),mm=>mm.replace("{{thua}}","{{thuaUB}}").replace("{{to}}","{{toUB}}"));
+  h=h.replace(R("\\{\\{thua\\}\\},"+W+"tờ bản đồ số"+W+"\\{\\{to\\}\\}(,?"+W+"theo tài liệu năm"+W+"(?!2025)\\d{4})","gi"),(mm,a)=>"…………, tờ bản đồ số …………"+a);
+  h=h.replace(R("(Phương án bồi thường số:"+W+")\\{\\{soPA\\}\\}("+W+"ngày"+W+")\\{\\{paTTNgay\\}\\}"),"$1{{paTTSo}}$2{{paTTNgay}}");
+  h=h.replace(R("(Tình trạng tranh chấp[^<:]{0,40}:"+W+")"+D),"$1{{tranhChap}}").replace(R("(Tổng số tiền[^<:]{0,60}:"+W+")"+D),"$1{{tong}}").replace(R("(Bằng chữ"+W+":"+W+")"+D),"$1{{tongChu}}");
+  h=h.replace(R("Số:("+W+")\\/PACT-CC-BQL"),(mm,a)=>"Số: "+tg(a)+"{{soPA}}");
+  h=h.replace(R("(Củ Chi,"+W+")ngày("+W+")tháng("+W+")năm("+W+")20\\d\\d"),(mm,a,b,c,d)=>a+tg(b+c+d)+"{{ngayKyChu}}");
+  if(h!==o){m.html=h;return true}return false}
+{const _g=mauTuGan;mauTuGan=function(html){const [h,n]=_g(html);const m={html:h};mauVa(m);return [m.html,mauKhoa(m.html).length?Math.max(n,(m.html.match(/\{\{\w+\}\}/g)||[]).length):n]}}
+/* sửa mẫu: khung xanh quanh bảng tự điền */
+{const _c=mauHienChip;mauHienChip=function(html){const box=document.createElement("div");box.innerHTML=_c(html);box.querySelectorAll("table").forEach(tb=>{const n=mauNhomBang(tb);if(n){tb.setAttribute("data-mbang",n);tb.style.outline="2px dashed #6aa3e0"}});return box.innerHTML}}
+{const _t=mauTuChip;mauTuChip=function(el){const c=el.cloneNode(true);c.querySelectorAll("table[data-mbang]").forEach(tb=>{tb.removeAttribute("data-mbang");tb.style.outline=""});return _t(c)}}
+/* mẫu đã nạp trước bản này: tự sửa một lần khi mở màn phương án */
+{const _m=paMo;paMo=function(sc,id){let doi=0;(S.mau||[]).forEach(m=>{if(!m.va){mauVa(m);if(m.da)m.da="";m.va=paGio();doi++}});if(doi)save();return _m(sc,id)}}
 
 </script>
 </body>
