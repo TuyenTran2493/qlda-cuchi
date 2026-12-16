@@ -437,6 +437,7 @@ a{color:var(--navy2)}
 @keyframes mroi{0%{opacity:0;transform:translateY(0) rotate(0)}15%{opacity:.9}100%{opacity:0;transform:translateY(240px) rotate(260deg)}}
 @media (prefers-reduced-motion:reduce){.mhoa{display:none}}
 .mtop{display:flex;gap:16px;align-items:center;position:relative}.mhc{flex:0 0 auto;filter:drop-shadow(0 4px 8px rgba(184,137,59,.35))}
+.mloi{position:relative;z-index:1;font-size:14px;font-style:italic;color:#7a5a22;line-height:1.5;border-left:3px solid var(--gold);padding:2px 0 2px 12px}
 .mk{font-size:12px;letter-spacing:.6px;text-transform:uppercase;color:#8a6420;font-weight:700}
 .mt{font-size:22px;font-weight:800;color:#0f2a4a;line-height:1.25;margin-top:2px}.ms{font-size:13px;color:#475467;margin-top:4px}
 .mnx{position:relative;display:flex;align-items:center;gap:14px;justify-content:space-between;background:linear-gradient(120deg,#0a1d36,#0f2a4a 60%,#163a63);border-radius:12px;padding:12px 16px;border-bottom:3px solid var(--gold2)}
@@ -1117,9 +1118,10 @@ function theMung(t, soDA) {
   return `<div class="card c7 mung" onclick="if(!event.target.closest('button'))phaoHoa(4)" title="Bấm để bắn pháo hoa"><canvas class="mfw"></canvas><div class="mhoa">${hoa}</div>
     <div class="mtop"><div class="mhc"><svg viewBox="0 0 64 64" width="64" height="64"><circle cx="32" cy="26" r="16" fill="#0f2a4a" stroke="#d9b25f" stroke-width="3"/>
       <path d="M24 26l6 6 10-11" fill="none" stroke="#d9b25f" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M22 40l-5 16 8-4 5 7 4-17M42 40l5 16-8-4-5 7-4-17" fill="#b8893b"/></svg></div>
-      <div><div class="mk">Hoàn thành kế hoạch năm ${D.nam}</div><div class="mt">Giải ngân 100% vốn đầu tư công năm ${D.nam}</div>
+      <div><div class="mk">Hoàn thành nhiệm vụ năm ${D.nam}</div><div class="mt">Giải ngân 100% kế hoạch vốn đầu tư công năm ${D.nam}</div>
       <div class="ms">${soDA}/${soDA} dự án · ${f0(t.gn)} / ${f0(t.khv)} triệu đồng${D.tienDo.nhanGN && /\d{2}\/\d{2}\/\d{4}/.test(D.tienDo.nhanGN) ? ' · số liệu đến ' + D.tienDo.nhanGN.match(/\d{2}\/\d{2}\/\d{4}/)[0] : ''}</div></div></div>
-    ${coNx ? `<div class="mnx"><div><span>Bước sang năm ${nx}</span><b>${t2 ? f0(t2.khv) + ' triệu' : 'đang tải…'}</b><em>${t2 ? `kế hoạch vốn${/dự kiến/i.test(d2.tienDo.nhanKHV || '') ? ' dự kiến' : ''} · ${n2} dự án${tang ? ' · gấp ' + tang.toLocaleString('vi-VN', { maximumFractionDigits: 1 }) + ' lần năm ' + D.nam : ''}` : ''}</em></div>
+    <div class="mloi">Ban Quản lý dự án đầu tư xây dựng xã Củ Chi tiếp tục phát huy kết quả đạt được, đoàn kết, nỗ lực${coNx ? ' hoàn thành thắng lợi nhiệm vụ năm ' + nx : ' hoàn thành tốt các nhiệm vụ tiếp theo'}.</div>
+    ${coNx ? `<div class="mnx"><div><span>Nhiệm vụ năm ${nx}</span><b>${t2 ? f0(t2.khv) + ' triệu' : 'đang tải…'}</b><em>${t2 ? `kế hoạch vốn${/dự kiến/i.test(d2.tienDo.nhanKHV || '') ? ' dự kiến' : ''} · ${n2} dự án${tang ? ' · gấp ' + tang.toLocaleString('vi-VN', { maximumFractionDigits: 1 }) + ' lần năm ' + D.nam : ''}` : ''}</em></div>
       <button onclick="sangNam('${nx}')">Xem năm ${nx} →</button></div>` : ''}</div>`;
 }
 function theKHV(ds) {
