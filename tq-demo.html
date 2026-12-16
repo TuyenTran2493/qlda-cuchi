@@ -411,7 +411,7 @@ a{color:var(--navy2)}
 .nvt2{width:100%;border-collapse:separate;border-spacing:0;font-size:13px;margin-top:10px;font-variant-numeric:tabular-nums}
 .nvt2 th{background:#0f2a4a;color:#f3e6c8;font-weight:600;padding:9px 8px;border-bottom:2px solid var(--gold);white-space:nowrap}.nvt2 th:first-child{border-top-left-radius:10px}.nvt2 th:last-child{border-top-right-radius:10px}
 .nvt2 td{padding:9px 8px;border-bottom:1px solid #eef0f3}.nvt2 tr:not(.t):hover td{background:#fbf8f1;cursor:pointer}.nvt2 td i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:7px}
-.nvt2 .c{text-align:center}.nvt2 .r{text-align:right;white-space:nowrap}.nvt2 .z{color:#b45309}
+.nvt2 .c{text-align:center}.nvt2 .l{text-align:left}.nvt2 .r{text-align:right;white-space:nowrap}.nvt2 .z{color:#b45309}
 .nvt2 .tb{display:inline-block;width:46px;height:6px;border-radius:3px;background:#eef1f5;margin-right:7px;vertical-align:middle;overflow:hidden}.nvt2 .tb i{display:block;height:100%;margin:0;border-radius:3px;width:0}
 .nvt2 .t td{background:#0f2a4a;color:#fff;font-weight:700;border:0}.nvt2 .t td:last-child{color:var(--gold2);border-bottom-right-radius:10px}.nvt2 .t td:first-child{border-bottom-left-radius:10px}
 </style>
@@ -1061,27 +1061,16 @@ function bangNC(R) {
   return `<div class="nc5">${tb}</div>`;
 }
 
-// Danh sách nguồn vốn: 2 cách trình bày để chọn (1 = thanh tỷ lệ, 2 = bảng)
-let NVKIEU = 1;
+// Danh sách nguồn vốn dạng bảng: TMĐT, KHV trung hạn, tỷ lệ bố trí (xếp theo TMĐT)
 function veNV(G, soDA) {
   const tm = G.reduce((a, g) => a + g.tm, 0), th = G.reduce((a, g) => a + g.th, 0);
   const pc = (a, b) => b ? Math.min(100, a / b * 100) : 0, p1 = v => v.toLocaleString('vi-VN', { maximumFractionDigits: 1 }) + '%';
-  const S = G.slice().sort((a, b) => b.tm - a.tm), mx = Math.max(1, ...S.map(g => g.tm));
-  const nut = `<div class="nvsw"><button class="${NVKIEU === 1 ? 'on' : ''}" onclick="NVKIEU=1;ve()">Cách 1 · Thanh tỷ lệ</button><button class="${NVKIEU === 2 ? 'on' : ''}" onclick="NVKIEU=2;ve()">Cách 2 · Bảng</button></div>`;
-  const dau = `<div class="kt">Danh sách nguồn vốn (${G.length} nhóm) <small>triệu đồng</small>${nut}</div>`;
-  if (NVKIEU === 1) {
-    const r = S.map(g => { const p = pc(g.th, g.tm);
-      return `<div class="nb" onclick="moNhomTH(${g.gi})"><div class="nb1"><i style="background:${g.mau}"></i><b>${esc(g.ten)}</b><span class="pill">${g.n} dự án</span><span class="nbv"><small>TMĐT</small>${f0(g.tm)}</span></div>
-        <div class="nb2"><div class="nbt"><i style="width:${p}%;background:${g.mau}"></i></div>
-        <span class="nbp ${g.th ? '' : 'z'}">${g.th ? 'Đã bố trí ' + f0(g.th) + ' · ' + p1(p) : 'Chưa phân bổ'}</span></div></div>`; }).join('');
-    return dau + `<div class="nbl">${r}<div class="nb nbtot"><div class="nb1"><i></i><b>Tổng cộng</b><span class="pill">${soDA} dự án</span><span class="nbv"><small>TMĐT</small>${f0(tm)}</span></div>
-      <div class="nb2"><div class="nbt"><i style="width:${pc(th, tm)}%"></i></div><span class="nbp">Đã bố trí ${f0(th)} · ${p1(pc(th, tm))}</span></div></div></div>
-      <div class="nbg"><span><i class="a"></i>Phần đã bố trí KHV trung hạn</span><span><i class="b"></i>Phần TMĐT chưa có vốn</span><span>Xếp theo TMĐT từ lớn đến nhỏ</span></div>`;
-  }
+  const S = G.slice().sort((a, b) => b.tm - a.tm);
   const r = S.map((g, k) => { const p = pc(g.th, g.tm);
     return `<tr onclick="moNhomTH(${g.gi})"><td class="c">${k + 1}</td><td><i style="background:${g.mau}"></i>${esc(g.ten)}</td><td class="c">${g.n}</td><td class="r">${f0(g.tm)}</td><td class="r">${g.th ? f0(g.th) : '<span class="z">–</span>'}</td>
       <td class="r"><span class="tb"><i style="width:${p}%;background:${g.mau}"></i></span>${g.th ? p1(p) : '<span class="z">0%</span>'}</td></tr>`; }).join('');
-  return dau + `<div class="wrap"><table class="nvt2"><tr><th class="c">STT</th><th>Nhóm nguồn vốn</th><th class="c">Số DA</th><th class="r">TMĐT</th><th class="r">KHV trung hạn</th><th class="r">Tỷ lệ bố trí</th></tr>${r}
+  return `<div class="kt">Danh sách nguồn vốn (${G.length} nhóm) <small>triệu đồng · bấm vào nhóm để xem dự án</small></div>
+    <div class="wrap"><table class="nvt2"><tr><th class="c">STT</th><th class="l">Nhóm nguồn vốn</th><th class="c">Số DA</th><th class="r">TMĐT</th><th class="r">KHV trung hạn</th><th class="r">Tỷ lệ bố trí</th></tr>${r}
     <tr class="t"><td></td><td>TỔNG CỘNG</td><td class="c">${soDA}</td><td class="r">${f0(tm)}</td><td class="r">${f0(th)}</td><td class="r">${p1(pc(th, tm))}</td></tr></table></div>`;
 }
 // ---------- TRUNG HẠN ----------
