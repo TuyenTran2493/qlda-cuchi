@@ -429,6 +429,7 @@ a{color:var(--navy2)}
 .vbct{display:flex;gap:8px;flex-wrap:wrap;padding:12px 18px 18px;font-size:11px}
 .lvt{font-size:11px;color:#475467;background:#f2f4f7;border-radius:8px;padding:1px 7px}
 .cbda b.moc{color:#8a5a00;background:#fdf3dc;padding:0 4px;border-radius:4px}
+.hb.kh .r{grid-template-columns:minmax(0,1fr) minmax(90px,34%) 62px}
 /* Thẻ hoàn thành kế hoạch năm, kế hoạch vốn năm mới, lựa chọn nhà thầu */
 .mung{position:relative;overflow:hidden;background:radial-gradient(circle at 85% 0%,rgba(217,178,95,.22),transparent 55%),linear-gradient(135deg,#fffdf7,#fbf4e2)!important;display:flex;flex-direction:column;justify-content:space-between;gap:14px}
 .mhoa{position:absolute;inset:0;pointer-events:none}.mhoa i{position:absolute;top:-10px;width:7px;height:11px;border-radius:2px;opacity:0;animation:mroi 2.6s ease-in 2 forwards}
@@ -554,7 +555,7 @@ function sumNhom(k) {
 function vong(p) {
   const r = 52, c = 2 * Math.PI * r, v = Math.max(0, Math.min(100, p));
   return `<svg width="132" height="132" viewBox="0 0 132 132" role="img" aria-label="Tỷ lệ giải ngân ${v}%"><circle cx="66" cy="66" r="${r}" fill="none" stroke="#eef1f5" stroke-width="14"/>
-    <circle cx="66" cy="66" r="${r}" fill="none" stroke="#1a7f4b" stroke-width="14" stroke-linecap="round" stroke-dasharray="${c * v / 100} ${c}" transform="rotate(-90 66 66)"/>
+    ${v > 0 ? `<circle cx="66" cy="66" r="${r}" fill="none" stroke="#1a7f4b" stroke-width="14" stroke-linecap="round" stroke-dasharray="${c * v / 100} ${c}" transform="rotate(-90 66 66)"/>` : ''}
     <text x="66" y="64" text-anchor="middle" font-size="24" font-weight="700" fill="#1d2433">${String(v).replace('.', ',')}%</text><text x="66" y="84" text-anchor="middle" font-size="11" fill="#667085">đã giải ngân</text></svg>`;
 }
 function tip(e, t) { let d = document.getElementById('tip'); if (!d) { d = document.createElement('div'); d.id = 'tip'; d.className = 'tip'; document.body.appendChild(d); }
@@ -1065,15 +1066,15 @@ function theMung(t, soDA) {
       <path d="M24 26l6 6 10-11" fill="none" stroke="#d9b25f" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M22 40l-5 16 8-4 5 7 4-17M42 40l5 16-8-4-5 7-4-17" fill="#b8893b"/></svg></div>
       <div><div class="mk">Hoàn thành kế hoạch năm ${D.nam}</div><div class="mt">Giải ngân 100% vốn đầu tư công năm ${D.nam}</div>
       <div class="ms">${soDA}/${soDA} dự án · ${f0(t.gn)} / ${f0(t.khv)} triệu đồng${D.tienDo.nhanGN && /\d{2}\/\d{2}\/\d{4}/.test(D.tienDo.nhanGN) ? ' · số liệu đến ' + D.tienDo.nhanGN.match(/\d{2}\/\d{2}\/\d{4}/)[0] : ''}</div></div></div>
-    ${coNx ? `<div class="mnx"><div><span>Bước sang năm ${nx}</span><b>${t2 ? f0(t2.khv) + ' triệu' : 'đang tải…'}</b><em>${t2 ? `kế hoạch vốn ${esc((d2.tienDo.nhanKHV || '').replace(/^Tổng\s+/i, '')) || 'dự kiến'} · ${n2} dự án${tang ? ' · gấp ' + tang.toLocaleString('vi-VN', { maximumFractionDigits: 1 }) + ' lần năm ' + D.nam : ''}` : ''}</em></div>
+    ${coNx ? `<div class="mnx"><div><span>Bước sang năm ${nx}</span><b>${t2 ? f0(t2.khv) + ' triệu' : 'đang tải…'}</b><em>${t2 ? `kế hoạch vốn${/dự kiến/i.test(d2.tienDo.nhanKHV || '') ? ' dự kiến' : ''} · ${n2} dự án${tang ? ' · gấp ' + tang.toLocaleString('vi-VN', { maximumFractionDigits: 1 }) + ' lần năm ' + D.nam : ''}` : ''}</em></div>
       <button onclick="sangNam('${nx}')">Xem năm ${nx} →</button></div>` : ''}</div>`;
 }
 function theKHV(ds) {
   const S = ds.slice().sort((a, b) => b.khv - a.khv), mx = Math.max(1, ...S.map(x => x.khv)), tong = S.reduce((a, x) => a + x.khv, 0);
   return `<div class="card c7"><div class="ct">Kế hoạch vốn năm ${D.nam} theo dự án</div><div class="cs">Chưa phát sinh giải ngân năm ${D.nam} · xếp theo vốn từ lớn đến nhỏ · triệu đồng</div>
-    <div class="hb" style="max-height:236px;overflow:auto">` + S.map(x => `<div class="r" onmousemove="tip(event,'<b>${esc(x.ten).replace(/'/g, '&#39;')}</b><br>KHV ${f0(x.khv)} triệu · ${(x.khv / tong * 100).toLocaleString('vi-VN', { maximumFractionDigits: 1 })}% tổng')" onmouseleave="tip(event)">
-      <div class="nm">${esc(x.ten)}</div><div class="tr"><i style="width:${x.khv / mx * 100}%;background:#b8893b"></i></div><div class="pv" style="min-width:64px">${f0(x.khv)}</div></div>`).join('') +
-    `</div><div class="lg"><span><i style="background:#b8893b"></i>${S.length} dự án · tổng ${f0(tong)} triệu đồng</span></div></div>`;
+    <div class="hb kh" style="max-height:236px;overflow-y:auto">` + S.map(x => `<div class="r" onmousemove="tip(event,'<b>${esc(x.ten).replace(/'/g, '&#39;')}</b><br>KHV ${f0(x.khv)} triệu · ${(x.khv / tong * 100).toLocaleString('vi-VN', { maximumFractionDigits: 1 })}% tổng')" onmouseleave="tip(event)">
+      <div class="nm">${esc(x.ten)}</div><div class="tr"><i style="width:${x.khv / mx * 100}%"></i></div><div class="pv">${f0(x.khv)}</div></div>`).join('') +
+    `</div><div class="lg"><span><i style="background:#1d4e89"></i>${S.length} dự án · tổng ${f0(tong)} triệu đồng</span></div></div>`;
 }
 // Lựa chọn nhà thầu: tiết kiệm tính trên các gói đã có kết quả
 function theDauThau(x) {
