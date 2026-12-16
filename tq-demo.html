@@ -404,8 +404,8 @@ a{color:var(--navy2)}
 .nbl{display:grid;gap:4px;margin-top:10px}.nb{padding:9px 10px;border-radius:10px;cursor:pointer;border:1px solid transparent}.nb:hover{background:#fbf8f1;border-color:rgba(184,137,59,.35)}
 .nb1{display:flex;align-items:center;gap:8px}.nb1>i{width:10px;height:10px;border-radius:3px;flex:0 0 auto}.nb1 b{font-size:14px;font-weight:600;color:#1d2433}
 .nbv{margin-left:auto;text-align:right;font-weight:700;color:#0f2a4a;font-variant-numeric:tabular-nums;white-space:nowrap}.nbv small{font-size:10.5px;color:var(--mute);font-weight:400;margin-right:6px}
-.nb2{display:flex;align-items:center;gap:10px;margin:6px 0 0 18px}.nbt{height:10px;border-radius:6px;background:repeating-linear-gradient(45deg,#eef1f5,#eef1f5 5px,#e3e8ef 5px,#e3e8ef 10px);overflow:hidden;flex:0 0 auto;max-width:72%}.nbt i{display:block;height:100%;border-radius:6px}
-.nbp{font-size:11.5px;color:#475467;white-space:nowrap;font-variant-numeric:tabular-nums}.nbp.z{color:#b45309;font-weight:600}
+.nb2{display:flex;align-items:center;gap:10px;margin:6px 0 0 18px}.nbt{flex:1 1 auto;height:10px;border-radius:6px;background:repeating-linear-gradient(45deg,#eef1f5,#eef1f5 5px,#e3e8ef 5px,#e3e8ef 10px);overflow:hidden}.nbt i{display:block;height:100%;border-radius:6px}
+.nbp{min-width:170px;text-align:right;font-size:11.5px;color:#475467;white-space:nowrap;font-variant-numeric:tabular-nums}.nbp.z{color:#b45309;font-weight:600}
 .nbtot{background:#0f2a4a;cursor:default;margin-top:4px}.nbtot:hover{background:#0f2a4a;border-color:transparent}.nbtot b,.nbtot .nbv{color:#fff}.nbtot .nbv{color:var(--gold2)}.nbtot .nbv small,.nbtot .nbp{color:#cfe0f7}.nbtot .nbt i{background:var(--gold2)}.nbtot .nbt{background:#163a63}.nbtot .pill{background:#163a63;color:#e8d6ae}
 .nbg{display:flex;gap:14px;flex-wrap:wrap;font-size:11px;color:var(--mute);margin-top:8px}.nbg i{display:inline-block;width:14px;height:8px;border-radius:3px;margin-right:5px;vertical-align:0}.nbg .a{background:#1d4e89}.nbg .b{background:repeating-linear-gradient(45deg,#eef1f5,#eef1f5 3px,#d5dce6 3px,#d5dce6 6px)}
 .nvt2{width:100%;border-collapse:separate;border-spacing:0;font-size:13px;margin-top:10px;font-variant-numeric:tabular-nums}
@@ -1072,11 +1072,11 @@ function veNV(G, soDA) {
   if (NVKIEU === 1) {
     const r = S.map(g => { const p = pc(g.th, g.tm);
       return `<div class="nb" onclick="moNhomTH(${g.gi})"><div class="nb1"><i style="background:${g.mau}"></i><b>${esc(g.ten)}</b><span class="pill">${g.n} dự án</span><span class="nbv"><small>TMĐT</small>${f0(g.tm)}</span></div>
-        <div class="nb2"><div class="nbt" style="width:${Math.max(3, g.tm / mx * 100)}%"><i style="width:${p}%;background:${g.mau}"></i></div>
+        <div class="nb2"><div class="nbt"><i style="width:${p}%;background:${g.mau}"></i></div>
         <span class="nbp ${g.th ? '' : 'z'}">${g.th ? 'Đã bố trí ' + f0(g.th) + ' · ' + p1(p) : 'Chưa phân bổ'}</span></div></div>`; }).join('');
     return dau + `<div class="nbl">${r}<div class="nb nbtot"><div class="nb1"><i></i><b>Tổng cộng</b><span class="pill">${soDA} dự án</span><span class="nbv"><small>TMĐT</small>${f0(tm)}</span></div>
-      <div class="nb2"><div class="nbt" style="width:100%"><i style="width:${pc(th, tm)}%"></i></div><span class="nbp">Đã bố trí ${f0(th)} · ${p1(pc(th, tm))}</span></div></div></div>
-      <div class="nbg"><span><i class="a"></i>Phần đã bố trí KHV trung hạn</span><span><i class="b"></i>Phần TMĐT chưa có vốn</span><span>Độ dài thanh theo TMĐT</span></div>`;
+      <div class="nb2"><div class="nbt"><i style="width:${pc(th, tm)}%"></i></div><span class="nbp">Đã bố trí ${f0(th)} · ${p1(pc(th, tm))}</span></div></div></div>
+      <div class="nbg"><span><i class="a"></i>Phần đã bố trí KHV trung hạn</span><span><i class="b"></i>Phần TMĐT chưa có vốn</span><span>Xếp theo TMĐT từ lớn đến nhỏ</span></div>`;
   }
   const r = S.map((g, k) => { const p = pc(g.th, g.tm);
     return `<tr onclick="moNhomTH(${g.gi})"><td class="c">${k + 1}</td><td><i style="background:${g.mau}"></i>${esc(g.ten)}</td><td class="c">${g.n}</td><td class="r">${f0(g.tm)}</td><td class="r">${g.th ? f0(g.th) : '<span class="z">–</span>'}</td>
