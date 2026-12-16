@@ -415,8 +415,8 @@ a{color:var(--navy2)}
 .nvt2 .tb{display:inline-block;width:46px;height:6px;border-radius:3px;background:#eef1f5;margin-right:7px;vertical-align:middle;overflow:hidden}.nvt2 .tb i{display:block;height:100%;margin:0;border-radius:3px;width:0}
 .nvt2 .t td{background:#0f2a4a;color:#fff;font-weight:700;border:0}.nvt2 .t td:last-child{color:var(--gold2);border-bottom-right-radius:10px}.nvt2 .t td:first-child{border-bottom-left-radius:10px}
 /* Văn bản pháp luật: màu tình trạng, dải sắp có hiệu lực */
-.tt{display:inline-block;padding:1px 9px;border-radius:10px;font-size:11.5px;font-weight:600;white-space:nowrap}
-.tt.con{background:#e7f6ee;color:#1a7f4b}.tt.sap{background:#fdf3dc;color:#8a5a00;border:1px solid #f0d48e}.tt.sapHet{background:#fff1e6;color:#b45309}.tt.het{background:#fdecec;color:#b42318}
+.ttv{display:inline-block;padding:1px 9px;border-radius:10px;font-size:11.5px;font-weight:600;white-space:nowrap}
+.ttv.con{background:#e7f6ee;color:#1a7f4b}.ttv.sap{background:#fdf3dc;color:#8a5a00;border:1px solid #f0d48e}.ttv.sapHet{background:#fff1e6;color:#b45309}.ttv.het{background:#fdecec;color:#b42318}
 .vr-het td{color:#98a2b3}.vr-het a{text-decoration:line-through;color:#98a2b3}
 .vbs{margin:16px 18px 0;padding:12px 14px;border-radius:12px;background:linear-gradient(120deg,#fffaf0,#fdf3dc);border:1px solid #f0d48e}
 .vbsh{font-size:13px;font-weight:700;color:#8a5a00;margin-bottom:8px;display:flex;align-items:center;gap:8px}.vbsh::before{content:'';width:8px;height:8px;border-radius:50%;background:#d97706;box-shadow:0 0 0 4px rgba(217,119,6,.18)}
@@ -1340,7 +1340,7 @@ function veVB() {
   return `<div class="thd vbd"><div class="thd-h"><div><h2>Hệ thống văn bản pháp lý <span class="vbc">${V.length} văn bản</span></h2>
       <div class="sub2">Chọn nhóm để xem danh sách; bấm "Chi tiết" để xem trách nhiệm của chủ đầu tư; bấm số hiệu để mở trên Thư viện pháp luật</div></div>
       <div class="thd-a"><label class="srch">${ICO.tim}<input placeholder="Tìm số hiệu, tên văn bản…" value="${esc(VBQ)}" oninput="VBQ=this.value;capNhatVB()"></label></div></div>
-    ${dai}<div class="vbg">${tiles}</div><div id="dsVB">${dsVB()}</div><div class="vbct"><span class="tt con">Còn hiệu lực</span><span class="tt sap">Sắp có hiệu lực</span><span class="tt sapHet">Sắp hết hiệu lực</span><span class="tt het">Hết hiệu lực</span></div></div>${khungCBDA()}`;
+    ${dai}<div class="vbg">${tiles}</div><div id="dsVB">${dsVB()}</div><div class="vbct"><span class="ttv con">Còn hiệu lực</span><span class="ttv sap">Sắp có hiệu lực</span><span class="ttv sapHet">Sắp hết hiệu lực</span><span class="ttv het">Hết hiệu lực</span></div></div>${khungCBDA()}`;
 }
 // Bảng tóm tắt cho giai đoạn chuẩn bị dự án (sếp yêu cầu 17/11/2026). Rà soát 22/11/2026; cập nhật 16/12/2026 theo Luật NSNN 59/2026/QH16 và Luật Đấu thầu 60/2026/QH16.
 const CBDA = [
@@ -1370,7 +1370,7 @@ function khungCBDA() {
   const moc = s => esc(s).replace(/(Đến \d{2}\/\d{2}\/\d{4}:|Từ \d{2}\/\d{1,2}\/\d{4}:)/g, '<b class="moc">$1</b>');
   return `<details class="card cbda" open><summary><b>Giai đoạn chuẩn bị dự án – chủ đầu tư cần nắm</b><span class="muted"> · việc phải làm, căn cứ, hậu quả nếu bỏ qua</span></summary>
     <div class="wrap"><table class="tbl"><tr><th>STT</th><th>Việc chủ đầu tư phải làm</th><th>Căn cứ (điều, khoản)</th><th>Nếu bỏ qua hoặc làm sai</th></tr>
-    ${CBDA.map((r, i) => `<tr><td>${i + 1}</td><td><b>${esc(r[0])}</b>${r[3] ? '<div><span class="tt sap" style="margin-top:6px">Có thay đổi từ năm 2027</span></div>' : ''}</td><td>${moc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('')}</table></div>
+    ${CBDA.map((r, i) => `<tr><td>${i + 1}</td><td><b>${esc(r[0])}</b>${r[3] ? '<div><span class="ttv sap" style="margin-top:6px">Có thay đổi từ năm 2027</span></div>' : ''}</td><td>${moc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('')}</table></div>
     <div class="muted" style="padding:8px 4px 2px">Rà soát ngày 22/11/2026, cập nhật 16/12/2026 theo Luật Ngân sách nhà nước 59/2026/QH16 (hiệu lực 01/01/2027) và Luật Đấu thầu 60/2026/QH16 (hiệu lực 01/3/2027); nghị định hướng dẫn trình tự, hồ sơ sẽ bổ sung khi ban hành. Xử phạt vi phạm hành chính về xây dựng theo NĐ 339/2026/NĐ-CP (thay NĐ 16/2022/NĐ-CP từ 26/8/2026), thời hiệu 02 năm. Ngưỡng truy cứu hình sự các tội trên bắt đầu từ thiệt hại 100 triệu đồng, hoặc thấp hơn nếu đã bị kỷ luật về hành vi đó mà còn vi phạm.</div></details>`;
 }
 function dsVB() {
@@ -1384,7 +1384,7 @@ function dsVB() {
   ds.forEach((x, i) => {
     const id = 'vb_' + boDau(x.soHieu).replace(/[^a-z0-9]/g, ''), tt = ttVB(x);
     const link = 'https://thuvienphapluat.vn/page/tim-van-ban.aspx?keyword=' + encodeURIComponent(x.soHieu) + '&match=True';
-    body += `<tr class="vr-${tt}"><td>${i + 1}</td><td style="white-space:nowrap"><a href="${link}" target="_blank">${esc(x.soHieu)}</a></td><td>${esc(x.ten)}<div class="muted">${esc(x.coQuan)} · ${esc(x.ngayBH)} · <span class="tt ${tt}">${esc(x.tinhTrang || TT_NHAN[tt])}</span>${VBSEL && !q && lvVB(x) !== VBSEL ? ` · <span class="lvt">${esc(lvVB(x))}</span>` : ''}</div></td><td class="hide-sm">${esc(x.hieuLuc)}</td><td><button class="ghost" style="padding:4px 10px" onclick="ROW['${id}']=!ROW['${id}'];capNhatVB()">${ROW[id] ? 'Thu gọn' : 'Chi tiết'}</button></td></tr>`;
+    body += `<tr class="vr-${tt}"><td>${i + 1}</td><td style="white-space:nowrap"><a href="${link}" target="_blank">${esc(x.soHieu)}</a></td><td>${esc(x.ten)}<div class="muted">${esc(x.coQuan)} · ${esc(x.ngayBH)} · <span class="ttv ${tt}">${esc(x.tinhTrang || TT_NHAN[tt])}</span>${VBSEL && !q && lvVB(x) !== VBSEL ? ` · <span class="lvt">${esc(lvVB(x))}</span>` : ''}</div></td><td class="hide-sm">${esc(x.hieuLuc)}</td><td><button class="ghost" style="padding:4px 10px" onclick="ROW['${id}']=!ROW['${id}'];capNhatVB()">${ROW[id] ? 'Thu gọn' : 'Chi tiết'}</button></td></tr>`;
     if (ROW[id]) body += `<tr><td colspan="5"><dl class="detail">${[['Trách nhiệm, nghĩa vụ của chủ đầu tư', x.trachNhiem], ['Làm căn cứ cho', x.canCu], ['Thay thế / sửa đổi', x.thayThe], ['Lĩnh vực', x.linhVuc], ['Ngày rà soát', x.ngayRS]].filter(a => a[1]).map(a => `<dt>${a[0]}</dt><dd>${esc(a[1])}</dd>`).join('')}</dl></td></tr>`;
   });
   return body + '</table></div></div>';
