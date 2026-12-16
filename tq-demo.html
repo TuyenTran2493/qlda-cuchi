@@ -430,6 +430,7 @@ a{color:var(--navy2)}
 .lvt{font-size:11px;color:#475467;background:#f2f4f7;border-radius:8px;padding:1px 7px}
 .cbda b.moc{color:#8a5a00;background:#fdf3dc;padding:0 4px;border-radius:4px}
 .hb.kh .r{grid-template-columns:minmax(0,1fr) minmax(90px,34%) 62px}
+.mfw{position:absolute;inset:0;pointer-events:none;z-index:0}.mung{cursor:pointer}.mung>.mtop,.mung>.mnx{z-index:1}
 /* Thẻ hoàn thành kế hoạch năm, kế hoạch vốn năm mới, lựa chọn nhà thầu */
 .mung{position:relative;overflow:hidden;background:radial-gradient(circle at 85% 0%,rgba(217,178,95,.22),transparent 55%),linear-gradient(135deg,#fffdf7,#fbf4e2)!important;display:flex;flex-direction:column;justify-content:space-between;gap:14px}
 .mhoa{position:absolute;inset:0;pointer-events:none}.mhoa i{position:absolute;top:-10px;width:7px;height:11px;border-radius:2px;opacity:0;animation:mroi 2.6s ease-in 2 forwards}
@@ -1069,12 +1070,49 @@ function soLieuNam(nam) {
   return NAMSAU[nam] || null;
 }
 function sangNam(nam) { const s = $('#nam'); s.value = nam; tai(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+// Pháo hoa trong thẻ hoàn thành kế hoạch năm (canvas, tự dừng; bấm vào thẻ để bắn lại)
+let PHAO_DA = false, PHAO_RAF = 0;
+function phaoHoa(giay) {
+  const cv = document.querySelector('.mung .mfw'); if (!cv) return;
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const the = cv.parentElement, dpr = Math.min(2, window.devicePixelRatio || 1);
+  const W = the.clientWidth, H = the.clientHeight; cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + 'px'; cv.style.height = H + 'px';
+  const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const MAU = ['#ffd54a', '#f2c94c', '#ff6b4a', '#e0342a', '#ffffff', '#5fd18b', '#8fd3ff', '#ff9ad5'];
+  const ten = [], hat = [], ketThuc = performance.now() + (giay || 6) * 1000;
+  let lanCuoi = 0;
+  cancelAnimationFrame(PHAO_RAF);
+  const ban = () => { ten.push({ x: W * (0.12 + Math.random() * 0.76), y: H + 4, vy: -(H * 0.016 + Math.random() * H * 0.006), dinh: H * (0.12 + Math.random() * 0.35), mau: MAU[Math.floor(Math.random() * MAU.length)] }); };
+  const no = (x, y, mau) => {
+    const n = 70 + Math.floor(Math.random() * 40), kieu = Math.random(), mau2 = MAU[Math.floor(Math.random() * MAU.length)];
+    for (let i = 0; i < n; i++) {
+      const g = Math.PI * 2 * i / n + Math.random() * 0.15, v = (kieu < 0.3 ? 2.6 : 1 + Math.random() * 2.6) * (W / 600 + 0.6);
+      hat.push({ x, y, vx: Math.cos(g) * v, vy: Math.sin(g) * v, song: 1, giam: 0.010 + Math.random() * 0.012, mau: Math.random() < 0.5 ? mau : mau2, r: 1.4 + Math.random() * 1.4, lap: Math.random() < 0.35 });
+    }
+  };
+  const ve1 = t => {
+    c.globalCompositeOperation = 'destination-out'; c.fillStyle = 'rgba(0,0,0,0.22)'; c.fillRect(0, 0, W, H);
+    c.globalCompositeOperation = 'lighter';
+    if (t < ketThuc && t - lanCuoi > 260) { lanCuoi = t; ban(); if (Math.random() < 0.45) ban(); }
+    for (let i = ten.length - 1; i >= 0; i--) { const r = ten[i]; r.y += r.vy; r.vy *= 0.985;
+      c.fillStyle = r.mau; c.beginPath(); c.arc(r.x, r.y, 2.2, 0, 7); c.fill();
+      c.fillStyle = 'rgba(255,220,140,.5)'; c.beginPath(); c.arc(r.x, r.y + 6, 1.3, 0, 7); c.fill();
+      if (r.y <= r.dinh || r.vy > -1) { no(r.x, r.y, r.mau); ten.splice(i, 1); } }
+    for (let i = hat.length - 1; i >= 0; i--) { const p = hat[i]; p.x += p.vx; p.y += p.vy; p.vx *= 0.975; p.vy = p.vy * 0.975 + 0.045; p.song -= p.giam;
+      if (p.song <= 0) { hat.splice(i, 1); continue; }
+      c.globalAlpha = p.lap ? p.song * (0.5 + 0.5 * Math.sin(t / 40 + i)) : p.song; c.fillStyle = p.mau; c.beginPath(); c.arc(p.x, p.y, p.r, 0, 7); c.fill(); }
+    c.globalAlpha = 1;
+    if (t < ketThuc || ten.length || hat.length) PHAO_RAF = requestAnimationFrame(ve1); else c.clearRect(0, 0, W, H);
+  };
+  PHAO_RAF = requestAnimationFrame(ve1);
+}
 function theMung(t, soDA) {
   const nx = String(+D.nam + 1), coNx = (D.namList || []).includes(nx), d2 = coNx ? soLieuNam(nx) : null;
   const t2 = d2 && d2.tienDo ? d2.tienDo.tong : null, n2 = d2 && d2.tienDo ? d2.tienDo.nhom.dtc.duAn.filter(x => x.khv > 0).length : 0;
   const tang = t2 && t.khv ? (t2.khv / t.khv) : 0;
   const hoa = Array.from({ length: 14 }, (_, i) => `<i style="left:${4 + i * 7}%;animation-delay:${(i % 5) * 0.35}s;background:${['#d9b25f', '#b8893b', '#f3e6c8', '#1a7f4b'][i % 4]}"></i>`).join('');
-  return `<div class="card c7 mung"><div class="mhoa">${hoa}</div>
+  if (!PHAO_DA) { PHAO_DA = true; setTimeout(() => phaoHoa(7), 120); }
+  return `<div class="card c7 mung" onclick="if(!event.target.closest('button'))phaoHoa(4)" title="Bấm để bắn pháo hoa"><canvas class="mfw"></canvas><div class="mhoa">${hoa}</div>
     <div class="mtop"><div class="mhc"><svg viewBox="0 0 64 64" width="64" height="64"><circle cx="32" cy="26" r="16" fill="#0f2a4a" stroke="#d9b25f" stroke-width="3"/>
       <path d="M24 26l6 6 10-11" fill="none" stroke="#d9b25f" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M22 40l-5 16 8-4 5 7 4-17M42 40l5 16-8-4-5 7-4-17" fill="#b8893b"/></svg></div>
       <div><div class="mk">Hoàn thành kế hoạch năm ${D.nam}</div><div class="mt">Giải ngân 100% vốn đầu tư công năm ${D.nam}</div>
