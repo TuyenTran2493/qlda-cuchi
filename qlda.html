@@ -2451,11 +2451,12 @@ function mauTenTruong(){const gs=[...new Set(MAU_TR.map(t=>t[2]))];
 {const _n=mauNap;mauNap=function(){const n0=S.mau.length;_n();const t=setInterval(()=>{if(S.mau.length>n0&&PA){clearInterval(t);const m=S.mau[S.mau.length-1];PA.suaMau=false;paVe();mauBaoNap(m)}},400);setTimeout(()=>clearInterval(t),120000)}}
 
 /* ---- app này chỉ dùng cho Bồi thường GPMB: ẩn phần quản lý dự án đầu tư công (mã và dữ liệu vẫn giữ, bỏ ẩn bằng cách đặt AN_DTC=false) ---- */
-const AN_DTC=true,DTC_TRANG=["dash","lich","cv","so","viec","suckhoe","ct","goi","kho","hoancong","bando","ai","nhaplieu"];
+const AN_DTC=true,DTC_TRANG=["dash","lich","cv","so","viec","suckhoe","ct","goi","kho","hoancong","ai"];
 if(AN_DTC){{const _g=go;go=function(v){return _g(DTC_TRANG.includes(v)?"gpmb":v)}}
   if(DTC_TRANG.includes(cur))cur="gpmb";
   const st=document.createElement("style");st.textContent=DTC_TRANG.map(k=>`.nav[data-v="${k}"]`).join(",")+`,#q,.bellw{display:none!important}`;document.head.appendChild(st);
   document.querySelectorAll(".navs .grp").forEach(g=>{if(/Tổng quan|Công cụ AI/.test(g.textContent))g.style.display="none"});
+  {const gps=[...document.querySelectorAll(".navs .grp")].find(g=>/Bồi thường/.test(g.textContent));const dg=document.querySelector('.nav[data-v="dongia"]');if(gps&&dg){const nl=document.querySelector('.nav[data-v="nhaplieu"]'),bd=document.querySelector('.nav[data-v="bando"]');if(nl)dg.after(nl);if(bd)dg.after(bd)}}
   const bs=document.getElementById("brandSub");if(bs)bs.textContent="Bồi thường GPMB · UBND xã Củ Chi";
   try{render()}catch(e){}}
 
