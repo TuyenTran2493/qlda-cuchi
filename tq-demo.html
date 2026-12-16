@@ -1345,8 +1345,8 @@ function veVB() {
 // Bảng tóm tắt cho giai đoạn chuẩn bị dự án (sếp yêu cầu 17/11/2026). Rà soát 22/11/2026; cập nhật 16/12/2026 theo Luật NSNN 59/2026/QH16 và Luật Đấu thầu 60/2026/QH16.
 const CBDA = [
   ['Có chủ trương đầu tư đúng thẩm quyền và có vốn trước khi làm bước sau; quy mô, tổng mức đầu tư không vượt chủ trương',
-   'Đến 31/12/2026: Luật Đầu tư công 58/2024/QH15 (sđ, bs bởi Luật 90/2025/QH15): Điều 17 – hành vi bị nghiêm cấm; NĐ 85/2025/NĐ-CP (sđ, bs bởi NĐ 275/2025/NĐ-CP). Từ 01/01/2027: Luật Ngân sách nhà nước 59/2026/QH16 (hợp nhất Luật NSNN và Luật Đầu tư công) – bỏ thủ tục quyết định chủ trương đầu tư đối với dự án nhóm C; trình tự quyết định chủ trương, quyết định đầu tư do Chính phủ quy định (chờ nghị định hướng dẫn)',
-   'Không giải ngân được; BLHS Điều 220 (vi phạm quy định về quyết định, lập, thẩm định chủ trương đầu tư)', 1],
+   'Đến 31/12/2026: Luật Đầu tư công 58/2024/QH15 (sđ, bs bởi Luật 90/2025/QH15): Điều 17 – hành vi bị nghiêm cấm; NĐ 85/2025/NĐ-CP (sđ, bs bởi NĐ 275/2025/NĐ-CP). Từ 01/01/2027: Luật Ngân sách nhà nước 59/2026/QH16 thay Luật Đầu tư công 58/2024 và Luật NSNN 89/2025 (Điều 100) – Điều 17 (hành vi bị nghiêm cấm); Điều 75 khoản 7 (UBND xã quyết định chủ trương đầu tư dự án nhóm B vốn ngân sách xã); Điều 81 khoản 3 điểm b (dự án nhóm C: không còn bước chủ trương đầu tư, Chủ tịch UBND xã quyết định đầu tư sau khi xin ý kiến UBND xã thống nhất về sự cần thiết, nguồn vốn, khả năng cân đối vốn); Điều 74 khoản 3 (thời gian bố trí vốn nhóm C không quá 03 năm, nhóm B không quá 04 năm); trình tự, hồ sơ do Chính phủ quy định (Điều 75 khoản 11, Điều 81 khoản 5 – chờ nghị định)',
+   'Không giải ngân được; từ 2027 chi không có dự toán, chi sai chế độ là hành vi bị cấm (Luật NSNN 2026 Điều 17 khoản 3); BLHS Điều 220 (vi phạm quy định về quyết định, lập, thẩm định chủ trương đầu tư)', 1],
   ['Lập Báo cáo kinh tế - kỹ thuật (chủ đầu tư hoặc đơn vị được giao chuẩn bị dự án)',
    'Luật Xây dựng 135/2025/QH15: khoản 1 Điều 23, Điều 25; NĐ 217/2026/NĐ-CP: Điều 30 (nội dung BCKTKT)',
    'Hồ sơ bị trả, phải điều chỉnh dự án, chậm tiến độ giải ngân'],
@@ -1371,7 +1371,7 @@ function khungCBDA() {
   return `<details class="card cbda" open><summary><b>Giai đoạn chuẩn bị dự án – chủ đầu tư cần nắm</b><span class="muted"> · việc phải làm, căn cứ, hậu quả nếu bỏ qua</span></summary>
     <div class="wrap"><table class="tbl"><tr><th>STT</th><th>Việc chủ đầu tư phải làm</th><th>Căn cứ (điều, khoản)</th><th>Nếu bỏ qua hoặc làm sai</th></tr>
     ${CBDA.map((r, i) => `<tr><td>${i + 1}</td><td><b>${esc(r[0])}</b>${r[3] ? '<div><span class="tt sap" style="margin-top:6px">Có thay đổi từ năm 2027</span></div>' : ''}</td><td>${moc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('')}</table></div>
-    <div class="muted" style="padding:8px 4px 2px">Rà soát ngày 22/11/2026, cập nhật 16/12/2026 theo Luật Ngân sách nhà nước 59/2026/QH16 (hiệu lực 01/01/2027) và Luật Đấu thầu 60/2026/QH16 (hiệu lực 01/3/2027); số điều của Luật NSNN 2026 và nghị định hướng dẫn sẽ bổ sung khi có văn bản. Xử phạt vi phạm hành chính về xây dựng theo NĐ 339/2026/NĐ-CP (thay NĐ 16/2022/NĐ-CP từ 26/8/2026), thời hiệu 02 năm. Ngưỡng truy cứu hình sự các tội trên bắt đầu từ thiệt hại 100 triệu đồng, hoặc thấp hơn nếu đã bị kỷ luật về hành vi đó mà còn vi phạm.</div></details>`;
+    <div class="muted" style="padding:8px 4px 2px">Rà soát ngày 22/11/2026, cập nhật 16/12/2026 theo Luật Ngân sách nhà nước 59/2026/QH16 (hiệu lực 01/01/2027) và Luật Đấu thầu 60/2026/QH16 (hiệu lực 01/3/2027); nghị định hướng dẫn trình tự, hồ sơ sẽ bổ sung khi ban hành. Xử phạt vi phạm hành chính về xây dựng theo NĐ 339/2026/NĐ-CP (thay NĐ 16/2022/NĐ-CP từ 26/8/2026), thời hiệu 02 năm. Ngưỡng truy cứu hình sự các tội trên bắt đầu từ thiệt hại 100 triệu đồng, hoặc thấp hơn nếu đã bị kỷ luật về hành vi đó mà còn vi phạm.</div></details>`;
 }
 function dsVB() {
   const { map } = gomVB(), q = boDau(VBQ.trim());
