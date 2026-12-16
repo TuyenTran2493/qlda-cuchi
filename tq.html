@@ -380,6 +380,11 @@ a{color:var(--navy2)}
 .nr.tt{background:#0f2a4a;border:0;margin-top:4px}.nr.tt .nn b{color:#fff;font-weight:700}.nr.tt .nzv{color:var(--gold2);font-size:15px}
 .ncd{margin-top:10px}.ncd summary{cursor:pointer;color:var(--pri);font-size:13px;font-weight:600;padding:4px 2px}.ncd .nc5{margin-top:8px}
 @media(max-width:900px){.th5{grid-template-columns:1fr}.nr{grid-template-columns:10px minmax(0,1fr) 34px 80px 56px;gap:7px}}
+.nv .tmv{margin-left:auto;text-align:right;min-width:110px;font-weight:600;color:#344054;white-space:nowrap;font-variant-numeric:tabular-nums}
+.nv .tmv+.vl{margin-left:18px;min-width:110px;text-align:right;font-variant-numeric:tabular-nums}
+.nv .tmv small,.nv .vl small{display:block;font-size:10.5px;font-weight:400;color:var(--mute);line-height:1.2}
+.nvt{cursor:default!important;background:#0f2a4a!important;border-color:#0f2a4a!important}.nvt b,.nvt .tmv{color:#fff!important;font-weight:700!important}.nvt .vl{color:var(--gold2)!important}.nvt small{color:#9fb6d4!important}.nvt .pill{background:#163a63!important;color:#e8d6ae!important}
+@media(max-width:700px){.nv{flex-wrap:wrap}.nv .tmv{margin-left:15px}}
 </style>
 <script>
 // Cầu nối: trang này nằm ngoài Google nên gọi chương trình Apps Script qua mạng, không gửi tài khoản Google
@@ -1064,8 +1069,9 @@ function veTH() {
         <div class="dnw"><svg viewBox="0 0 220 220" width="220" height="220"><circle cx="110" cy="110" r="${R}" fill="none" stroke="#eef1f5" stroke-width="26"/>${vong}
           <text x="110" y="112" text-anchor="middle" font-size="34" font-weight="700" fill="#0f2a4a">${soDA}</text><text x="110" y="134" text-anchor="middle" font-size="13" fill="#667085">dự án</text></svg></div>
         <div class="lgd">${G.map(g => `<span><i style="background:${g.mau}"></i>${esc(g.ten.length > 22 ? g.ten.slice(0, 20) + '…' : g.ten)}</span>`).join('')}</div></div>
-      <div class="kc"><div class="kt">Danh sách nguồn vốn (${G.length} nhóm)</div><div class="nvl">` +
-        G.map(g => `<div class="nv" onclick="moNhomTH(${g.gi})"><i style="background:${g.mau}"></i><b>${esc(g.ten)}</b><span class="pill">${g.n} dự án</span><span class="vl">${g.th ? f0(g.th) : '<span class="cpb">Chưa phân bổ</span>'}</span><span class="cv">›</span></div>`).join('') +
+      <div class="kc"><div class="kt">Danh sách nguồn vốn (${G.length} nhóm) <small>triệu đồng</small></div><div class="nvl">` +
+        G.map(g => `<div class="nv" onclick="moNhomTH(${g.gi})"><i style="background:${g.mau}"></i><b>${esc(g.ten)}</b><span class="pill">${g.n} dự án</span><span class="tmv"><small>Tổng mức đầu tư</small>${g.tm ? f0(g.tm) : '–'}</span><span class="vl"><small>KHV trung hạn</small>${g.th ? f0(g.th) : '<span class="cpb">Chưa phân bổ</span>'}</span><span class="cv">›</span></div>`).join('') +
+        `<div class="nv nvt"><i style="background:var(--gold)"></i><b>Tổng cộng</b><span class="pill">${soDA} dự án</span><span class="tmv"><small>Tổng mức đầu tư</small>${f0(G.reduce((a, g) => a + g.tm, 0))}</span><span class="vl"><small>KHV trung hạn</small>${f0(G.reduce((a, g) => a + g.th, 0))}</span><span class="cv"></span></div>` +
       `</div></div>
     </div></div>
     <div id="dsTH">${dsTH()}</div>`;
