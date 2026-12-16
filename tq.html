@@ -407,6 +407,45 @@ a{color:var(--navy2)}
 .vbct{display:flex;gap:8px;flex-wrap:wrap;padding:12px 18px 18px;font-size:11px}
 .lvt{font-size:11px;color:#475467;background:#f2f4f7;border-radius:8px;padding:1px 7px}
 .cbda b.moc{color:#8a5a00;background:#fdf3dc;padding:0 4px;border-radius:4px}
+.hb.kh .r{grid-template-columns:minmax(0,1fr) minmax(90px,34%) 62px}
+.mfw{position:absolute;inset:0;pointer-events:none;z-index:0;opacity:.85}
+.mung .mtop>div:last-child{background:radial-gradient(ellipse at 30% 50%,rgba(255,253,247,.92),rgba(255,253,247,.6) 70%,transparent);border-radius:12px;padding:4px 10px 4px 4px}
+.mung .mk,.mung .mt,.mung .ms,.mung .mloi{text-shadow:0 0 6px #fffdf7,0 0 2px #fffdf7}.mung .mloi{background:rgba(255,253,247,.75);border-radius:0 8px 8px 0}.mung{cursor:pointer}.mung>.mtop,.mung>.mnx{z-index:1}
+/* Thẻ hoàn thành kế hoạch năm, kế hoạch vốn năm mới, lựa chọn nhà thầu */
+.mung{position:relative;overflow:hidden;background:radial-gradient(circle at 85% 0%,rgba(217,178,95,.22),transparent 55%),linear-gradient(135deg,#fffdf7,#fbf4e2)!important;display:flex;flex-direction:column;justify-content:space-between;gap:14px}
+.mhoa{position:absolute;inset:0;pointer-events:none}.mhoa i{position:absolute;top:-10px;width:7px;height:11px;border-radius:2px;opacity:0;animation:mroi 2.6s ease-in 2 forwards}
+@keyframes mroi{0%{opacity:0;transform:translateY(0) rotate(0)}15%{opacity:.9}100%{opacity:0;transform:translateY(240px) rotate(260deg)}}
+@media (prefers-reduced-motion:reduce){.mhoa{display:none}}
+.mtop{display:flex;gap:16px;align-items:center;position:relative}.mhc{flex:0 0 auto;filter:drop-shadow(0 4px 8px rgba(184,137,59,.35))}
+.mloi{position:relative;z-index:1;font-size:14px;font-style:italic;color:#7a5a22;line-height:1.5;border-left:3px solid var(--gold);padding:2px 0 2px 12px}
+.mk{font-size:12px;letter-spacing:.6px;text-transform:uppercase;color:#8a6420;font-weight:700}
+.mt{font-size:20px;font-weight:800;color:#0f2a4a;line-height:1.25;margin-top:2px}.ms{font-size:13px;color:#475467;margin-top:4px}
+.mnx{position:relative;display:flex;align-items:center;gap:14px;justify-content:space-between;background:linear-gradient(120deg,#0a1d36,#0f2a4a 60%,#163a63);border-radius:12px;padding:12px 16px;border-bottom:3px solid var(--gold2)}
+.mnx span{display:block;font-size:12px;color:#cfe0f7}.mnx b{display:block;color:var(--gold2);font-size:22px;line-height:1.2}.mnx em{font-style:normal;font-size:12px;color:#9fb6d4}
+.mnx button{flex:0 0 auto;background:var(--gold)!important;border-color:var(--gold)!important;color:#0f2a4a!important;font-weight:700;border-radius:20px!important;padding:8px 16px!important}
+.dtg{display:grid;grid-template-columns:200px minmax(0,1fr) 190px;gap:18px;margin-top:12px;align-items:stretch}
+.dtk{background:#f7f9fc;border-radius:12px;padding:12px 14px;border-left:4px solid #1d4e89}.dtk span{display:block;font-size:12px;color:var(--mute)}.dtk>b{display:block;font-size:28px;color:#0f2a4a;line-height:1.2}
+.dtk em{display:block;font-style:normal;font-size:11.5px;color:#475467;margin-top:6px}.dtk em b{color:#0f2a4a}
+.dts{height:6px;border-radius:3px;background:#e4e7ec;margin-top:8px;overflow:hidden}.dts i{display:block;height:100%;background:#1a7f4b;border-radius:3px}
+.dtk.tk{border-left-color:#1a7f4b;background:#eef8f2}.dtk.tk>b{color:#1a7f4b}
+.dtb{display:flex;flex-direction:column;justify-content:center;gap:10px}
+.dtr{display:grid;grid-template-columns:110px minmax(0,1fr) 70px;gap:10px;align-items:center}.dtr span{font-size:12.5px;color:#475467}.dtr>b{text-align:right;font-size:15px;color:#0f2a4a;font-variant-numeric:tabular-nums}
+.dtbar{display:flex;height:16px;border-radius:8px;background:#eef1f5;overflow:hidden}.dtbar i{display:block;height:100%}
+.dtbar .g{background:#1d4e89}.dtbar .t{background:#b8893b}.dtbar .s{background:repeating-linear-gradient(45deg,#1a7f4b,#1a7f4b 4px,#2e9b62 4px,#2e9b62 8px)}
+.dtn{font-size:11.5px;color:var(--mute)}
+@media(max-width:900px){.dtg{grid-template-columns:1fr}.mt{font-size:18px}.mnx{flex-direction:column;align-items:flex-start}}
+/* Pano chào mừng ngày lễ */
+.pano{position:relative;background:linear-gradient(90deg,#8e0f15,#c8102e 30%,#d42a2a 50%,#c8102e 70%,#8e0f15);border-top:2px solid #f2c94c;border-bottom:2px solid #f2c94c;overflow:hidden}
+.pano::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(115deg,rgba(255,255,255,.05) 0 2px,transparent 2px 22px);pointer-events:none}
+.pnw{max-width:1100px;margin:0 auto;display:flex;align-items:center;justify-content:center;gap:16px;padding:10px 44px;position:relative}
+.pnt{text-align:center}.pnt b{display:block;color:#ffd54a;font-size:17px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+.pnt span{display:block;color:#fff3d6;font-size:12.5px;margin-top:2px}
+.pns{flex:0 0 auto;filter:drop-shadow(0 0 6px rgba(255,213,74,.6))}
+.pnx{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:transparent!important;border:0!important;color:#ffd9a0!important;font-size:20px;padding:2px 8px!important;line-height:1}
+.pn-tet{background:linear-gradient(90deg,#9b0c14,#c8102e 35%,#e0342a 50%,#c8102e 65%,#9b0c14)}
+.pn-giongto{background:linear-gradient(90deg,#6b3a0e,#9a5a17 35%,#b8741f 50%,#9a5a17 65%,#6b3a0e)}
+.pn-2411{background:linear-gradient(90deg,#0f2a4a,#163a63 35%,#1d4e89 50%,#163a63 65%,#0f2a4a)}
+@media(max-width:700px){.pnt b{font-size:14px}.pnw{padding:8px 36px}.pns{display:none}}
 </style>
 <script>
 // Cầu nối: trang này nằm ngoài Google nên gọi chương trình Apps Script qua mạng, không gửi tài khoản Google
@@ -442,6 +481,7 @@ window.google = { script: { get run() {
   <div class="row"><div><div class="org">Ủy ban nhân dân xã Củ Chi</div><h1>Ban quản lý dự án đầu tư xây dựng xã Củ Chi</h1><div class="sub" id="sub">Ban QLDA đầu tư xây dựng xã Củ Chi</div></div>
   <div class="right row"><select id="nam" style="width:auto;padding:6px 8px"></select><button class="ghost" style="padding:6px 10px" onclick="tai(true)">Làm mới</button></div></div>
 </header>
+<div id="pano"></div>
 <div class="tabs" id="tabs">
   <button data-t="tq" class="on">Tổng quan</button><button data-t="da">Dự án</button>
   <button data-t="ntm">NTM 2026-2030</button><button data-t="th">Trung hạn 2026–2030</button><button data-t="vb">Văn bản pháp luật</button><button data-t="bm">Biểu mẫu</button>
@@ -510,7 +550,7 @@ function sumNhom(k) {
 function vong(p) {
   const r = 52, c = 2 * Math.PI * r, v = Math.max(0, Math.min(100, p));
   return `<svg width="132" height="132" viewBox="0 0 132 132" role="img" aria-label="Tỷ lệ giải ngân ${v}%"><circle cx="66" cy="66" r="${r}" fill="none" stroke="#eef1f5" stroke-width="14"/>
-    <circle cx="66" cy="66" r="${r}" fill="none" stroke="#1a7f4b" stroke-width="14" stroke-linecap="round" stroke-dasharray="${c * v / 100} ${c}" transform="rotate(-90 66 66)"/>
+    ${v > 0 ? `<circle cx="66" cy="66" r="${r}" fill="none" stroke="#1a7f4b" stroke-width="14" stroke-linecap="round" stroke-dasharray="${c * v / 100} ${c}" transform="rotate(-90 66 66)"/>` : ''}
     <text x="66" y="64" text-anchor="middle" font-size="24" font-weight="700" fill="#1d2433">${String(v).replace('.', ',')}%</text><text x="66" y="84" text-anchor="middle" font-size="11" fill="#667085">đã giải ngân</text></svg>`;
 }
 function tip(e, t) { let d = document.getElementById('tip'); if (!d) { d = document.createElement('div'); d.id = 'tip'; d.className = 'tip'; document.body.appendChild(d); }
@@ -524,7 +564,11 @@ function veTQ() {
   // 1. Vốn
   h += `<div class="card c5"><div class="ct">Vốn đầu tư công năm ${D.nam}</div><div class="cs">${esc(nhanGN)} · triệu đồng</div>
     <div class="gauge">${vong(p)}<div class="gstats"><div class="a"><b>${f0(t.khv)}</b><span>KHV đã giao</span></div><div class="b"><b>${f0(t.gn)}</b><span>Đã giải ngân</span></div><div><b>${f0(t.khv - t.gn)}</b><span>Còn phải giải ngân</span></div></div></div></div>`;
-  // 2. Giải ngân từng dự án
+  // 2. Giải ngân từng dự án (năm đạt 100%: thẻ hoàn thành; năm chưa giải ngân: kế hoạch vốn theo dự án)
+  const dsKHV = D.tienDo.nhom.dtc.duAn.filter(x => x.khv > 0);
+  if (t.khv > 0 && t.gn >= t.khv) h += theMung(t, dsKHV.length);
+  else if (t.khv > 0 && !t.gn) h += theKHV(dsKHV);
+  else {
   const coNTM = D.tienDo.nhom.dtc.duAn.some(x => x.khv > 0 && laNTM(x));
   if (!coNTM) LOCGN = '';
   const ds = D.tienDo.nhom.dtc.duAn.filter(x => x.khv > 0 && (!LOCGN || (LOCGN === 'ntm') === laNTM(x))).map(x => ({ ten: x.ten, khv: x.khv, gn: x.gn, p: pctN(x.gn, x.khv) })).sort((a, b) => a.p - b.p);
@@ -534,6 +578,7 @@ function veTQ() {
     <div class="hb" style="max-height:236px;overflow:auto">` + ds.map(x => `<div class="r" onmousemove="tip(event,'<b>${esc(x.ten).replace(/'/g, '&#39;')}</b><br>Giải ngân ${f0(x.gn)} / ${f0(x.khv)} triệu')" onmouseleave="tip(event)" onclick="tip(event,'<b>${esc(x.ten).replace(/'/g, '&#39;')}</b><br>Giải ngân ${f0(x.gn)} / ${f0(x.khv)} triệu')">
       <div class="nm">${esc(x.ten)}</div><div class="tr"><i class="${x.p < 50 ? 'w' : ''}" style="width:${Math.min(100, x.p)}%"></i></div><div class="pv">${String(x.p).replace('.', ',')}%</div></div>`).join('') +
     `</div><div class="lg"><span><i style="background:#1d4e89"></i>Từ 50% trở lên</span><span><i style="background:#eda100"></i>Dưới 50% – cần đôn đốc (${ds.filter(x => x.p < 50).length} dự án)</span></div></div>`;
+  }
   // 3. Nhóm dự án: hàng 1 theo năm đang chọn, hàng 2 cả giai đoạn trung hạn
   const IC = ICO;
   const N = dsNTM(), dtcDS = D.tienDo.nhom.dtc.duAn, ntmNam = dtcDS.filter(laNTM);
@@ -547,14 +592,7 @@ function veTQ() {
     <div class="hang"><span>Năm ${D.nam}</span>thay đổi theo năm chọn ở góc trên</div><div class="tiles">${nam.map(o).join('')}</div>
     ${veTH5()}</div>`;
   // 5. Đấu thầu
-  if (D.dauThau) {
-    const x = D.dauThau, tk = x.tongGia ? x.tietKiem / x.tongGia * 100 : 0;
-    h += `<div class="card c12"><div class="ct">Lựa chọn nhà thầu năm ${D.nam}</div><div class="cs">${x.soGoi} gói thầu${x.soTK ? ' · tiết kiệm tính trên ' + x.soTK + ' gói đã có kết quả' : ''}</div>
-      <div class="gauge" style="gap:28px"><div class="gstats" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr))">
-        <div class="a"><b>${x.soGoi}</b><span>Gói thầu</span></div><div><b>${ty(x.tongGia)}</b><span>Giá gói thầu</span></div>
-        <div class="a"><b>${ty(x.tongTrung)}</b><span>Giá trúng thầu</span></div><div class="b"><b style="color:var(--ok)">${ty(x.tietKiem)}</b><span>Tiết kiệm (${tk.toLocaleString('vi-VN', { maximumFractionDigits: 1 })}% giá gói)</span></div></div></div>
-      ${x.chuaGan ? `<div class="muted" style="margin-top:8px;color:var(--warn)">${x.chuaGan} gói thầu chưa gắn được vào dự án.</div>` : ''}</div>`;
-  }
+  if (D.dauThau) h += theDauThau(D.dauThau);
   // 6. Quản lý hợp đồng: công khai thông tin chủ yếu hợp đồng và công khai kết quả thực hiện hợp đồng
   if (D.hopDong && D.hopDong.soGoiKQ) {
     const q = D.hopDong, p1 = v => (v).toFixed(1).replace('.', ',') + '%';
@@ -1001,6 +1039,161 @@ function chonNTM(ten, tuDanhSach) {
   }
 }
 
+// Năm đã giải ngân 100%: thẻ ghi nhận kết quả + bước sang năm sau. Năm chưa giải ngân: thẻ kế hoạch vốn theo dự án.
+let NAMSAU = {};
+function soLieuNam(nam) {
+  if (NAMSAU[nam]) return NAMSAU[nam];
+  try { const s = localStorage.getItem('tq_cache_' + nam); if (s) { const d = JSON.parse(s); if (d && d.tienDo) NAMSAU[nam] = d; } } catch (e) {}
+  if (!NAMSAU[nam] && !NAMSAU['_dang' + nam]) {
+    NAMSAU['_dang' + nam] = 1;
+    goiApi_('getTongQuan', [nam, false]).then(d => { NAMSAU[nam] = d; try { localStorage.setItem('tq_cache_' + nam, JSON.stringify(d)); } catch (e) {} if (TAB === 'tq') ve(); }).catch(() => {});
+  }
+  return NAMSAU[nam] || null;
+}
+function sangNam(nam) { const s = $('#nam'); s.value = nam; tai(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+// Pháo hoa trong thẻ hoàn thành kế hoạch năm (canvas, tự dừng; bấm vào thẻ để bắn lại)
+let PHAO_DA = false, PHAO_RAF = 0;
+function phaoHoa(giay) {
+  let cv = document.querySelector('.mung .mfw'); if (!cv) return;
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const dpr = Math.min(2, window.devicePixelRatio || 1); let W, H, c;
+  const gan = () => { cv = document.querySelector('.mung .mfw'); if (!cv) return false; const the = cv.parentElement; W = the.clientWidth; H = the.clientHeight;
+    cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + 'px'; cv.style.height = H + 'px'; c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); return true; };
+  gan();
+  const MAU = ['#e0342a', '#c8102e', '#d9a21b', '#b8893b', '#1a7f4b', '#1d4e89', '#ff7a45', '#8e44ad', '#e91e63'];
+  const ten = [], hat = [], ketThuc = performance.now() + (giay || 6) * 1000;
+  let lanCuoi = 0;
+  cancelAnimationFrame(PHAO_RAF);
+  const ban = () => { ten.push({ x: W * (0.12 + Math.random() * 0.76), y: H + 4, vy: -(H * 0.016 + Math.random() * H * 0.006), dinh: H * (0.12 + Math.random() * 0.35), mau: MAU[Math.floor(Math.random() * MAU.length)] }); };
+  const no = (x, y, mau) => {
+    const n = 70 + Math.floor(Math.random() * 40), kieu = Math.random(), mau2 = MAU[Math.floor(Math.random() * MAU.length)];
+    for (let i = 0; i < n; i++) {
+      const g = Math.PI * 2 * i / n + Math.random() * 0.15, v = (kieu < 0.3 ? 2.6 : 1 + Math.random() * 2.6) * (W / 600 + 0.6);
+      hat.push({ x, y, vx: Math.cos(g) * v, vy: Math.sin(g) * v, song: 1, giam: 0.010 + Math.random() * 0.012, mau: Math.random() < 0.5 ? mau : mau2, r: 1.4 + Math.random() * 1.4, lap: Math.random() < 0.35 });
+    }
+  };
+  const ve1 = t => {
+    if (!cv.isConnected && !gan()) return;
+    c.globalCompositeOperation = 'destination-out'; c.fillStyle = 'rgba(0,0,0,0.22)'; c.fillRect(0, 0, W, H);
+    c.globalCompositeOperation = 'source-over';
+    if (t < ketThuc && t - lanCuoi > 260) { lanCuoi = t; ban(); if (Math.random() < 0.45) ban(); }
+    for (let i = ten.length - 1; i >= 0; i--) { const r = ten[i]; r.y += r.vy; r.vy *= 0.985;
+      c.fillStyle = r.mau; c.beginPath(); c.arc(r.x, r.y, 2.2, 0, 7); c.fill();
+      c.fillStyle = 'rgba(184,137,59,.55)'; c.beginPath(); c.arc(r.x, r.y + 6, 1.3, 0, 7); c.fill();
+      if (r.y <= r.dinh || r.vy > -1) { no(r.x, r.y, r.mau); ten.splice(i, 1); } }
+    for (let i = hat.length - 1; i >= 0; i--) { const p = hat[i]; p.x += p.vx; p.y += p.vy; p.vx *= 0.975; p.vy = p.vy * 0.975 + 0.045; p.song -= p.giam;
+      if (p.song <= 0) { hat.splice(i, 1); continue; }
+      c.globalAlpha = p.lap ? p.song * (0.5 + 0.5 * Math.sin(t / 40 + i)) : p.song; c.fillStyle = p.mau; c.beginPath(); c.arc(p.x, p.y, p.r, 0, 7); c.fill(); }
+    c.globalAlpha = 1;
+    if (t < ketThuc || ten.length || hat.length) PHAO_RAF = requestAnimationFrame(ve1); else c.clearRect(0, 0, W, H);
+  };
+  PHAO_RAF = requestAnimationFrame(ve1);
+}
+function theMung(t, soDA) {
+  const nx = String(+D.nam + 1), coNx = (D.namList || []).includes(nx), d2 = coNx ? soLieuNam(nx) : null;
+  const t2 = d2 && d2.tienDo ? d2.tienDo.tong : null, n2 = d2 && d2.tienDo ? d2.tienDo.nhom.dtc.duAn.filter(x => x.khv > 0).length : 0;
+  const tang = t2 && t.khv ? (t2.khv / t.khv) : 0;
+  const hoa = Array.from({ length: 14 }, (_, i) => `<i style="left:${4 + i * 7}%;animation-delay:${(i % 5) * 0.35}s;background:${['#d9b25f', '#b8893b', '#f3e6c8', '#1a7f4b'][i % 4]}"></i>`).join('');
+  if (!PHAO_DA) { PHAO_DA = true; setTimeout(() => phaoHoa(7), 120); }
+  return `<div class="card c7 mung" onclick="if(!event.target.closest('button'))phaoHoa(4)" title="Bấm để bắn pháo hoa"><canvas class="mfw"></canvas><div class="mhoa">${hoa}</div>
+    <div class="mtop"><div class="mhc"><svg viewBox="0 0 64 64" width="64" height="64"><circle cx="32" cy="26" r="16" fill="#0f2a4a" stroke="#d9b25f" stroke-width="3"/>
+      <path d="M24 26l6 6 10-11" fill="none" stroke="#d9b25f" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M22 40l-5 16 8-4 5 7 4-17M42 40l5 16-8-4-5 7-4-17" fill="#b8893b"/></svg></div>
+      <div><div class="mk">Hoàn thành nhiệm vụ năm ${D.nam}</div><div class="mt">Giải ngân 100% kế hoạch vốn đầu tư công năm ${D.nam}</div>
+      <div class="ms">${soDA}/${soDA} dự án · ${f0(t.gn)} / ${f0(t.khv)} triệu đồng${D.tienDo.nhanGN && /\d{2}\/\d{2}\/\d{4}/.test(D.tienDo.nhanGN) ? ' · số liệu đến ' + D.tienDo.nhanGN.match(/\d{2}\/\d{2}\/\d{4}/)[0] : ''}</div></div></div>
+    <div class="mloi">Ban Quản lý dự án đầu tư xây dựng xã Củ Chi tiếp tục phát huy kết quả đạt được, đoàn kết, nỗ lực${coNx ? ' hoàn thành thắng lợi nhiệm vụ năm ' + nx : ' hoàn thành tốt các nhiệm vụ tiếp theo'}.</div>
+    ${coNx ? `<div class="mnx"><div><span>Nhiệm vụ năm ${nx}</span><b>${t2 ? f0(t2.khv) + ' triệu' : 'đang tải…'}</b><em>${t2 ? `kế hoạch vốn${/dự kiến/i.test(d2.tienDo.nhanKHV || '') ? ' dự kiến' : ''} · ${n2} dự án${tang ? ' · gấp ' + tang.toLocaleString('vi-VN', { maximumFractionDigits: 1 }) + ' lần năm ' + D.nam : ''}` : ''}</em></div>
+      <button onclick="sangNam('${nx}')">Xem năm ${nx} →</button></div>` : ''}</div>`;
+}
+function theKHV(ds) {
+  const S = ds.slice().sort((a, b) => b.khv - a.khv), mx = Math.max(1, ...S.map(x => x.khv)), tong = S.reduce((a, x) => a + x.khv, 0);
+  return `<div class="card c7"><div class="ct">Kế hoạch vốn năm ${D.nam} theo dự án</div><div class="cs">Chưa phát sinh giải ngân năm ${D.nam} · xếp theo vốn từ lớn đến nhỏ · triệu đồng</div>
+    <div class="hb kh" style="max-height:236px;overflow-y:auto">` + S.map(x => `<div class="r" onmousemove="tip(event,'<b>${esc(x.ten).replace(/'/g, '&#39;')}</b><br>KHV ${f0(x.khv)} triệu · ${(x.khv / tong * 100).toLocaleString('vi-VN', { maximumFractionDigits: 1 })}% tổng')" onmouseleave="tip(event)">
+      <div class="nm">${esc(x.ten)}</div><div class="tr"><i style="width:${x.khv / mx * 100}%"></i></div><div class="pv">${f0(x.khv)}</div></div>`).join('') +
+    `</div><div class="lg"><span><i style="background:#1d4e89"></i>${S.length} dự án · tổng ${f0(tong)} triệu đồng</span></div></div>`;
+}
+// Lựa chọn nhà thầu: tiết kiệm tính trên các gói đã có kết quả
+function theDauThau(x) {
+  const giaKQ = (x.tongTrung || 0) + (x.tietKiem || 0), tk = giaKQ ? x.tietKiem / giaKQ * 100 : 0, chua = Math.max(0, x.soGoi - (x.soTK || 0));
+  const pKQ = x.soGoi ? (x.soTK || 0) / x.soGoi * 100 : 0, pTr = giaKQ ? x.tongTrung / giaKQ * 100 : 0, f1 = v => v.toLocaleString('vi-VN', { maximumFractionDigits: 1 });
+  return `<div class="card c12 dtc2"><div class="ct">Lựa chọn nhà thầu năm ${D.nam}</div><div class="cs">ĐVT: tỷ đồng · tiết kiệm tính trên các gói đã có kết quả lựa chọn nhà thầu</div>
+    <div class="dtg">
+      <div class="dtk"><span>Gói thầu</span><b>${x.soGoi}</b>
+        <div class="dts"><i style="width:${pKQ}%"></i></div><em><b>${x.soTK || 0}</b> đã có kết quả · <b>${chua}</b> đang lựa chọn</em></div>
+      <div class="dtb">
+        <div class="dtr"><span>Giá gói thầu</span><div class="dtbar"><i class="g" style="width:100%"></i></div><b>${f1(giaKQ / 1e9)}</b></div>
+        <div class="dtr"><span>Giá trúng thầu</span><div class="dtbar"><i class="t" style="width:${pTr}%"></i><i class="s" style="width:${100 - pTr}%"></i></div><b>${f1(x.tongTrung / 1e9)}</b></div>
+        <div class="dtn">Tính trên ${x.soTK || 0} gói đã có kết quả${chua ? `; ${chua} gói còn lại có tổng giá gói ${f1((x.tongGia - giaKQ) / 1e9)} tỷ` : ''}</div></div>
+      <div class="dtk tk"><span>Tiết kiệm</span><b>${f1(x.tietKiem / 1e9)}</b><em>${f1(tk)}% giá gói thầu</em></div>
+    </div>
+    ${x.chuaGan ? `<div class="muted" style="margin-top:8px;color:var(--warn)">${x.chuaGan} gói thầu chưa gắn được vào dự án.</div>` : ''}</div>`;
+}
+// ---------- PANO CHÀO MỪNG NGÀY LỄ LỚN (tự hiện theo ngày, không tốn chi phí) ----------
+// Âm lịch Việt Nam (thuật toán Hồ Ngọc Đức, múi giờ +7)
+const AL = (() => {
+  const INT = Math.floor, PI = Math.PI;
+  const jd = (d, m, y) => { const a = INT((14 - m) / 12), yy = y + 4800 - a, mm = m + 12 * a - 3;
+    let j = d + INT((153 * mm + 2) / 5) + 365 * yy + INT(yy / 4) - INT(yy / 100) + INT(yy / 400) - 32045;
+    if (j < 2299161) j = d + INT((153 * mm + 2) / 5) + 365 * yy + INT(yy / 4) - 32083; return j; };
+  const jd2d = j => { let a, b, c; if (j > 2299160) { a = j + 32044; b = INT((4 * a + 3) / 146097); c = a - INT(b * 146097 / 4); } else { b = 0; c = j + 32082; }
+    const d = INT((4 * c + 3) / 1461), e = c - INT(1461 * d / 4), m = INT((5 * e + 2) / 153);
+    return [e - INT((153 * m + 2) / 5) + 1, m + 3 - 12 * INT(m / 10), b * 100 + d - 4800 + INT(m / 10)]; };
+  const newMoon = k => { const T = k / 1236.85, T2 = T * T, T3 = T2 * T, dr = PI / 180;
+    let Jd1 = 2415020.75933 + 29.53058868 * k + 0.0001178 * T2 - 0.000000155 * T3 + 0.00033 * Math.sin((166.56 + 132.87 * T - 0.009173 * T2) * dr);
+    const M = 359.2242 + 29.10535608 * k - 0.0000333 * T2 - 0.00000347 * T3, Mpr = 306.0253 + 385.81691806 * k + 0.0107306 * T2 + 0.00001236 * T3, F = 21.2964 + 390.67050646 * k - 0.0016528 * T2 - 0.00000239 * T3;
+    let C1 = (0.1734 - 0.000393 * T) * Math.sin(M * dr) + 0.0021 * Math.sin(2 * dr * M) - 0.4068 * Math.sin(Mpr * dr) + 0.0161 * Math.sin(dr * 2 * Mpr) - 0.0004 * Math.sin(dr * 3 * Mpr)
+      + 0.0104 * Math.sin(dr * 2 * F) - 0.0051 * Math.sin(dr * (M + Mpr)) - 0.0074 * Math.sin(dr * (M - Mpr)) + 0.0004 * Math.sin(dr * (2 * F + M)) - 0.0004 * Math.sin(dr * (2 * F - M))
+      - 0.0006 * Math.sin(dr * (2 * F + Mpr)) + 0.0010 * Math.sin(dr * (2 * F - Mpr)) + 0.0005 * Math.sin(dr * (2 * Mpr + M));
+    const dt = T < -11 ? 0.001 + 0.000839 * T + 0.0002261 * T2 - 0.00000845 * T3 - 0.000000081 * T * T3 : -0.000278 + 0.000265 * T + 0.000262 * T2;
+    return Jd1 + C1 - dt; };
+  const nm = (k, tz) => INT(newMoon(k) + 0.5 + tz / 24);
+  const sunLon = (jdn, tz) => { const T = (jdn - 2451545.5 - tz / 24) / 36525, T2 = T * T, dr = PI / 180, M = 357.52910 + 35999.05030 * T - 0.0001559 * T2 - 0.00000048 * T * T2, L0 = 280.46645 + 36000.76983 * T + 0.0003032 * T2;
+    let DL = (1.914600 - 0.004817 * T - 0.000014 * T2) * Math.sin(dr * M) + (0.019993 - 0.000101 * T) * Math.sin(dr * 2 * M) + 0.000290 * Math.sin(dr * 3 * M);
+    let L = (L0 + DL) * dr; L = L - PI * 2 * INT(L / (PI * 2)); return INT(L / PI * 6); };
+  const m11 = (y, tz) => { const off = jd(31, 12, y) - 2415021, k = INT(off / 29.530588853); let n = nm(k, tz); if (sunLon(n, tz) >= 9) n = nm(k - 1, tz); return n; };
+  const leapOff = (a11, tz) => { const k = INT((a11 - 2415021.076998695) / 29.530588853 + 0.5); let last, i = 1, arc = sunLon(nm(k + i, tz), tz); do { last = arc; i++; arc = sunLon(nm(k + i, tz), tz); } while (arc != last && i < 14); return i - 1; };
+  // âm lịch -> dương lịch [d, m, y]
+  const toSolar = (ld, lm, ly, tz = 7) => {
+    let a11, b11; if (lm < 11) { a11 = m11(ly - 1, tz); b11 = m11(ly, tz); } else { a11 = m11(ly, tz); b11 = m11(ly + 1, tz); }
+    const k = INT(0.5 + (a11 - 2415021.076998695) / 29.530588853); let off = lm - 11; if (off < 0) off += 12;
+    if (b11 - a11 > 365) { const lo = leapOff(a11, tz); let lp = lo - 2; if (lp < 0) lp += 12; if (off >= lo) off += 1; }
+    return jd2d(nm(k + off, tz) + ld - 1); };
+  const CAN = ['Giáp', 'Ất', 'Bính', 'Đinh', 'Mậu', 'Kỷ', 'Canh', 'Tân', 'Nhâm', 'Quý'], CHI = ['Tý', 'Sửu', 'Dần', 'Mão', 'Thìn', 'Tỵ', 'Ngọ', 'Mùi', 'Thân', 'Dậu', 'Tuất', 'Hợi'];
+  return { toSolar, canChi: y => CAN[(y + 6) % 10] + ' ' + CHI[(y + 8) % 12] };
+})();
+const ngayD = (d, m, y) => new Date(y, m - 1, d);
+const ddmm = dt => String(dt.getDate()).padStart(2, '0') + '/' + String(dt.getMonth() + 1).padStart(2, '0') + '/' + dt.getFullYear();
+// Danh sách ngày lễ: [mã, ngày chính, hiện từ trước bao nhiêu ngày, hiện thêm sau bao nhiêu ngày, tiêu đề, dòng phụ]
+function dsLe(y) {
+  const tet = AL.toSolar(1, 1, y), gt = AL.toSolar(10, 3, y);
+  const T = ngayD(tet[0], tet[1], tet[2]), G = ngayD(gt[0], gt[1], gt[2]);
+  return [
+    ['tet', T, 7, 9, `Chúc mừng năm mới – Xuân ${AL.canChi(y)} ${y}`, `Ban Quản lý dự án đầu tư xây dựng xã Củ Chi kính chúc an khang, thịnh vượng`],
+    ['giongto', G, 5, 0, `Giỗ Tổ Hùng Vương – mùng 10 tháng 3 năm ${AL.canChi(y)}`, `“Dù ai đi ngược về xuôi, nhớ ngày Giỗ Tổ mùng mười tháng ba” · ${ddmm(G)}`],
+    ['3004', ngayD(1, 5, y), 8, 0, `Chào mừng ${y - 1975} năm Ngày Giải phóng miền Nam, thống nhất đất nước`, `30/4/1975 – 30/4/${y} · và Ngày Quốc tế Lao động 1/5`],
+    ['2707', ngayD(27, 7, y), 7, 0, `Kỷ niệm ${y - 1947} năm Ngày Thương binh – Liệt sĩ`, `27/7/1947 – 27/7/${y} · Uống nước nhớ nguồn, đền ơn đáp nghĩa`],
+    ['0209', ngayD(2, 9, y), 7, 0, `Chào mừng ${y - 1945} năm Quốc khánh nước Cộng hòa xã hội chủ nghĩa Việt Nam`, `2/9/1945 – 2/9/${y}`],
+    ['2411', ngayD(24, 11, y), 7, 0, `Chào mừng Ngày Văn hóa Việt Nam`, `24/11 · kỷ niệm ${y - 1946} năm Hội nghị Văn hóa toàn quốc lần thứ nhất (24/11/1946)`],
+    ['2212', ngayD(22, 12, y), 7, 0, `Chào mừng ${y - 1944} năm Ngày thành lập Quân đội nhân dân Việt Nam`, `22/12/1944 – 22/12/${y} · Ngày hội Quốc phòng toàn dân`]
+  ];
+}
+function leHomNay(now) {
+  const q = (location.search.match(/[?&]le=([^&]+)/) || [])[1];
+  const n = now || new Date(), h = new Date(n.getFullYear(), n.getMonth(), n.getDate());
+  const ds = [...dsLe(h.getFullYear()), ...dsLe(h.getFullYear() + 1)];
+  if (q) { const x = ds.find(l => l[0] === q); return x || null; }
+  return ds.find(([, d, tr, sau]) => h >= new Date(d.getTime() - tr * 864e5) && h <= new Date(d.getTime() + sau * 864e5)) || null;
+}
+function vePano() {
+  const el = document.getElementById('pano'); if (!el) return;
+  const L = leHomNay(); if (!L) { el.innerHTML = ''; return; }
+  const key = 'pano_an_' + L[0] + '_' + L[1].getFullYear();
+  try { if (localStorage.getItem(key) && !/[?&]le=/.test(location.search)) { el.innerHTML = ''; return; } } catch (e) {}
+  const sao = '<svg viewBox="0 0 24 24" width="26" height="26"><path d="M12 2.5l2.7 6.6 7.1.5-5.4 4.6 1.7 6.9L12 17.4l-6.1 3.7 1.7-6.9L2.2 9.6l7.1-.5z" fill="#ffd54a"/></svg>';
+  const hoa = L[0] === 'tet' ? '<span class="pnh">🌸</span>' : '';
+  el.innerHTML = `<div class="pano pn-${L[0]}"><div class="pnw"><div class="pns">${sao}</div>
+    <div class="pnt"><b>${esc(L[4])}</b><span>${esc(L[5])}</span></div><div class="pns">${sao}</div>
+    <button class="pnx" title="Ẩn pano" onclick="try{localStorage.setItem('${key}','1')}catch(e){};document.getElementById('pano').innerHTML=''">×</button></div></div>`;
+}
 // ---------- NHU CẦU VỐN 2026-2030 theo nhóm và theo năm (tab Trung hạn 26-30, cột "Nhu cầu vốn từng năm") ----------
 function nhomNC() {
   const T = D.trungHan;
@@ -1421,6 +1614,7 @@ function moBM(id, tai, nut) {
   }).withFailureHandler(e => { xong(); if (/mật khẩu/i.test(e.message)) { luuMkBM(''); BM = null; BMLOI = 'Mật khẩu đã đổi, vui lòng nhập lại.'; ve(); } else alert(e.message); })
     .bmFile(mkBM(), id);
 }
+try { vePano(); } catch (e) {}
 tai(false);
 </script>
 </body></html>
