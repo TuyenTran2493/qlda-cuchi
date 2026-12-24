@@ -507,6 +507,16 @@ a{color:var(--navy2)}
 .pn-1911{background:linear-gradient(90deg,#0a2a5e,#0d47a1 30%,#1976d2 50%,#0d47a1 70%,#0a2a5e);border-color:#ffd54a}
 .pn-1911 .pnbg{background:repeating-linear-gradient(45deg,rgba(255,255,255,.05) 0 6px,transparent 6px 14px)}
 @media(max-width:700px){.pnt b,.pn-tet .pnt b{font-size:14px}.pnw{padding:8px 36px}.pns{display:none}}
+
+.khoa #tabs,.khoa #pano,.khoa header .right{display:none}
+.dn{max-width:380px;margin:36px auto;background:#fff;border:1px solid #d9c48a;border-top:4px solid #b8892b;border-radius:14px;padding:26px 24px;box-shadow:0 10px 30px rgba(15,35,70,.12);color:#13294b}
+.dnt{font-size:22px;font-weight:700}.dns{font-size:14px;color:#51607a;margin:4px 0 14px}
+.dn label{display:block;font-size:14px;font-weight:600;margin:12px 0 5px}
+.dn input:not([type=checkbox]){width:100%;box-sizing:border-box;font-size:16px;padding:11px 12px;border:1px solid #b9c3d3;border-radius:9px;background:#fff;color:#13294b}
+.dn .dnh{font-weight:400;display:flex;align-items:center;gap:7px}.dn .dnh input{width:auto;margin:0}
+.dnl{color:#b3261e;font-size:14px;min-height:20px;margin:8px 0}
+.dn button{width:100%;font-size:16px;font-weight:700;padding:12px;border:0;border-radius:9px;background:#13294b;color:#fff;cursor:pointer}.dn button:disabled{opacity:.6}
+.dng{font-size:13px;color:#51607a;text-align:center;margin-top:10px}
 </style>
 <script>
 // Cầu nối: trang này nằm ngoài Google nên gọi chương trình Apps Script qua mạng, không gửi tài khoản Google
@@ -519,7 +529,44 @@ const GET_API = {
   getKiemTra: (force) => ({ api: 'kt', force: force ? '1' : '' }),
   getKml: () => ({ api: 'kml' })
 };
+// ---------- ĐĂNG NHẬP ----------
+// Máy chủ kiểm tra tên đăng nhập + mật khẩu rồi cấp thẻ vào trang (lưu trên máy, hết hạn sau 30 ngày). Không có thẻ thì máy chủ không trả số liệu.
+let KHOA = false;
+function theDN() { try { const t = localStorage.getItem('tq_tk') || ''; return t && +t.split('|')[1] > Date.now() ? t : ''; } catch (e) { return THE_TAM; } }
+let THE_TAM = '';
+function luuTheDN(t) { THE_TAM = t; try { t ? localStorage.setItem('tq_tk', t) : localStorage.removeItem('tq_tk'); } catch (e) {} nutThoat_(); }
+function xoaSoLieuMay_() { try { Object.keys(localStorage).filter(k => k.indexOf('tq_cache_') === 0).forEach(k => localStorage.removeItem(k)); } catch (e) {} }
+function nutThoat_() { const b = document.getElementById('thoat'); if (b) b.style.display = theDN() ? '' : 'none'; }
+function dangXuat() { luuTheDN(''); hienDangNhap_(''); }
+function hienDangNhap_(loi) {
+  KHOA = true; xoaSoLieuMay_(); D = null; NAMSAU = {}; KML = null;
+  document.body.classList.add('khoa');
+  document.getElementById('sub').textContent = 'Vui lòng đăng nhập để xem số liệu';
+  document.getElementById('main').innerHTML = `<form class="dn" id="dnf"><div class="dnt">Đăng nhập</div><div class="dns">Trang tổng quan dành cho lãnh đạo và cán bộ Ban QLDA xã Củ Chi</div>
+    <label for="dnid">Tên đăng nhập</label><input id="dnid" name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required>
+    <label for="dnmk">Mật khẩu</label><input id="dnmk" name="password" type="password" autocomplete="current-password" required>
+    <label class="dnh"><input type="checkbox" id="dnhien"> Hiện mật khẩu</label>
+    <div class="dnl" id="dnl" role="alert"></div><button type="submit" id="dnn">Đăng nhập</button><div class="dng">Mỗi máy chỉ cần nhập một lần trong 30 ngày.</div></form>`;
+  const q = i => document.getElementById(i);
+  q('dnl').textContent = loi || '';
+  q('dnhien').onchange = e => { q('dnmk').type = e.target.checked ? 'text' : 'password'; };
+  q('dnf').onsubmit = e => {
+    e.preventDefault();
+    const n = q('dnn'); n.disabled = true; n.textContent = 'Đang kiểm tra…'; q('dnl').textContent = '';
+    goiApi_('dangNhap', [q('dnid').value, q('dnmk').value]).then(d => { luuTheDN(d.token); KHOA = false; document.body.classList.remove('khoa'); tai(false); })
+      .catch(er => { q('dnl').textContent = er.message; n.disabled = false; n.textContent = 'Đăng nhập'; });
+  };
+}
+const CAN_THE = { getTongQuan: a => ['tqLay', [theDN(), a[0] || null, !!a[1]]], getKml: () => ['kmlLay', [theDN()]] };
 function goiApi_(fn, args) {
+  if (CAN_THE[fn]) {
+    const c = CAN_THE[fn](args || []), the = c[1][0];
+    return goiApi_(c[0], c[1]).then(d => KHOA ? new Promise(() => {}) : d, e => {
+      if (e.message !== 'CAN_DANG_NHAP') throw e;
+      if (!KHOA && the === theDN()) { luuTheDN(''); hienDangNhap_(the ? 'Phiên đăng nhập đã hết hạn hoặc mật khẩu đã đổi, vui lòng nhập lại.' : ''); }
+      return new Promise(() => {});
+    });
+  }
   const req = GET_API[fn]
     ? fetch(API_URL + '?' + new URLSearchParams(GET_API[fn](...args)), { credentials: 'omit' })
     : fetch(API_URL, { method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: fn, args: args }) });
@@ -540,7 +587,7 @@ window.google = { script: { get run() {
 <body>
 <header>
   <div class="row"><div><div class="org">Ủy ban nhân dân xã Củ Chi</div><h1>Ban quản lý dự án đầu tư xây dựng xã Củ Chi</h1><div class="sub" id="sub">Ban QLDA đầu tư xây dựng xã Củ Chi</div></div>
-  <div class="right row"><select id="nam" style="width:auto;padding:6px 8px"></select><button class="ghost" style="padding:6px 10px" onclick="tai(true)">Làm mới</button></div></div>
+  <div class="right row"><select id="nam" style="width:auto;padding:6px 8px"></select><button class="ghost" style="padding:6px 10px" onclick="tai(true)">Làm mới</button><button class="ghost" id="thoat" style="padding:6px 10px;display:none" onclick="dangXuat()">Đăng xuất</button></div></div>
 </header>
 <div id="pano"></div>
 <div class="tabs" id="tabs">
@@ -1761,6 +1808,8 @@ function moBM(id, tai, nut) {
     .bmFile(mkBM(), id);
 }
 try { vePano(); } catch (e) {}
+nutThoat_();
+if (!theDN()) { try { if (localStorage.getItem('tq_tk')) { luuTheDN(''); xoaSoLieuMay_(); } } catch (e) {} }
 tai(false);
 </script>
 </body></html>
