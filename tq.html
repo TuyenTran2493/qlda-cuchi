@@ -85,6 +85,12 @@ a{color:var(--pri)}
 .ct{font-weight:700;font-size:15px}.cs{font-size:12px;color:var(--mute);margin-top:2px}
 .gauge{display:flex;align-items:center;gap:18px;margin-top:12px;flex-wrap:wrap}
 .gauge svg{flex:none}
+.qg{margin-top:16px;border-top:1px dashed var(--line);padding-top:12px}.qgt{font-weight:700;font-size:13px}.qgt span{font-weight:400;font-size:12px;color:var(--mute);margin-left:4px}
+.qgr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:8px}.qo{border:1px solid var(--line);border-top:3px solid #b8893b;border-radius:8px;padding:8px}
+.qo span{display:block;font-size:12px;font-weight:700;color:#0f2a4a}.qo small{display:block;font-size:11px;color:var(--mute);margin-top:3px}.qo b{display:block;font-size:15px;line-height:1.25}.qo em{font-style:normal;font-size:12px;font-weight:700;color:#8a6420}
+.qb{height:5px;border-radius:3px;background:#edf0f5;margin-top:4px;overflow:hidden}.qb i{display:block;height:100%;background:#b8893b}
+.qt{margin-top:6px;border-top:1px dashed var(--line);padding-top:2px}.qo.ok .qt b,.qo.ok .qt em{color:#1a7f4b}.qo.ok .qt i{background:#1a7f4b}.qo.thap .qt b,.qo.thap .qt em{color:#b42318}.qo.thap .qt i{background:#b42318}
+@media(max-width:560px){.qgr{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .gstats{display:grid;gap:10px;flex:1;min-width:160px}
 .gstats div{border-left:3px solid var(--line);padding-left:10px}
 .gstats div.a{border-color:#2a78d6}.gstats div.b{border-color:#1a7f4b}
@@ -588,6 +594,17 @@ function vong(p) {
 }
 function tip(e, t) { let d = document.getElementById('tip'); if (!d) { d = document.createElement('div'); d.id = 'tip'; d.className = 'tip'; document.body.appendChild(d); }
   if (!t) { d.style.display = 'none'; return; } d.innerHTML = t; d.style.display = 'block'; d.style.left = Math.min(e.clientX + 12, innerWidth - 290) + 'px'; d.style.top = (e.clientY + 14) + 'px'; }
+// Ước giải ngân lũy kế từng quý (4 dòng 'Quý I/2027'... cuối tab Tiến độ); hết quý thì hiện kèm số thực đạt
+function theQuy(t) {
+  const Q = (D.tienDo.quy || []).filter(x => x.uoc > 0);
+  if (!Q.length || !t.khv) return '';
+  const p1 = v => (v / t.khv * 100).toLocaleString('vi-VN', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + '%';
+  return `<div class="qg"><div class="qgt">Dự kiến giải ngân từng quý <span>lũy kế · triệu đồng · % KHV năm</span></div><div class="qgr">` + Q.map(x => {
+    const co = x.xong && x.coDat, dat = co && x.dat >= x.uoc;
+    return `<div class="qo${co ? (dat ? ' ok' : ' thap') : ''}"><span>Quý ${esc(x.quy)}</span><small>Ước</small><b>${f0(x.uoc)}</b><em>${p1(x.uoc)}</em>
+      <div class="qb"><i style="width:${Math.min(100, x.uoc / t.khv * 100)}%"></i></div>${co ? `<div class="qt"><small>Thực đạt</small><b>${f0(x.dat)}</b><em>${p1(x.dat)}</em>
+      <div class="qb"><i style="width:${Math.min(100, x.dat / t.khv * 100)}%"></i></div></div>` : ''}</div>`; }).join('') + `</div></div>`;
+}
 function veTQ() {
   if (!D.tienDo) return '';
   const t = D.tienDo.tong || sumNhom('dtc');
@@ -596,7 +613,7 @@ function veTQ() {
   let h = '<div class="dash">';
   // 1. Vốn
   h += `<div class="card c5"><div class="ct">Vốn đầu tư công năm ${D.nam}</div><div class="cs">${esc(nhanGN)} · triệu đồng</div>
-    <div class="gauge">${vong(p)}<div class="gstats"><div class="a"><b>${f0(t.khv)}</b><span>KHV đã giao</span></div><div class="b"><b>${f0(t.gn)}</b><span>Đã giải ngân</span></div><div><b>${f0(t.khv - t.gn)}</b><span>Còn phải giải ngân</span></div></div></div></div>`;
+    <div class="gauge">${vong(p)}<div class="gstats"><div class="a"><b>${f0(t.khv)}</b><span>KHV đã giao</span></div><div class="b"><b>${f0(t.gn)}</b><span>Đã giải ngân</span></div><div><b>${f0(t.khv - t.gn)}</b><span>Còn phải giải ngân</span></div></div></div>${theQuy(t)}</div>`;
   // 2. Giải ngân từng dự án (năm đạt 100%: thẻ hoàn thành; năm chưa giải ngân: kế hoạch vốn theo dự án)
   const dsKHV = D.tienDo.nhom.dtc.duAn.filter(x => x.khv > 0);
   if (t.khv > 0 && t.gn >= t.khv) h += theMung(t, dsKHV.length);
