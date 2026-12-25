@@ -1975,6 +1975,15 @@ function luuCC(id){const d=DA(id);if(!d)return;["paSo","paNgay","qdPD","qdNgay"]
   <div><label>Quyết định phê duyệt số</label><input id="cc_qdPD" value="${esc(d.qdPD||"")}" ${dis} placeholder="VD: 345/QĐ-UBND"></div><div><label>Ngày quyết định</label><input type="date" id="cc_qdNgay" value="${esc(d.qdNgay||"")}" ${dis}></div>
   ${dis?"":`<div><label>&nbsp;</label><button class="btn p" onclick="luuCC('${d.id}')">Lưu căn cứ</button></div>`}</div></div>`}}
 
+/* hiện lên trang tổng quan của lãnh đạo: chỉ quản trị bật/tắt; khó khăn thì cán bộ cũng ghi được */
+function luuTQ(id){const d=DA(id);if(!d||isXem())return;const k=document.getElementById("tq_kk"),h=document.getElementById("tq_hien");if(k)d.khoKhan=k.value.trim();if(h&&isQT())d.hienTQ=h.checked;save();render();toast("Đã lưu, trang tổng quan cập nhật sau khoảng 10 phút")}
+{const _cq=gpChiTiet;gpChiTiet=function(){const h=_cq();const d=DA(gpDa);if(!d)return h;const x=isXem()?"disabled":"";
+  return h+`<div class="card" style="margin-top:14px"><h3>Trang tổng quan của lãnh đạo</h3>
+  <label class="row" style="gap:8px;margin:8px 0"><input type="checkbox" id="tq_hien" style="width:auto" ${d.hienTQ===true?"checked":""} ${isQT()?"":"disabled"}> <span>Cho hiện lên trang tổng quan ${isQT()?"":"(chỉ quản trị bật được)"}</span></label>
+  <div class="small mute">Chỉ hiện số tổng của dự án: số hộ từng mốc, tiền phải chi, đã chi. Không hiện tên hộ, địa chỉ, số thửa.</div>
+  <div style="margin-top:10px"><label>Khó khăn, vướng mắc của dự án</label><textarea id="tq_kk" rows="3" ${x} placeholder="Để trống nếu không có">${esc(d.khoKhan||"")}</textarea></div>
+  ${x?"":`<div style="margin-top:8px"><button class="btn p" onclick="luuTQ('${d.id}')">Lưu</button></div>`}</div>`}}
+
 A.dongia=()=>{if(!isQT())document.querySelectorAll("#view table input,#view .form input,#view .form select,#view .form button,#view textarea,#view .card h3 .btn,#view table a").forEach(e=>{e.disabled=true;if(e.tagName==="A"||e.tagName==="BUTTON")e.style.display="none"})};
 A.gpmb=()=>{if(isXem())document.querySelectorAll("#view input,#view table .btn").forEach(e=>{e.disabled=true})};
 A.dongia2=A.dongia;A.dongia=()=>{A.dongia2();if(!isQT())return;const L=BG_SAN_DS.filter(([id])=>!BG(id));if(!L.length)return;$("#view").insertAdjacentHTML("afterbegin",`<div class="card" style="margin-bottom:12px;border-left:3px solid var(--navy)"><h3>Bảng giá ban hành sẵn của UBND Thành phố</h3><div class="small mute">Nạp một lần là dùng chung cho cả Ban; nạp xong có thể sửa giá từng dòng như bảng nhập tay.</div>${L.map(([id,qd,mt])=>`<div class="row" style="margin-top:8px;justify-content:space-between;flex-wrap:wrap"><div><b>${qd}</b> <span class="small">${mt}</span></div><button class="btn p" onclick="napSan('${id}')">📥 Nạp bảng giá</button></div>`).join("")}</div>`)};
