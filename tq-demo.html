@@ -486,7 +486,7 @@ a{color:var(--navy2)}
 .pn-1911 .pnbg{background:repeating-linear-gradient(45deg,rgba(255,255,255,.05) 0 6px,transparent 6px 14px)}
 @media(max-width:700px){.pnt b,.pn-tet .pnt b{font-size:14px}.pnw{padding:8px 36px}.pns{display:none}}
 
-.gp0{text-align:center;padding:44px 20px!important}.gp0 b{display:block;font-size:22px;color:#0f2a4a;margin:14px 0 6px}.gp0 p{margin:0 auto;max-width:460px;color:var(--mute)}
+.hdk .v.gpt,.gpm b.gpt{color:#9aa7b8}
 .gpc{margin-top:12px}.gpm{margin:12px 0;display:grid;gap:8px}.gpm>div{display:grid;grid-template-columns:110px minmax(0,1fr) 84px 190px;gap:10px;align-items:center;font-size:13px}
 .gpm .tr{height:12px;border-radius:6px;background:#eef1f5;overflow:hidden}.gpm .tr i{display:block;height:100%;background:#1d4e89}.gpm b{text-align:right;color:#0f2a4a}.gpm em{font-style:normal;font-size:12px;color:var(--mute)}
 .gpm .tre .tr i{background:#eda100}.gpm .tre em{color:var(--warn);font-weight:600}
@@ -597,7 +597,7 @@ $('#nam').onchange = () => tai(false);
 // Hiện ngay số liệu lần xem trước (lưu trong trình duyệt), rồi lấy số mới thay vào.
 function hienThi_(d, cu) {
   D = d;
-  const an = { vb: TT(), bm: TT(), gp: TT() && !(d.gpmb && d.gpmb.duAn.length) };
+  const an = { vb: TT(), bm: TT() };
   Object.keys(an).forEach(k => document.querySelector(`#tabs button[data-t="${k}"]`).style.display = an[k] ? 'none' : '');
   if (an[TAB]) { TAB = 'tq'; document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('on', x.dataset.t === 'tq')); }
   // Dự án ghi ở 2 nhóm (VD: Khu vui chơi ấp Chợ): dòng không có nhu cầu vốn và KHV trung hạn là dòng trùng, bỏ đi
@@ -1402,7 +1402,14 @@ function veNV(G, soDA) {
 // Số tổng từ app Bồi thường, chỉ gồm dự án đã bật "Cho hiện lên trang tổng quan"; không có tên hộ, địa chỉ, số thửa.
 function veGP() {
   const g = D.gpmb;
-  if (!g || !g.duAn.length) return `<div class="card gp0"><div class="ct">Bồi thường, giải phóng mặt bằng</div><b>Đang cập nhật số liệu</b><p>Tiến độ kiểm kê, phê duyệt phương án và chi trả của từng dự án sẽ hiện tại đây khi có số liệu.</p></div>`;
+  if (!g || !g.duAn.length) {
+    // Chưa có dự án nào được bật: vẫn hiện khung, các ô số để trống
+    const k0 = (t, u) => `<div class="hdk"><div class="t">${t}</div><div class="v gpt">–<small> ${u}</small></div></div>`;
+    return `<div class="card"><div class="ct">Bồi thường, giải phóng mặt bằng</div><div class="cs">Chưa có số liệu, đang cập nhật</div><div class="hdg">
+      ${k0('Số hộ bị ảnh hưởng', 'hộ')}${k0('Đã bàn giao mặt bằng', 'hộ')}${k0('Tiền bồi thường phải chi', 'tỷ')}${k0('Đã chi trả', 'tỷ')}</div></div>
+      <div class="card gpc"><div class="ct">Tiến độ theo từng bước</div><div class="cs">Số hộ đã hoàn thành / tổng số hộ</div><div class="gpm">` +
+      ((g && g.moc) || ['Kiểm kê', 'Hồ sơ', 'Tính tiền', 'Phương án', 'Công khai', 'Phê duyệt', 'Chi trả']).concat('Bàn giao').map(m => `<div><span>${esc(m)}</span><div class="tr"></div><b class="gpt">–</b><em></em></div>`).join('') + '</div></div>';
+  }
   const cong = f => g.duAn.reduce((a, x) => a + (f(x) || 0), 0), ho = cong(x => x.soHo), pc = cong(x => x.phaiChi), dc = cong(x => x.daChi), bg = cong(x => x.banGiao), p = (a, b) => String(pctN(a, b)).replace('.', ',') + '%';
   const o = (t, v, nho, s) => `<div class="hdk"><div class="t">${t}</div><div class="v">${v}<small>${nho}</small></div><div class="s">${s}</div></div>`;
   const ngay = k => k.split('-').reverse().join('/');
