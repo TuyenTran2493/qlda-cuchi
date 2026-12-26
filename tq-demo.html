@@ -491,6 +491,7 @@ a{color:var(--navy2)}
 .gpm .tr{height:12px;border-radius:6px;background:#eef1f5;overflow:hidden}.gpm .tr i{display:block;height:100%;background:#1d4e89}.gpm b{text-align:right;color:#0f2a4a}.gpm em{font-style:normal;font-size:12px;color:var(--mute)}
 .gpm .tre .tr i{background:#eda100}.gpm .tre em{color:var(--warn);font-weight:600}
 @media(max-width:700px){.gpm>div{grid-template-columns:84px minmax(0,1fr) 74px}.gpm em{grid-column:2/4}}
+header .ten{display:inline-flex;align-items:center;gap:6px;color:#fff;font-size:13px;padding:5px 11px;border-radius:999px;background:rgba(255,255,255,.12)}header .ten svg{color:var(--gold2)}
 .khoa #tabs,.khoa #pano,.khoa header .right{display:none}
 .dn{max-width:380px;margin:36px auto;background:#fff;border:1px solid #d9c48a;border-top:4px solid #b8892b;border-radius:14px;padding:26px 24px;box-shadow:0 10px 30px rgba(15,35,70,.12);color:#13294b}
 .dnt{font-size:22px;font-weight:700}.dns{font-size:14px;color:#51607a;margin:4px 0 14px}
@@ -515,11 +516,29 @@ const GET_API = {
 // ---------- ĐĂNG NHẬP ----------
 // Máy chủ kiểm tra tên đăng nhập + mật khẩu rồi cấp thẻ vào trang (lưu trên máy, hết hạn sau 30 ngày). Không có thẻ thì máy chủ không trả số liệu.
 let KHOA = false;
+const PB = 2; // phiên bản giao diện, gửi kèm để máy chủ không trả bản rút gọn cho trang cũ (trang cũ đếm thiếu dự án)
 function theDN() { try { const t = localStorage.getItem('tq_tk') || ''; return t && +t.split('|')[1] > Date.now() ? t : ''; } catch (e) { return THE_TAM; } }
 let THE_TAM = '';
 function luuTheDN(t) { THE_TAM = t; try { t ? localStorage.setItem('tq_tk', t) : localStorage.removeItem('tq_tk'); } catch (e) {} nutThoat_(); }
 function xoaSoLieuMay_() { try { Object.keys(localStorage).filter(k => k.indexOf('tq_cache_') === 0).forEach(k => localStorage.removeItem(k)); } catch (e) {} }
-function nutThoat_() { const b = document.getElementById('thoat'); if (b) b.style.display = theDN() ? '' : 'none'; }
+function nutThoat_() {
+  const b = document.getElementById('thoat'), t = document.getElementById('ten'), id = theDN().split('|')[0];
+  if (b) b.style.display = id ? '' : 'none';
+  if (t) { t.style.display = id ? '' : 'none'; t.querySelector('b').textContent = tenTK_(id); t.title = 'Đang đăng nhập bằng ID: ' + id; }
+}
+// Tên hiện ở góc phải theo ID đăng nhập; ID chưa có trong danh sách thì hiện chính ID đó
+function tenTK_(id) { return /^thuongtruc/.test(id) ? 'Thường trực Ủy ban' + (id.slice(10) ? ' ' + id.slice(10) : '') : ({ lanhdao: 'Lãnh đạo Ban QLDA', admin: 'Quản trị' })[id] || id; }
+// Trang có bản mới thì tự tải lại (lúc mở và mỗi khi quay lại tab), khỏi phải bấm Ctrl + F5
+function kiemBanMoi_() {
+  if (!/^http/.test(location.protocol)) return;
+  fetch(location.pathname, { method: 'HEAD', cache: 'no-store' }).then(r => {
+    const moi = Date.parse(r.headers.get('last-modified')), cu = Date.parse(document.lastModified), o = document.getElementById('dnmk');
+    if (!moi || !cu || moi - cu < 60000 || (o && o.value) || sessionStorage.getItem('tq_ban') === String(moi)) return;
+    sessionStorage.setItem('tq_ban', String(moi));
+    return fetch(location.href, { cache: 'reload' }).then(() => location.reload());
+  }).catch(() => {});
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) kiemBanMoi_(); });
 function dangXuat() { luuTheDN(''); hienDangNhap_(''); }
 function hienDangNhap_(loi) {
   KHOA = true; xoaSoLieuMay_(); D = null; NAMSAU = {}; KML = null;
@@ -536,11 +555,11 @@ function hienDangNhap_(loi) {
   q('dnf').onsubmit = e => {
     e.preventDefault();
     const n = q('dnn'); n.disabled = true; n.textContent = 'Đang kiểm tra…'; q('dnl').textContent = '';
-    goiApi_('dangNhap', [q('dnid').value, q('dnmk').value]).then(d => { luuTheDN(d.token); KHOA = false; document.body.classList.remove('khoa'); tai(false); })
+    goiApi_('dangNhap', [q('dnid').value, q('dnmk').value, PB]).then(d => { luuTheDN(d.token); KHOA = false; document.body.classList.remove('khoa'); tai(false); })
       .catch(er => { q('dnl').textContent = er.message; n.disabled = false; n.textContent = 'Đăng nhập'; });
   };
 }
-const CAN_THE = { getTongQuan: a => ['tqLay', [theDN(), a[0] || null, !!a[1]]], getKml: () => ['kmlLay', [theDN()]] };
+const CAN_THE = { getTongQuan: a => ['tqLay', [theDN(), a[0] || null, !!a[1], PB]], getKml: () => ['kmlLay', [theDN()]] };
 function goiApi_(fn, args) {
   if (CAN_THE[fn]) {
     const c = CAN_THE[fn](args || []), the = c[1][0];
@@ -570,7 +589,7 @@ window.google = { script: { get run() {
 <body>
 <header>
   <div class="row"><div><div class="org">Ủy ban nhân dân xã Củ Chi</div><h1>Ban quản lý dự án đầu tư xây dựng xã Củ Chi</h1><div class="sub" id="sub">Ban QLDA đầu tư xây dựng xã Củ Chi</div></div>
-  <div class="right row"><select id="nam" style="width:auto;padding:6px 8px"></select><button class="ghost" style="padding:6px 10px" onclick="tai(true)">Làm mới</button><button class="ghost" id="thoat" style="padding:6px 10px;display:none" onclick="dangXuat()">Đăng xuất</button></div></div>
+  <div class="right row"><span class="ten" id="ten" style="display:none"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg><b></b></span><select id="nam" style="width:auto;padding:6px 8px"></select><button class="ghost" style="padding:6px 10px" onclick="tai(true)">Làm mới</button><button class="ghost" id="thoat" style="padding:6px 10px;display:none" onclick="dangXuat()">Đăng xuất</button></div></div>
 </header>
 <div id="pano"></div>
 <div class="tabs" id="tabs">
@@ -1779,6 +1798,7 @@ function moBM(id, tai, nut) {
 }
 try { vePano(); } catch (e) {}
 nutThoat_();
+nutThoat_(); kiemBanMoi_();
 if (!theDN()) { try { if (localStorage.getItem('tq_tk')) { luuTheDN(''); xoaSoLieuMay_(); } } catch (e) {} }
 tai(false);
 </script>
