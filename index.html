@@ -119,6 +119,7 @@ const GET_API = {
   getFormInfo: () => ({ api: 'form' }),
   getTongQuan: (nam, force) => ({ api: 'tq', nam: nam || '', force: force ? '1' : '' }),
   getHangCho: (tatCa) => ({ api: 'hc', tatCa: tatCa ? '1' : '' }),
+  getGoi: () => ({ api: 'goi' }),
   getKiemTra: (force) => ({ api: 'kt', force: force ? '1' : '' })
 };
 function goiApi_(fn, args) {
@@ -169,14 +170,14 @@ function taiGoi() {
   google.script.run.withSuccessHandler(d => {
     GOI = {};
     try {
-      Object.values(d.tienDo.nhom).forEach(n => (n.duAn || []).forEach(da => {
+      (d.duAn || []).forEach(da => {
         const k = chuan(da.ten);
         if (!GOI[k]) GOI[k] = { ten: da.ten, goi: [] };
         (da.goi || []).forEach(g => GOI[k].goi.push({ ten: String(g.ten || '').trim(), ma: String(g.ma || '').replace(/\s+/g, ' ').trim() }));
-      }));
+      });
     } catch (e) { GOI = null; }
     capNhatGoiDS(); tuDienMa();
-  }).withFailureHandler(() => { GOI = null; }).getTongQuan('', false);
+  }).withFailureHandler(() => { GOI = null; }).getGoi();
 }
 // Gợi ý chọn trong danh sách: gõ vài chữ (không cần dấu) là hiện tên khớp.
 function goiY(input, layDS, sauKhiChon) {
@@ -308,11 +309,13 @@ google.script.run.withSuccessHandler(info => { INFO = info; boSungLoai(INFO); ve
   .getFormInfo();
 
 function ve() {
-  let ten = '';
+  let ten = '', maCu = '';
+  try { maCu = localStorage.getItem('maCQ') || ''; } catch (e) {}
   try { ten = localStorage.getItem('nguoiGui') || ''; } catch (e) {}
   $('#box').innerHTML = `
     <div class="sec"><h2><span class="so">1</span>Người gửi</h2>
       <label>Họ và tên <span class="req">*</span></label><input id="nguoiGui" value="${esc(ten)}" placeholder="Gõ vài chữ để chọn tên, VD: tuyen">
+      ${INFO.canMa ? `<label>Mã cơ quan <span class="req">*</span></label><input id="maCQ" value="${esc(maCu)}" autocomplete="off" placeholder="Hỏi cán bộ phụ trách, chỉ cần nhập một lần trên máy này">` : ''}
     </div>
     <div class="sec"><h2><span class="so">2</span>Dự án và gói thầu</h2>
       <label>Dự án <span class="req">*</span></label>
@@ -446,6 +449,7 @@ async function gui() {
   const meta = { nguoiGui: $('#nguoiGui').value.trim(), loaiViec: l ? l.ten : '', duAn: $('#duAn').value.trim(), goiThau: $('#goiThau').value.trim(), khai: [] };
   const loi = [];
   if (!meta.nguoiGui) loi.push('Người gửi');
+  if (INFO.canMa) { meta.maCQ = $('#maCQ').value.trim(); if (!meta.maCQ) loi.push('Mã cơ quan'); }
   if (!l) loi.push('Loại việc');
   if (!meta.duAn) loi.push('Dự án');
   if (l && l.goi && !meta.goiThau) loi.push('Gói thầu');
@@ -460,6 +464,7 @@ async function gui() {
       if (t.accept === '.pdf') for (const f of el.files) if (!/\.pdf$/i.test(f.name)) loi.push(t.nhan + ' (chỉ nhận PDF)');
       for (const f of el.files) {
         if (f.size > MAX_MB * 1024 * 1024) loi.push(f.name + ' (quá ' + MAX_MB + ' MB, cần nén hoặc tách file)');
+        if (!/\.(pdf|docx?|xlsx?|jpe?g|png|zip|rar|7z)$/i.test(f.name)) loi.push(f.name + ' (loại file không nhận)');
         files.push({ n: t.nhan, f: f });
       }
     } else {
@@ -480,6 +485,7 @@ async function gui() {
   try {
     $('#tt').textContent = 'Đang tạo phiếu…';
     const p = await call('taoPhieu', meta);
+    if (meta.maCQ) try { localStorage.setItem('maCQ', meta.maCQ); } catch (e) {}
     const up = [];
     for (let k = 0; k < files.length; k++) {
       $('#tt').textContent = `Đang tải file ${k + 1}/${files.length}: ${files[k].f.name}`;

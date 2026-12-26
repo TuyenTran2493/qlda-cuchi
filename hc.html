@@ -60,10 +60,39 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbynHwvrBG8jBrutF-KMXoCT
 const GET_API = {
   getFormInfo: () => ({ api: 'form' }),
   getTongQuan: (nam, force) => ({ api: 'tq', nam: nam || '', force: force ? '1' : '' }),
-  getHangCho: (tatCa) => ({ api: 'hc', tatCa: tatCa ? '1' : '' }),
-  getKiemTra: (force) => ({ api: 'kt', force: force ? '1' : '' })
 };
+// Hàng chờ phải đăng nhập, dùng chung ID và thẻ với trang tổng quan (đăng nhập một nơi là vào được cả hai).
+function theDN() { try { const t = localStorage.getItem('tq_tk') || ''; return t && +t.split('|')[1] > Date.now() ? t : ''; } catch (e) { return ''; } }
+const CAN_THE = { getHangCho: a => ['hcLay', [theDN(), !!a[0]]], getKiemTra: a => ['ktLay', [theDN(), !!a[0]]] };
+function hienDN(loi) {
+  if (document.getElementById('dnf')) { if (loi) document.getElementById('dnl').textContent = loi; return; }
+  document.querySelector('main').style.display = 'none';
+  const f = document.createElement('form'); f.id = 'dnf'; f.className = 'card'; f.style.cssText = 'max-width:380px;margin:32px auto';
+  f.innerHTML = `<b style="font-size:18px">Đăng nhập</b><div class="muted">Dùng ID của Ban QLDA, giống trang tổng quan</div>
+    <label for="dnid">Tên đăng nhập</label><input id="dnid" name="username" autocomplete="username" autocapitalize="none" required>
+    <label for="dnmk">Mật khẩu</label><input id="dnmk" name="password" type="password" autocomplete="current-password" required>
+    <div id="dnl" role="alert" style="color:var(--bad);font-size:14px;margin-top:8px"></div><button id="dnn" style="width:100%;margin-top:12px">Đăng nhập</button>`;
+  document.body.appendChild(f);
+  document.getElementById('dnl').textContent = loi || '';
+  f.onsubmit = e => {
+    e.preventDefault();
+    const n = document.getElementById('dnn'), q = i => document.getElementById(i).value;
+    if (/^thuongtruc/i.test(q('dnid').trim())) { document.getElementById('dnl').textContent = 'Tài khoản này không xem được trang Hàng chờ.'; return; }
+    n.disabled = true; n.textContent = 'Đang kiểm tra…';
+    goiApi_('dangNhap', [q('dnid'), q('dnmk'), 2]).then(d => { localStorage.setItem('tq_tk', d.token); Object.keys(localStorage).filter(k => k.indexOf('tq_cache_') === 0).forEach(k => localStorage.removeItem(k)); location.reload(); })
+      .catch(er => { document.getElementById('dnl').textContent = er.message; n.disabled = false; n.textContent = 'Đăng nhập'; });
+  };
+}
 function goiApi_(fn, args) {
+  if (CAN_THE[fn]) {
+    const c = CAN_THE[fn](args || []);
+    if (!c[1][0]) { hienDN(''); return new Promise(() => {}); }
+    return goiApi_(c[0], c[1]).catch(e => {
+      if (e.message !== 'CAN_DANG_NHAP' && !/không xem được trang Hàng chờ/.test(e.message)) throw e;
+      hienDN(e.message === 'CAN_DANG_NHAP' ? 'Phiên đăng nhập đã hết hạn, vui lòng nhập lại.' : e.message);
+      return new Promise(() => {});
+    });
+  }
   const req = GET_API[fn]
     ? fetch(API_URL + '?' + new URLSearchParams(GET_API[fn](...args)), { credentials: 'omit' })
     : fetch(API_URL, { method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: fn, args: args }) });

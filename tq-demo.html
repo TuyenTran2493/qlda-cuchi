@@ -486,12 +486,20 @@ a{color:var(--navy2)}
 .pn-1911 .pnbg{background:repeating-linear-gradient(45deg,rgba(255,255,255,.05) 0 6px,transparent 6px 14px)}
 @media(max-width:700px){.pnt b,.pn-tet .pnt b{font-size:14px}.pnw{padding:8px 36px}.pns{display:none}}
 
-.hdk .v.gpt,.gpm b.gpt{color:#9aa7b8}
+.hdk .v.gpt,.gpm b.gpt{color:#5b6b80}
 .gpc{margin-top:12px}.gpm{margin:12px 0;display:grid;gap:8px}.gpm>div{display:grid;grid-template-columns:110px minmax(0,1fr) 84px 190px;gap:10px;align-items:center;font-size:13px}
 .gpm .tr{height:12px;border-radius:6px;background:#eef1f5;overflow:hidden}.gpm .tr i{display:block;height:100%;background:#1d4e89}.gpm b{text-align:right;color:#0f2a4a}.gpm em{font-style:normal;font-size:12px;color:var(--mute)}
 .gpm .tre .tr i{background:#eda100}.gpm .tre em{color:var(--warn);font-weight:600}
 @media(max-width:700px){.gpm>div{grid-template-columns:84px minmax(0,1fr) 74px}.gpm em{grid-column:2/4}}
 header .ten{display:inline-flex;align-items:center;gap:6px;color:#fff;font-size:13px;padding:5px 11px;border-radius:999px;background:rgba(255,255,255,.12)}header .ten svg{color:var(--gold2)}
+.xt{text-align:center;padding:12px!important}.xthem{background:#fff!important;color:#0f2a4a!important;border:1px solid var(--gold)!important;border-radius:999px;padding:10px 20px;font-weight:600}
+.cn{display:inline-block;margin-left:6px;font-size:12px;color:#5b6b80}.cn.no,.cn.cu{color:#9a4a06;background:#fdf1de;border-radius:999px;padding:1px 8px}
+.c12{grid-column:span 12}.cqg{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:12px}
+.cqo{display:flex;align-items:center;gap:10px;text-align:left;background:#fff!important;color:#0f2a4a!important;border:1px solid var(--goldl)!important;border-left:5px solid var(--m)!important;border-radius:10px;padding:10px 12px}.cqo b{font-size:24px;color:var(--m)}.cqo span{font-size:13px;line-height:1.3}.cqo.on{background:#fbf8f1!important;border-color:var(--gold)!important}
+.cqo.do{--m:#b42318}.cqo.cam{--m:#a65a00}.cqo.tim{--m:#6941c6}.cqo.xanh{--m:#1d4e89}
+.cql{margin-top:10px;border-top:1px solid #eef0f3}.cql>div{display:flex;justify-content:space-between;gap:14px;padding:9px 4px;border-bottom:1px solid #eef0f3;cursor:pointer;font-size:14px}.cql em{font-style:normal;color:#5b6b80;font-size:13px;text-align:right;flex:0 0 auto;max-width:48%}
+@media(max-width:900px){.thd-b{grid-template-columns:minmax(0,1fr)!important}.thd-k{grid-template-columns:minmax(0,1fr)!important}}
+@media(max-width:700px){.cqg{grid-template-columns:1fr 1fr}.nvt2{font-size:12px}.nvt2 th{white-space:normal;padding:8px 5px}.nvt2 td{padding:8px 5px}.nvt2 th:first-child,.nvt2 td:first-child,.nvt2 th:last-child,.nvt2 td:last-child{display:none}.thd-k,.thd-b{padding:0 10px}.thd .kc{padding:14px 10px}}
 .khoa #tabs,.khoa #pano,.khoa header .right{display:none}
 .dn{max-width:380px;margin:36px auto;background:#fff;border:1px solid #d9c48a;border-top:4px solid #b8892b;border-radius:14px;padding:26px 24px;box-shadow:0 10px 30px rgba(15,35,70,.12);color:#13294b}
 .dnt{font-size:22px;font-weight:700}.dns{font-size:14px;color:#51607a;margin:4px 0 14px}
@@ -705,6 +713,7 @@ function veTQ() {
       <div class="nm">${esc(x.ten)}</div><div class="tr"><i class="${x.p < 50 ? 'w' : ''}" style="width:${Math.min(100, x.p)}%"></i></div><div class="pv">${String(x.p).replace('.', ',')}%</div></div>`).join('') +
     `</div><div class="lg"><span><i style="background:#1d4e89"></i>Từ 50% trở lên</span><span><i style="background:#eda100"></i>Dưới 50% – cần đôn đốc (${ds.filter(x => x.p < 50).length} dự án)</span></div></div>`;
   }
+  h += theCQT();
   // 3. Nhóm dự án: hàng 1 theo năm đang chọn, hàng 2 cả giai đoạn trung hạn
   const IC = ICO;
   const N = dsNTM(), dtcDS = D.tienDo.nhom.dtc.duAn, ntmNam = dtcDS.filter(laNTM);
@@ -896,23 +905,57 @@ function nguonKey(x) {
   return 9;
 }
 const NGUON_TEN = { 1: 'NSTP tập trung', 2: 'NSTP bổ sung có mục tiêu', 3: 'Bổ sung cân đối', 9: 'Nguồn vốn khác' };
+// Danh sách dài: hiện 20 dòng đầu, bấm "Xem thêm" mới hiện hết
+const DONG_DAU = 20; let XEM = {};
+// Ngày ghi ở cuối ô tiến độ "(Cập nhật dd/mm/yyyy hh:mm)"
+function ngayVN(s) { const m = String(s || '').match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/); return m ? new Date(+m[3], m[2] - 1, +m[1]) : null; }
+const NGAY_MS = 86400000, homNay = () => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); };
+const daXongDA = x => /đã nghiệm thu|đã hoàn thành dự án|đã bàn giao/i.test(x.tienDo || '');
+function nhanCN(x) { // nhãn độ mới của tiến độ, chỉ hiện cho Ban QLDA
+  if (TT() || !String(x.tienDo || '').trim() || daXongDA(x)) return '';
+  const m = [...String(x.tienDo).matchAll(/Cập nhật (\d{1,2}\/\d{1,2}\/\d{4})/g)].pop();
+  if (!m) return '<span class="cn no">chưa ghi ngày cập nhật</span>';
+  const n = Math.round((homNay() - ngayVN(m[1])) / NGAY_MS);
+  return n > 14 ? `<span class="cn cu">cập nhật ${m[1].slice(0, 5)}, đã ${n} ngày</span>` : `<span class="cn">cập nhật ${m[1].slice(0, 5)}</span>`;
+}
+// Mục "Cần quan tâm": chỉ hiện cho Ban QLDA, chỉ xét năm hiện tại
+function hanHT(x) { const m = String(x.tienDo || '').match(/dự kiến hoàn thành[^\d]{0,12}(\d{1,2}\/\d{1,2}\/\d{4})/i) || String(x.duKienHT || '').match(/(?:hoàn thành|kết thúc)[^\d]{0,12}(\d{1,2}\/\d{1,2}\/\d{4})/i); return m ? m[1] : ''; }
+function hanKC(x) { const m = String(x.tienDo || '').match(/dự kiến khởi công[^\d]{0,12}(\d{1,2}\/\d{1,2}\/\d{4})/i); return m ? m[1] : ''; }
+function theCQT() {
+  if (TT() || D.nam !== D.namHienTai) return '';
+  const ds = []; NHOM.forEach(k => D.tienDo.nhom[k].duAn.forEach(x => ds.push({ k, x })));
+  const nay = homNay(), muc = [], them = (ten, mau, f) => { const l = ds.map(o => ({ ...o, ly: f(o.x) })).filter(o => o.ly); if (l.length) muc.push({ ten, mau, l }); };
+  them('Đã qua ngày dự kiến', 'do', x => { if (daXongDA(x)) return ''; const h = hanHT(x), c = hanKC(x);
+    if (h && ngayVN(h) < nay) return 'dự kiến hoàn thành ' + h; return c && ngayVN(c) < nay ? 'dự kiến khởi công ' + c : ''; });
+  them('Giải ngân dưới 50%', 'cam', x => x.khv > 0 && pctN(x.gn, x.khv) < 50 ? pct(x.gn, x.khv) + '% · còn ' + f0(x.khv - x.gn) + ' triệu' : '');
+  them('Số liệu cần kiểm tra', 'tim', x => x.khv > x.tmdt && x.tmdt > 0 ? 'vốn năm ' + f0(x.khv) + ' lớn hơn tổng mức ' + f0(x.tmdt) + ' triệu' : '');
+  them('Có khó khăn, vướng mắc', 'xanh', x => String(x.khoKhan || '').trim() ? 'bấm để xem' : '');
+  if (!muc.length) return '';
+  return `<div class="card c12 cqt"><div class="ct">Cần quan tâm</div><div class="cs">Chỉ Ban QLDA thấy mục này · bấm từng ô để xem dự án</div><div class="cqg">` + muc.map((m, i) =>
+    `<button class="cqo ${m.mau} ${XEM.cqt === i ? 'on' : ''}" aria-expanded="${XEM.cqt === i}" onclick="XEM.cqt=XEM.cqt===${i}?null:${i};ve()"><b>${m.l.length}</b><span>${m.ten}</span></button>`).join('') + '</div>' +
+    (muc[XEM.cqt] ? '<div class="cql">' + muc[XEM.cqt].l.map(o => `<div onclick="moNhom('${o.k}')"><span>${esc(o.x.ten)}</span><em>${esc(o.ly)}</em></div>`).join('') + '</div>' : '') + '</div>';
+}
 function bangDA(k, ds) {
   const pn = x => (x.phanNhom || 'Khác').replace(/\s+/g, ' ').trim().replace(/^./, c => c.toUpperCase());
   const coVon = ds.some(x => x.khv);
   let i = 0;
   let h = `<div class="wrap"><table class="tbl"><tr><th>STT</th><th>Tên dự án</th><th class="hide-sm">Phân nhóm</th><th class="r">TMĐT</th>${coVon ? '<th class="r">GN / KHV</th>' : '<th class="hide-sm">Dự kiến HT</th>'}</tr>`;
-  const dong = list => {
+  const dong = (list, khoa) => {
+    const het = XEM[khoa] || list.length <= DONG_DAU + 5;
+    let dem = 0;
     const sorted = list.slice().sort((a, b) => pn(a).localeCompare(pn(b), 'vi'));
     let cur = null;
     sorted.forEach(x => {
+      if (!het && ++dem > DONG_DAU) { i++; return; }
       const p = pn(x);
       if (p.toLowerCase() !== (cur || '').toLowerCase()) { cur = p; h += `<tr class="sub"><td colspan="5">${esc(p)}</td></tr>`; }
       i++;
       const id = k + '_' + i;
-      h += `<tr class="click" onclick="ROW['${id}']=!ROW['${id}'];ve()"><td>${i}</td><td>${esc(x.ten)}<div class="muted">${esc((x.tienDo || '').split('\n')[0].slice(0, 120))}</div></td><td class="hide-sm">${esc(p)}</td><td class="r">${f0(x.tmdt)}</td>` +
+      h += `<tr class="click" onclick="ROW['${id}']=!ROW['${id}'];ve()"><td>${i}</td><td>${esc(x.ten)}<div class="muted">${esc((x.tienDo || '').split('\n')[0].replace(/\s*\(Cập nhật[^)]*\)/, '').replace(/^([\s\S]{0,130})\s[\s\S]*$/, (m, a) => m.length > 135 ? a + '…' : m))}${nhanCN(x)}</div></td><td class="hide-sm">${esc(p)}</td><td class="r">${f0(x.tmdt)}</td>` +
         (coVon ? `<td class="r">${f0(x.gn)} / ${f0(x.khv)}<div class="bar"><i style="width:${Math.min(100, pctN(x.gn, x.khv))}%"></i></div><span class="muted">${pct(x.gn, x.khv)}%</span></td>` : `<td class="hide-sm">${esc(x.duKienHT)}</td>`) + `</tr>`;
       if (ROW[id]) h += `<tr><td colspan="5">${chiTietDA(x)}</td></tr>`;
     });
+    if (!het) h += `<tr><td colspan="5" class="xt"><button class="xthem" onclick="XEM['${khoa}']=1;ve()">Xem thêm ${list.length - DONG_DAU} dự án</button></td></tr>`;
   };
   if (k === 'dtc') {
     [1, 2, 3, 9].forEach(nk => {
@@ -920,9 +963,9 @@ function bangDA(k, ds) {
       if (!l.length && nk === 9) return;
       const kh = l.reduce((a, x) => a + (x.khv || 0), 0), gn = l.reduce((a, x) => a + (x.gn || 0), 0);
       h += `<tr class="nvh ${l.length ? '' : 'rong'}"><td colspan="5">${esc(NGUON_TEN[nk])} <span class="muted">· ${l.length ? l.length + ' dự án' + (kh ? ' · KHV ' + tr(kh) + ' · đã giải ngân ' + tr(gn) + ' (' + pct(gn, kh) + '%)' : '') : 'chưa có dự án'}</span></td></tr>`;
-      dong(l);
+      dong(l, k + nk);
     });
-  } else dong(ds);
+  } else dong(ds, k);
   return h + '</table></div>';
 }
 // Hai thông tin sếp cần khi bấm vào dự án: Tiến độ hiện tại và Khó khăn (nếu có)
@@ -1053,14 +1096,15 @@ function veDSNTM() {
   document.getElementById('ntmdem').textContent = `${L.length} dự án · TMĐT ${f0(tmL)} triệu đồng · bấm dự án để xem vị trí`;
   if (!L.length) { box.innerHTML = '<div class="loading">Không có dự án phù hợp.</div>'; return; }
   const ten = v => v ? `<b>${esc(v)}</b>` : '<b style="color:var(--warn)">chưa ghi</b>';
-  box.innerHTML = L.map((x, i) => {
+  const iS = SEL ? L.findIndex(x => x.ten === SEL) : -1, het = XEM.ntm || L.length <= DONG_DAU + 5 || iS >= DONG_DAU;
+  box.innerHTML = L.slice(0, het ? L.length : DONG_DAU).map((x, i) => {
     const q = esc(x.ten).replace(/'/g, "\\'"), sel = SEL === x.ten, lo = loaiNTM(x);
     const khongBD = MAPIDX && !MAPIDX[x.ten] ? ' · <span style="color:var(--warn)">chưa có trên bản đồ</span>' : '';
     return `<div class="it ${sel ? 'sel' : ''}" data-ten="${esc(x.ten)}" onclick="chonNTM('${q}', true)">
       <div class="n1"><span class="no">${i + 1}</span><span class="tn">${esc(x.ten)}</span><span class="tag ${lo}">${lo}</span><span class="tm">${f0(tmNTM(x))} tr</span></div>
       <div class="n2">${TT() ? '' : `KS ${ten(x.donVi)} · KT ${ten(x.kyThuat)} · KTo ${ten(x.keToan)} · `}${esc(x.tg || x.tgCT)}${x.khoKhan ? ' · <span class="kkdot">⚠ có khó khăn</span>' : ''}${khongBD}</div>
       ${sel ? `<div class="n3">${oTDKK(x.tienDo, x.khoKhan)}${x.quyMo ? `<div class="muted" style="font-size:12px">Quy mô: ${esc(x.quyMo)}</div>` : ''}</div>` : ''}</div>`;
-  }).join('');
+  }).join('') + (het ? '' : `<div class="xt"><button class="xthem" onclick="XEM.ntm=1;veDSNTM()">Xem thêm ${L.length - DONG_DAU} dự án</button></div>`);
 }
 
 // ---------- BẢN ĐỒ NTM (đọc trực tiếp từ Google My Maps, tự cập nhật khi bản đồ được sửa) ----------
